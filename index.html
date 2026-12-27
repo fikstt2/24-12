@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>24.12.2026 → 2027 · Для ВиКуськи</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --font-sans: "Golos Text", system-ui, -apple-system, sans-serif;
+      --font-display: "Unbounded", system-ui, sans-serif;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --font-hand: "Caveat", cursive;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --mx: 50vw;
+      --my: 50vh;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background: #070709;
+      color: #f3f1ec;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    /* Тончайшее плёночное зерно поверх всей страницы */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* ==================== ВЕРХНИЙ ТЕХНИЧЕСКИЙ HUD ==================== */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 36px) 12px;
+      pointer-events: none;
+    }
+
+    .rail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      pointer-events: auto;
+    }
+
+    .rail__step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.45);
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+    .rail__step:hover { color: rgba(255, 255, 255, 0.9); }
+    .rail__step.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .rail__step.is-visited { color: rgba(255, 255, 255, 0.72); }
+    .rail__name { display: none; }
+    .rail__step.is-active .rail__name { display: inline; }
+    @media (max-width: 640px) { .rail__step.is-active .rail__name { display: none; } }
+
+    .topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .ctrl-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.78);
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .ctrl-pill:hover { border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+    .ctrl-pill.is-live { border-color: rgba(225, 29, 72, 0.7); color: #fda4af; }
+
+    .eq-mini {
+      display: inline-flex; align-items: flex-end; gap: 2px; height: 11px;
+    }
+    .eq-mini i {
+      display: block; width: 2px; height: 4px; background: currentColor; border-radius: 1px;
+    }
+    .ctrl-pill.is-live .eq-mini i { animation: barPulse 0.7s ease-in-out infinite alternate; }
+    .ctrl-pill.is-live .eq-mini i:nth-child(2) { animation-delay: 0.18s; }
+    .ctrl-pill.is-live .eq-mini i:nth-child(3) { animation-delay: 0.34s; }
+    @keyframes barPulse { from { height: 3px; } to { height: 11px; } }
+
+    /* ==================== DEV-ТЕРМИНАЛ ==================== */
+    .terminal {
+      position: fixed;
+      right: clamp(14px, 4vw, 36px);
+      top: 58px;
+      width: min(92vw, 400px);
+      z-index: 80;
+      background: rgba(8, 10, 14, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow: hidden;
+    }
+    .terminal__head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .terminal__log {
+      padding: 10px 12px; max-height: 165px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px; color: #e2e8f0; line-height: 1.5;
+    }
+    .terminal__log .dim { color: rgba(226, 232, 240, 0.45); }
+    .terminal__log .acc { color: #fbbf24; }
+    .terminal__form {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .terminal__input {
+      flex: 1; background: none; border: none; outline: none; font-size: 11.5px; color: #fff;
+    }
+
+    /* ==================== ТОСТ ==================== */
+    .toast {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 85;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: rgba(12, 12, 16, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #f3f1ec;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.3s var(--ease);
+      max-width: min(92vw, 460px);
+      text-align: center;
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==================== АРХИТЕКТУРА СЦЕН ==================== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), visibility 0.55s;
+      display: flex;
+      flex-direction: column;
+    }
+    .scene.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      z-index: 10;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 920px;
+      margin: auto;
+      padding: 84px clamp(18px, 5vw, 48px) max(42px, env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 18px;
+    }
+    .kicker::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .prose {
+      max-width: 58ch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: clamp(16px, 1.9vw, 18.5px);
+      line-height: 1.72;
+      color: rgba(243, 241, 236, 0.88);
+    }
+    .prose p { margin: 0; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: 6px;
+      transition: transform 0.2s var(--ease), background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .action-btn:hover { transform: translateY(-2px); }
+    .action-btn:active { transform: scale(0.98); }
+
+    .action-btn--line {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f3f1ec;
+    }
+    .action-btn--line:hover {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ==================== ВЕХА 01 · БАРСИК (SPB NOIR) ==================== */
+    .scene--barsik {
+      background:
+        radial-gradient(620px circle at var(--mx) var(--my), rgba(245, 158, 11, 0.11), transparent 65%),
+        radial-gradient(circle at 82% 20%, rgba(225, 29, 72, 0.16), transparent 45%),
+        #08070b;
+    }
+
+    .barsik-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: clamp(24px, 5vw, 56px);
+      align-items: end;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: clamp(28px, 5vw, 54px) 0;
+    }
+    @media (max-width: 720px) {
+      .barsik-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+
+    .barsik-display {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(46px, 9vw, 88px);
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      color: #fff6ed;
+    }
+    .barsik-display span {
+      display: block;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(22px, 3.2vw, 32px);
+      letter-spacing: 0.01em;
+      color: #f59e0b;
+      margin-top: 10px;
+    }
+
+    .meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-left: 20px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+    .meta-item b {
+      display: block;
+      color: #f3f1ec;
+      font-size: 13px;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .action-btn--amber {
+      background: #f59e0b;
+      color: #090705;
+      font-weight: 700;
+    }
+    .action-btn--amber:hover { box-shadow: 0 10px 30px rgba(245, 158, 11, 0.28); }
+
+    /* ==================== ВЕХА 02 · PYROKINESIS («Днями ночами») ==================== */
+    .scene--pyro {
+      background:
+        radial-gradient(640px circle at var(--mx) var(--my), rgba(225, 29, 72, 0.14), transparent 65%),
+        radial-gradient(circle at 20% 10%, rgba(159, 18, 57, 0.24), transparent 48%),
+        #07060a;
+    }
+
+    .pyro-hero {
+      font-family: var(--font-serif);
+      font-size: clamp(40px, 7.5vw, 74px);
+      font-weight: 700;
+      line-height: 1.0;
+      margin: 0 0 18px;
+      color: #fff5f5;
+    }
+    .pyro-hero em {
+      font-style: italic;
+      color: #fb7185;
+    }
+
+    .player-strip {
+      margin: 26px 0;
+      padding: 18px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .player-strip__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .player-track {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .player-track strong {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .player-track span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .p-btn {
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .p-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: #fff; }
+    .p-btn--rose {
+      background: #e11d48;
+      border-color: #e11d48;
+    }
+    .p-btn--rose:hover { background: #be123c; border-color: #be123c; }
+
+    .scrub {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.52);
+    }
+    .scrub__track {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      cursor: pointer;
+    }
+    .scrub__fill {
+      height: 100%;
+      width: 0%;
+      background: #fb7185;
+      transition: width 0.1s linear;
+    }
+    .scrub__chorus-mark {
+      position: absolute;
+      top: -3px;
+      left: 40%;
+      width: 2px;
+      height: 10px;
+      background: #fbbf24;
+      pointer-events: none;
+    }
+
+    /* ==================== ВЕХА 03 · BREAKING BAD ==================== */
+    .scene--bb {
+      background-color: #060b09;
+      background-image:
+        linear-gradient(rgba(52, 211, 153, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52, 211, 153, 0.045) 1px, transparent 1px),
+        radial-gradient(560px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.1), transparent 65%);
+      background-size: 48px 48px, 48px 48px, 100% 100%;
+    }
+
+    .bb-lockup {
+      font-family: var(--font-sans);
+      font-size: clamp(38px, 8vw, 66px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .bb-tile {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 10px;
+      background: linear-gradient(155deg, #166534, #064e3b);
+      border: 1.5px solid #86efac;
+      position: relative;
+      line-height: 1;
+      color: #fff;
+    }
+    .bb-tile small {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: #bbf7d0;
+      align-self: flex-end;
+      margin-bottom: 2px;
+    }
+
+    .elements-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 26px 0 20px;
+    }
+    @media (max-width: 560px) { .elements-row { grid-template-columns: 1fr; } }
+
+    .chem-card {
+      text-align: left;
+      padding: 16px;
+      background: rgba(8, 22, 18, 0.85);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+    }
+    .chem-card:hover { border-color: #6ee7b7; transform: translateY(-2px); }
+    .chem-card.is-on {
+      border-color: #38bdf8;
+      background: rgba(12, 74, 110, 0.28);
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.14);
+    }
+    .chem-card__num {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 11px; color: rgba(167, 243, 208, 0.6);
+    }
+    .chem-card__sym {
+      font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: #ecfdf5;
+    }
+    .chem-card.is-on .chem-card__sym { color: #7dd3fc; }
+    .chem-card__label { font-size: 13px; color: rgba(255, 255, 255, 0.82); }
+
+    .purity-readout {
+      display: flex; align-items: baseline; justify-content: space-between;
+      font-family: var(--font-mono); margin-bottom: 8px;
+    }
+    .purity-readout span { font-size: 11.5px; letter-spacing: 0.1em; color: rgba(167, 243, 208, 0.72); }
+    .purity-readout strong { font-size: 22px; color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .purity-line { height: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .purity-line__fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.55s var(--ease); }
+
+    /* ==================== ВЕХА 04 · THE FINALS (SWISS BROADCAST) ==================== */
+    .scene--finals {
+      background:
+        repeating-linear-gradient(-25deg, rgba(210, 31, 60, 0.09) 0 36px, transparent 36px 84px),
+        #0c0c0e;
+    }
+
+    .finals-header {
+      border-left: 4px solid #d21f3c;
+      padding-left: 20px;
+      margin-bottom: 26px;
+    }
+    .finals-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.14em; color: #f5c518;
+      margin-bottom: 8px;
+    }
+    .finals-tag i {
+      width: 7px; height: 7px; border-radius: 50%; background: #d21f3c;
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+
+    .finals-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(38px, 8.5vw, 72px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #f4f4f0;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      background: #131317;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 2px solid #f5c518;
+      margin: 24px 0;
+    }
+    @media (max-width: 520px) {
+      .telemetry { grid-template-columns: 1fr; text-align: center; }
+    }
+    .t-unit small {
+      display: block; font-family: var(--font-mono); font-size: 10.5px;
+      letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.52);
+    }
+    .t-unit strong {
+      display: block; font-family: var(--font-display); font-size: 18px; margin-top: 4px;
+    }
+    .t-unit--heal strong { color: #34d399; }
+    .t-unit--light strong { color: #f5c518; }
+    .t-unit--right { text-align: right; }
+    @media (max-width: 520px) { .t-unit--right { text-align: center; } }
+
+    .t-beam {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10px; color: #34d399;
+    }
+    .t-beam::before, .t-beam::after {
+      content: ""; width: 28px; height: 2px;
+      background: linear-gradient(90deg, #34d399, #f5c518);
+    }
+    @media (max-width: 520px) { .t-beam { justify-content: center; } }
+
+    .vault-meter {
+      margin-top: 22px;
+      padding: 16px 20px;
+      background: #131317;
+      border: 1px solid rgba(210, 31, 60, 0.45);
+    }
+    .vault-meter__top {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: #f5c518;
+      margin-bottom: 10px;
+    }
+    .vault-meter__bar { height: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .vault-meter__fill { height: 100%; width: 0%; background: linear-gradient(90deg, #d21f3c, #f5c518); transition: width 0.1s linear; }
+
+    .action-btn--finals {
+      background: #d21f3c;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .action-btn--gold {
+      background: #f5c518;
+      color: #0c0c0e;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    /* ==================== ВЕХА 05 · CUPHEAD (ARCHIVAL INKWELL) ==================== */
+    .scene--cuphead {
+      background:
+        radial-gradient(circle at center, #f3e6c8 0%, #e4cfa2 100%);
+      color: #1c140f;
+    }
+    .scene--cuphead .kicker { color: #7c2d12; }
+    .scene--cuphead .prose { color: #2b1e16; }
+
+    .cup-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: clamp(46px, 9vw, 76px);
+      font-weight: 700;
+      line-height: 0.94;
+      color: #1c140f;
+    }
+    .cup-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      color: #991b1b;
+      margin: 0 0 18px;
+    }
+
+    .arena-shell {
+      margin: 22px 0 12px;
+      border: 2.5px solid #1c140f;
+      background: #faf0d7;
+      box-shadow: 6px 6px 0 #1c140f;
+    }
+    .arena-shell__bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 14px;
+      background: #1c140f; color: #f3e6c8;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      flex-wrap: wrap;
+    }
+    #cup-canvas { display: block; width: 100%; touch-action: none; }
+
+    .arena-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #efe0bc;
+      border-top: 2px solid #1c140f;
+      flex-wrap: wrap;
+    }
+    .pad-group { display: flex; gap: 6px; }
+    .pad-btn {
+      padding: 8px 13px;
+      border: 2px solid #1c140f;
+      background: #fff8e6;
+      color: #1c140f;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 #1c140f;
+      user-select: none;
+    }
+    .pad-btn:active, .pad-btn.is-down {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #1c140f;
+      background: #f2b749;
+    }
+    .pad-btn--parry { background: #f472b6; color: #1c140f; }
+
+    .arena-hint {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #573e30;
+      margin: 10px 0 14px;
+    }
+
+    .action-btn--ink {
+      background: #991b1b;
+      color: #faf0d7;
+      border: 2px solid #1c140f;
+      box-shadow: 3px 3px 0 #1c140f;
+    }
+    .action-btn--ink-alt {
+      background: #1c140f;
+      color: #faf0d7;
+    }
+
+    .contract-sheet {
+      margin-top: 22px;
+      padding: 24px;
+      background: #fff9eb;
+      border: 2.5px solid #1c140f;
+      box-shadow: inset 0 0 0 3px #dec188, 6px 6px 0 #1c140f;
+      position: relative;
+    }
+    .contract-sheet__date {
+      font-family: var(--font-mono); font-size: 11px; color: #7c2d12; letter-spacing: 0.12em;
+    }
+    .contract-sheet__title {
+      font-family: var(--font-serif); font-size: 28px; font-weight: 700; margin: 4px 0 10px;
+    }
+    .contract-sheet__body {
+      font-size: 15px; line-height: 1.6; color: #36261d; margin: 0 0 18px; max-width: 54ch;
+    }
+    .knockout-seal {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 16px;
+      border: 3.5px solid #b91c1c;
+      color: #b91c1c;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 5vw, 32px);
+      letter-spacing: 0.04em;
+      transform: rotate(-5deg);
+    }
+
+    /* ==================== ВЕХА ∞ · 2027 (ФИНАЛ) ==================== */
+    .scene--finale {
+      background:
+        radial-gradient(620px circle at var(--mx) var(--my), rgba(251, 191, 36, 0.08), transparent 65%),
+        radial-gradient(circle at 50% 0%, #151c38 0%, #090b14 55%, #06070b 100%);
+    }
+
+    .finale-title {
+      margin: 0 0 22px;
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 7.2vw, 64px);
+      font-weight: 700;
+      line-height: 1.02;
+      color: #fffaf0;
+    }
+    .finale-title em { font-style: italic; color: #fbbf24; }
+
+    /* Живые таймеры (вместе с 24.12.2026 + до 2027) */
+    .clocks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 24px 0 32px;
+    }
+    @media (max-width: 600px) { .clocks { grid-template-columns: 1fr; } }
+    .clock-cell {
+      padding: 18px 20px;
+      background: #0a0c16;
+    }
+    .clock-cell__label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .clock-cell__val {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fbbf24;
+    }
+    .clock-cell__sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Письмо */
+    .letter-block {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 28px 0;
+      margin-bottom: 32px;
+    }
+    .letter-sig {
+      margin-top: 18px;
+      font-family: var(--font-hand);
+      font-size: 36px;
+      color: #fbbf24;
+    }
+
+    /* Пожелания на 2027-й */
+    .wishes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+    @media (max-width: 720px) { .wishes { grid-template-columns: 1fr; } }
+    .wish {
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .wish__num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+    .wish__title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: #fffaf0;
+      margin-bottom: 6px;
+    }
+    .wish__text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    /* Опросник + Итог */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 12px;
+    }
+
+    .quiz-panel {
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 32px;
+    }
+    .quiz-q {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 4.2vw, 32px);
+      font-weight: 600;
+      margin: 6px 0 18px;
+      color: #fffaf0;
+    }
+    .quiz-arena {
+      position: relative;
+      min-height: 104px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .q-btn {
+      padding: 11px 20px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 2;
+    }
+    .q-btn--yes { background: #f3f1ec; color: #090b14; }
+    .q-btn--yes:hover { background: #fbbf24; }
+    .q-btn--no {
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: rgba(255, 255, 255, 0.8);
+      transition: left 0.2s var(--ease), top 0.2s var(--ease);
+    }
+    .q-btn--no.is-dodging { position: absolute; margin: 0; }
+    .quiz-reply {
+      margin: 14px 0 0;
+      padding-left: 14px;
+      border-left: 2px solid #fbbf24;
+      font-size: 15px;
+      color: #fde68a;
+      line-height: 1.55;
+    }
+
+    .summary-card {
+      padding: 20px;
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 500px) { .summary-card { grid-template-columns: 1fr; } }
+    .sum-item small {
+      display: block; font-family: var(--font-mono); font-size: 10px;
+      letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.55);
+    }
+    .sum-item strong {
+      display: block; margin-top: 3px; font-size: 14.5px; color: #fffaf0;
+    }
+
+    /* Купоны-билеты (реальные отрывные билеты со штрихкодом и перфорацией) */
+    .passes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+    @media (max-width: 640px) { .passes { grid-template-columns: 1fr; } }
+
+    .pass {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      text-align: left;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .pass:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .pass.is-claimed {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(251, 191, 36, 0.03));
+    }
+
+    .pass__main {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pass__tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fbbf24;
+    }
+    .pass__title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.12;
+      color: #fffaf0;
+    }
+    .pass__desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .pass__stub {
+      position: relative;
+      border-left: 1.5px dashed rgba(255, 255, 255, 0.2);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .pass.is-claimed .pass__stub { border-left-color: rgba(251, 191, 36, 0.5); }
+
+    /* Вырезы перфорации сверху и снизу */
+    .pass__stub::before,
+    .pass__stub::after {
+      content: "";
+      position: absolute;
+      left: -7px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #090b14;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .pass__stub::before { top: -7px; }
+    .pass__stub::after { bottom: -7px; }
+
+    .pass__num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .pass__state {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .pass.is-claimed .pass__state { color: #fbbf24; }
+
+    .pass__barcode {
+      width: 44px;
+      height: 14px;
+      opacity: 0.45;
+      background: repeating-linear-gradient(
+        90deg,
+        #fff 0 2px, transparent 2px 4px,
+        #fff 4px 5px, transparent 5px 8px,
+        #fff 8px 11px, transparent 11px 13px
+      );
+    }
+    .pass.is-claimed .pass__barcode { opacity: 0.85; filter: sepia(1) saturate(4) hue-rotate(5deg); }
+
+    /* Капсула времени / Продолжение следует */
+    .capsule {
+      padding: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .capsule__title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(26px, 4.5vw, 34px);
+      font-weight: 700;
+      margin: 6px 0 8px;
+      color: #fffaf0;
+    }
+    .cursor { display: inline-block; color: #fbbf24; animation: blink 1s steps(2, start) infinite; }
+    @keyframes blink { to { opacity: 0; } }
+    .capsule__input {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 5px;
+      color: #fff;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 70px;
+      outline: none;
+    }
+    .capsule__input:focus { border-color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Навигационная панель -->
+  <header class="topbar">
+    <nav class="rail" aria-label="Вехи истории">
+      <button class="rail__step is-active" data-goto="0"><span>01</span><span class="rail__name">Барсик</span></button>
+      <button class="rail__step" data-goto="1"><span>02</span><span class="rail__name">Pyro</span></button>
+      <button class="rail__step" data-goto="2"><span>03</span><span class="rail__name">BrBa</span></button>
+      <button class="rail__step" data-goto="3"><span>04</span><span class="rail__name">Finals</span></button>
+      <button class="rail__step" data-goto="4"><span>05</span><span class="rail__name">Cuphead</span></button>
+      <button class="rail__step" data-goto="5"><span>∞</span><span class="rail__name">2027</span></button>
+    </nav>
+
+    <div class="topbar__right">
+      <button class="ctrl-pill" id="music-toggle" type="button">
+        <span class="eq-mini" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="music-status">AUDIO OFF</span>
+      </button>
+      <button class="ctrl-pill" id="dev-toggle" type="button" title="Консоль (`)">&gt;_</button>
+    </div>
+  </header>
+
+  <!-- Dev-терминал -->
+  <aside class="terminal hidden" id="dev-console">
+    <div class="terminal__head">
+      <span>vikuska@spb:~/2027</span>
+      <button type="button" id="dev-close">×</button>
+    </div>
+    <div class="terminal__log" id="dev-log"></div>
+    <form class="terminal__form" id="dev-form">
+      <span style="color:#fbbf24;">$</span>
+      <input class="terminal__input" id="dev-input" type="text" placeholder="help | chorus | love | heal | status" autocomplete="off" />
+    </form>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <main>
+    <!-- ==================== 01 · БАРСИК ==================== -->
+    <section class="scene scene--barsik is-active" data-scene="0">
+      <div class="wrap">
+        <div class="kicker">Веха 01 · Санкт-Петербург</div>
+
+        <div class="barsik-grid">
+          <div>
+            <h1 class="barsik-display">
+              БАРСИК
+              <span>отсюда всё началось</span>
+            </h1>
+            <div class="prose">
+              <p>Ночной Питер, караоке-бар «Барсик», шум вокруг — я просто подошёл и предложил тебе кальян.</p>
+              <p>Никакого хитрого сценария. Ты просто согласилась — и до сих пор радуюсь, что в тот вечер мы оба не прошли мимо.</p>
+            </div>
+            <div class="btn-row">
+              <button class="action-btn action-btn--amber" id="barsik-btn" type="button">Согласиться на кальян →</button>
+              <button class="action-btn action-btn--line hidden" id="barsik-next" type="button" data-next="1">Спустя 3 месяца →</button>
+            </div>
+          </div>
+
+          <div class="meta-col">
+            <div class="meta-item">ЛОКАЦИЯ<b>Караоке-бар «Барсик», СПб</b></div>
+            <div class="meta-item">ДЕЙСТВИЕ<b>Предложение кальяна</b></div>
+            <div class="meta-item">СТАТУС<b>Точка отсчёта</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 · PYROKINESIS ==================== -->
+    <section class="scene scene--pyro" data-scene="1">
+      <div class="wrap">
+        <div class="kicker">Веха 02 · Спустя три месяца</div>
+
+        <h2 class="pyro-hero">Концерт Pyrokinesis.<br /><em>«Днями ночами»</em></h2>
+
+        <div class="player-strip">
+          <div class="player-strip__top">
+            <div class="player-track">
+              <strong>pyrokinesis</strong>
+              <span>— Днями ночами</span>
+            </div>
+            <div class="player-controls">
+              <button class="p-btn p-btn--rose" id="pyro-play" type="button">Воспроизвести</button>
+              <button class="p-btn" id="pyro-chorus" type="button">К припеву 01:18</button>
+            </div>
+          </div>
+          <div class="scrub">
+            <span id="scrub-cur">00:00</span>
+            <div class="scrub__track" id="scrub-track" title="Перемотать трек">
+              <div class="scrub__fill" id="scrub-fill"></div>
+              <div class="scrub__chorus-mark" title="Припев 01:18"></div>
+            </div>
+            <span id="scrub-dur">03:16</span>
+          </div>
+          <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:#fb7185;letter-spacing:0.08em;" id="pyro-cue">[ ОЖИДАНИЕ ЭФИРА · НАЖМИ ВОСПРОИЗВЕСТИ ]</div>
+        </div>
+
+        <div class="prose">
+          <p>Прошло три месяца. Один зал, живой звук, свет сцены — и среди всей толпы стало абсолютно тихо и понятно: с тобой рядом всё на своих местах.</p>
+          <p>Когда музыка бьёт в грудь, а ты смотришь на человека и понимаешь, что хочешь остаться с ним и после финальных титров.</p>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn action-btn--line" type="button" data-next="2">Дальше: Breaking Bad →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 · BREAKING BAD ==================== -->
+    <section class="scene scene--bb" data-scene="2">
+      <div class="wrap">
+        <div class="kicker">Веха 03 · Чистая химия</div>
+
+        <h2 class="bb-lockup">
+          <span class="bb-tile"><small>35</small>Br</span>eaking
+          <span class="bb-tile" style="margin-left:10px;"><small>56</small>Ba</span>d
+        </h2>
+
+        <div class="prose">
+          <p>После концерта начались тёплые переписки до ночи — и «Во все тяжкие», который мы почти полностью посмотрели вдвоём.</p>
+          <p>Даже Уолтер Уайт не смог бы синтезировать ничего чище.</p>
+        </div>
+
+        <div class="elements-row" id="bb-elements"></div>
+
+        <div class="purity-readout">
+          <span>СОСТАВ СИНТЕЗА</span>
+          <strong id="bb-purity">0.0%</strong>
+        </div>
+        <div class="purity-line"><div class="purity-line__fill" id="bb-fill"></div></div>
+        <div id="bb-formula" class="hidden" style="margin-top:10px;font-family:var(--font-mono);font-size:11.5px;color:#7dd3fc;letter-spacing:0.06em;"></div>
+
+        <div class="btn-row">
+          <button class="action-btn action-btn--line hidden" id="bb-next" type="button" data-next="3">Ворваться в THE FINALS →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 · THE FINALS ==================== -->
+    <section class="scene scene--finals" data-scene="3">
+      <div class="wrap">
+        <div class="finals-header">
+          <div class="finals-tag"><i></i> ВЕХА 04 · LIVE ARENA</div>
+          <h2 class="finals-title">THE FINALS</h2>
+        </div>
+
+        <div class="telemetry">
+          <div class="t-unit t-unit--heal">
+            <small>ВИКУСЬКА // SUPPORT</small>
+            <strong>MEDIUM · HEAL BEAM</strong>
+          </div>
+          <div class="t-beam">HEALING</div>
+          <div class="t-unit t-unit--light t-unit--right">
+            <small>ЖЕНЯ // FRAGGER</small>
+            <strong>LIGHT</strong>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>Потом мы зашли в финалку. Я без тормозов ношусь на Лайте по всей карте — а ты всегда рядом, держишь луч и вытаскиваешь меня из самых безнадёжных замесов.</p>
+          <p>И знаешь, в жизни так же: рядом с тобой просто становится спокойнее и теплее. Главный кэшаут сезона — это ты в моей команде.</p>
+        </div>
+
+        <div class="vault-meter">
+          <div class="vault-meter__top">
+            <span>CASHOUT // SEASON 2026</span>
+            <span id="cashout-pct">0%</span>
+          </div>
+          <div class="vault-meter__bar"><div class="vault-meter__fill" id="cashout-fill"></div></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn action-btn--finals" id="cashout-btn" type="button">Удерживай: вылечить Лайта и забрать Cashout</button>
+          <button class="action-btn action-btn--gold hidden" id="finals-next" type="button" data-next="4">К Cuphead →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 · CUPHEAD ==================== -->
+    <section class="scene scene--cuphead" data-scene="4">
+      <div class="wrap">
+        <div class="kicker">Веха 05 · 24 декабря 2026</div>
+
+        <h2 class="cup-title">Cuphead</h2>
+        <p class="cup-sub">«A Brawl Is Surely Brewing!»</p>
+
+        <div class="prose">
+          <p>Я приехал к тебе, мы сели проходить Cuphead — и после всех боссов, смертей и смеха поняли, что мы уже давно не просто тиммейты.</p>
+          <p>Вечером 24 декабря игра закончилась, и мы стали парой. По-настоящему.</p>
+        </div>
+
+        <div class="arena-shell">
+          <div class="arena-shell__bar">
+            <span>A / D: БЕГ · W: ПРЫЖОК · SPACE: PARRY / СПАСТИ МЕНЯ · SHIFT: РЫВОК · E: СУПЕР</span>
+            <span id="cup-hud">BOSS 2026: 100% · HP: 5</span>
+          </div>
+          <canvas id="cup-canvas" height="310"></canvas>
+          <div class="arena-controls">
+            <div class="pad-group">
+              <button class="pad-btn" type="button" data-hold="left">←</button>
+              <button class="pad-btn" type="button" data-hold="right">→</button>
+              <button class="pad-btn" type="button" id="pad-jump">JUMP (W)</button>
+              <button class="pad-btn" type="button" id="pad-dash">DASH</button>
+            </div>
+            <div class="pad-group">
+              <button class="pad-btn pad-btn--parry" type="button" id="cup-parry">PARRY (SPACE)</button>
+              <button class="pad-btn" style="opacity:0.55;" type="button" id="cup-super" disabled>УЛЬТА (E) 0/3</button>
+              <button class="action-btn action-btn--ink" style="padding:8px 14px;font-size:12px;" id="cup-start" type="button">БОЙ С БОССОМ</button>
+            </div>
+          </div>
+        </div>
+        <div class="arena-hint">Прыгай по платформам (<b>S / ↓</b> — спрыгнуть вниз), бей босса и копи карты на <b>УЛЬТУ (E)</b>. Если упадёт один из нас — второй может подпрыгнуть и спасти через <b>SPACE</b></div>
+
+        <div class="contract-sheet hidden" id="contract">
+          <div class="contract-sheet__date">ДОГОВОР ОТ 24.12.2026</div>
+          <h3 class="contract-sheet__title">Контракт на 2027 год</h3>
+          <p class="contract-sheet__body">Команда официально переходит из кооператива 2026 года в 2027-й: дальше вместе смеяться, досматривать финалы сериалов, тащить катки и просто быть рядом.</p>
+          <button class="action-btn action-btn--ink" id="sign-btn" type="button">Подписать контракт</button>
+          <div class="knockout-seal hidden" id="stamp">A KNOCKOUT!</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn action-btn--ink-alt hidden" id="cup-next" type="button" data-next="5">Открыть 2027 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВЕХА ∞ · 2027 ==================== -->
+    <section class="scene scene--finale" data-scene="5">
+      <div class="wrap">
+        <div class="kicker">Веха ∞ · 24.12.2026 → 2027</div>
+
+        <h2 class="finale-title">С Новым годом, <em>ВиКуська</em></h2>
+
+        <div class="clocks">
+          <div class="clock-cell">
+            <div class="clock-cell__label">Мы вместе с 24 декабря 2026</div>
+            <div class="clock-cell__val" id="clock-together">00д · 00ч · 00м · 00с</div>
+            <div class="clock-cell__sub">и этот счётчик больше не останавливается</div>
+          </div>
+          <div class="clock-cell">
+            <div class="clock-cell__label" id="ny-label">До Нового 2027 года</div>
+            <div class="clock-cell__val" id="clock-ny">00д · 00ч · 00м · 00с</div>
+            <div class="clock-cell__sub">Санкт-Петербург · UTC+3</div>
+          </div>
+        </div>
+
+        <div class="letter-block">
+          <div class="prose">
+            <p>ВиКуська, мы начали встречаться совсем недавно — вечером 24 декабря, под самый Новый год — но кажется, что уже прожили целый тёплый сезон.</p>
+            <p>От одного предложения кальяна в «Барсике» до концерта Пирокинезиса под «Днями ночами», «Во все тяжкие», каток в THE FINALS (спасибо, что всегда отхиливаешь своего хаотичного Лайта) и вечера с Cuphead, после которого мы наконец стали нами.</p>
+            <p>Мне безумно нравится, как легко с тобой рядом — можно смеяться до слёз, молчать в обнимку, засиживаться до утра и не играть ни в какие роли. Ты делаешь даже обычный декабрьский вечер особенным просто тем, что ты в нём есть.</p>
+            <p>Спасибо, что ты появилась в моём декабре и выбрала меня. С Новым 2027 годом, моя хорошая.</p>
+          </div>
+          <div class="letter__sig letter-sig">— Твой Женя (и твой Лайт)</div>
+        </div>
+
+        <div class="section-label">Чего я хочу пожелать тебе на 2027-й</div>
+        <div class="wishes">
+          <div class="wish">
+            <div class="wish__num">01 · ЛЁГКОСТИ</div>
+            <div class="wish__title">Спокойствия рядом</div>
+            <p class="wish__text">Чтобы со мной никогда не нужно было притворяться или переживать — а всегда можно было просто выдохнуть и быть собой.</p>
+          </div>
+          <div class="wish">
+            <div class="wish__num">02 · ВМЕСТЕ</div>
+            <div class="wish__title">Живых моментов</div>
+            <p class="wish__text">Чтобы мы сходили ещё на десятки концертов, досмотрели не один сериал до рассвета и собрали сотни своих внутренних шуток.</p>
+          </div>
+          <div class="wish">
+            <div class="wish__num">03 · ТЕПЛА</div>
+            <div class="wish__title">Беречь себя и нас</div>
+            <p class="wish__text">Чтобы в новом году твои глаза всегда горели, улыбка появлялась без повода, а ты каждый день чувствовала, как сильно ты мне дорога.</p>
+          </div>
+        </div>
+
+        <div class="section-label">Мини-опрос под ёлочку</div>
+        <div class="quiz-panel">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,0.5);">
+            <span>Q&A</span>
+            <span id="quiz-counter"></span>
+          </div>
+          <p class="quiz-q" id="quiz-q"></p>
+          <div class="quiz-arena" id="quiz-arena"></div>
+          <p class="quiz-reply hidden" id="quiz-reply"></p>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="action-btn action-btn--gold hidden" id="quiz-next" type="button">Следующий вопрос →</button>
+          </div>
+          <div class="summary-card hidden" id="summary-card">
+            <div class="sum-item"><small>СТАТУС</small><strong>Пара года (с 24.12.2026)</strong></div>
+            <div class="sum-item"><small>ЧИСТОТА ХИМИИ</small><strong>99.1%</strong></div>
+            <div class="sum-item"><small>РОЛЬ В ДУЭТЕ</small><strong>Главный хиллер сердца</strong></div>
+            <div class="sum-item"><small>КОНТРАКТ 2027</small><strong>Подписан без права отказа</strong></div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="action-btn action-btn--line hidden" id="quiz-retry" type="button" style="padding:9px 14px;font-size:12.5px;">Перепройти опрос ↺</button>
+          </div>
+        </div>
+
+        <div class="section-label">Новогодние билеты (0₽, действуют весь 2027)</div>
+        <div class="passes" id="passes"></div>
+
+        <div class="capsule">
+          <div class="section-label" style="margin-bottom:4px;">Веха ∞ · в процессе</div>
+          <div class="capsule__title">Продолжение следует<span class="cursor">_</span></div>
+          <div class="prose" style="font-size:15px;color:rgba(255,255,255,0.72);">
+            <p>Оставь тут пару слов о нашем декабре — нажми «Скопировать ответ» и отправь мне.</p>
+          </div>
+          <textarea class="capsule__input" id="capsule-input" placeholder="Например: самый любимый момент этого декабря..."></textarea>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="action-btn action-btn--gold" id="capsule-copy" type="button">Скопировать все ответы для Жени</button>
+            <button class="action-btn action-btn--line" id="firework-btn" type="button">Запустить салют</button>
+            <button class="action-btn action-btn--line" id="replay-btn" type="button">Пройти заново</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+        this.rect(x, y, w, h);
+        return this;
+      };
+    }
+
+    // ==================== КОНФИГУРАЦИЯ ====================
+    const AUDIO_URL = "dnami_nochami.mp3";
+    const CHORUS_SEC = 78; // 01:18 — ровно перед дропом припева «Люби меня днями, ночами»
+    const START_DATE = new Date("2026-12-24T20:00:00+03:00").getTime();
+    const NY_DATE = new Date("2027-01-01T00:00:00+03:00").getTime();
+
+    const ELEMENTS = [
+      { num: 14, mass: "24.12", sym: "Tg", name: "Тёплые переписки", pct: 33 },
+      { num: 35, mass: "99.1", sym: "Bb", name: "Серии до ночи", pct: 33 },
+      { num: 79, mass: "∞", sym: "Us", name: "Наш общий вайб", pct: 33.1 }
+    ];
+
+    const QUIZ = [
+      {
+        q: "ВиКуська, ты любишь меня?",
+        opts: [
+          { label: "Да", reply: "Самый правильный ответ года. Я тебя тоже очень сильно." },
+          { label: "Очень сильно", reply: "Всё, после этого можно даже не переживать ни о чём в 2027-м." },
+          { label: "Нет", evasive: true, lines: ["Мимо", "Кнопка «Нет» уехала обратно в «Барсик»", "Не сработает", "Эта кнопка вообще отключена"] }
+        ]
+      },
+      {
+        q: "Кто кого чаще спасает в THE FINALS?",
+        opts: [
+          { label: "Я тебя отхиливаю", reply: "Факт. Без твоего луча мой Лайт не дожил бы до финала 2026-го." },
+          { label: "Ты сам тащишь", reply: "Ценю веру в меня, но ты отлично знаешь, кто держит всю команду." },
+          { label: "Мы оба хороши", reply: "Идеальный дуэт — с тобой даже проигранная катка всё равно в кайф." }
+        ]
+      },
+      {
+        q: "Самый тёплый момент этого декабря?",
+        opts: [
+          { label: "Концерт Pyrokinesis", reply: "Тогда под «Днями ночами» я впервые понял, как сильно не хочу тебя отпускать." },
+          { label: "Вечер 24 декабря после Cuphead", reply: "Лучшее прохождение игры в моей жизни — с самым главным призом в конце." },
+          { label: "Наши переписки до ночи", reply: "Ради таких ночей вообще не жалко ни одного часа сна." }
+        ]
+      },
+      {
+        q: "Досмотрим финал «Во все тяжкие» в обнимку?",
+        opts: [
+          { label: "Конечно да", reply: "Зафиксировано в контракте. Плед и вкусняшки с меня." },
+          { label: "И сразу ещё что-нибудь включим", reply: "Договорились — список сериалов на 2027 уже открыт." },
+          { label: "Нет", evasive: true, lines: ["Уолтер Уайт против", "Финал смотрим только вдвоём", "99.1% химии не разрешают нажать"] }
+        ]
+      },
+      {
+        q: "Куда выбираемся в 2027-м в первую очередь?",
+        opts: [
+          { label: "Ночной Питер с термосом", reply: "Погнали — горячий чай, пустые улицы и мы вдвоём." },
+          { label: "Снова в «Барсик»", reply: "Отметим начало года там, где всё вообще завертелось." },
+          { label: "На новый концерт", reply: "Обязательно — и снова стоять рядом в самом центре зала." }
+        ]
+      },
+      {
+        q: "Будешь моей главной тиммейткой и в 2027 году?",
+        opts: [
+          { label: "Да, только вдвоём", reply: "Тогда нам точно не страшен ни один босс в 2027-м. Обнял крепко." },
+          { label: "Подумаю", evasive: true, lines: ["Договор от 24.12 уже подписан!", "Кнопка «Подумаю» сломалась", "Поздно — ты уже в команде"] }
+        ]
+      }
+    ];
+
+    const PASSES = [
+      {
+        num: "2412-01",
+        tag: "NO.01 · БЕЗ ТАЙМЕРА",
+        title: "Вечер полного релакса и массажа",
+        desc: "Ты просто ложишься и отключаешь голову. Долгий массаж плеч и спины, любимый фильм на фоне и всё по первому взгляду."
+      },
+      {
+        num: "2412-02",
+        tag: "NO.02 · ПОСЛЕ ПОЛУНОЧИ",
+        title: "Ночной Питер с термосом",
+        desc: "Вытаскиваю тебя гулять по тихим улицам — горячий чай, один плед и музыка в одном наушнике на двоих."
+      },
+      {
+        num: "2412-03",
+        tag: "NO.03 · ДЖОКЕР",
+        title: "Любой твой каприз на день",
+        desc: "Один день в 2027-м без права спора: ты выбираешь маршрут, игру, сериал или правило — я просто соглашаюсь."
+      },
+      {
+        num: "2412-04",
+        tag: "NO.04 · РЕВАНШ",
+        title: "Караоке-дуэт мимо нот",
+        desc: "Возвращаемся в «Барсик» уже как пара, заказываем любимый трек и поём так, будто в зале только мы."
+      }
+    ];
+
+    // ==================== CURSOR LIGHT ====================
+    addEventListener("pointermove", (e) => {
+      document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+    });
+
+    // ==================== TOAST & DEV TERMINAL ====================
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    const toast = (msg, dur = 2400) => {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), dur);
+    };
+
+    const devC = document.getElementById("dev-console");
+    const devLog = document.getElementById("dev-log");
+    const devIn = document.getElementById("dev-input");
+    const log = (msg, cls = "") => {
+      const d = document.createElement("div");
+      if (cls) d.className = cls;
+      d.textContent = `> ${msg}`;
+      devLog.appendChild(d);
+      devLog.scrollTop = devLog.scrollHeight;
+    };
+
+    log("init: story_2027.build()", "dim");
+    log("since: 2026-12-24T20:00+03:00 (ВиКуська & Женя)");
+    log("type 'help' for commands", "dim");
+
+    document.getElementById("dev-toggle").onclick = () => {
+      devC.classList.toggle("hidden");
+      if (!devC.classList.contains("hidden")) devIn.focus();
+    };
+    document.getElementById("dev-close").onclick = () => devC.classList.add("hidden");
+
+    // ==================== AUDIO CONTROLLER (MP3 + SYNTH FALLBACK + FFT) ====================
+    class AudioController {
+      constructor() {
+        this.el = null;
+        this.ctx = null;
+        this.analyser = null;
+        this.master = null;
+        this.enabled = false;
+        this.usingSynth = false;
+        this.synthTimer = null;
+        this.step = 0;
+        this.scene = 0;
+        this.chords = {
+          0: [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.6], [164.8, 196, 246.9]],
+          1: [[196, 233.1, 293.7], [155.6, 196, 233.1], [174.6, 220, 261.6], [146.8, 174.6, 220]],
+          2: [[146.8, 174.6, 220], [164.8, 196, 246.9], [130.8, 164.8, 196], [146.8, 174.6, 220]],
+          3: [[246.9, 293.7, 370], [220, 277.2, 329.6], [196, 246.9, 293.7], [220, 261.6, 329.6]],
+          4: [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]],
+          5: [[261.6, 329.6, 392], [196, 246.9, 293.7], [220, 261.6, 329.6], [174.6, 220, 261.6]]
+        };
+      }
+
+      initContext() {
+        if (this.ctx) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.18;
+          this.master.connect(this.ctx.destination);
+        } catch {}
+      }
+
+      initMedia() {
+        if (this.el) return;
+        try {
+          this.el = new Audio(AUDIO_URL);
+          this.el.loop = true;
+          this.el.volume = 0.55;
+          this.el.addEventListener("timeupdate", () => this.updateScrub());
+          this.el.addEventListener("loadedmetadata", () => this.updateScrub());
+          this.el.addEventListener("error", () => {
+            this.usingSynth = true;
+            if (this.enabled && !this.synthTimer) this.startSynth();
+          });
+          // Web Audio Analyser только по http/https, чтобы на file:// в Chrome не глушило звук из-за CORS
+          if (location.protocol !== "file:") {
+            this.initContext();
+            if (this.ctx) {
+              const src = this.ctx.createMediaElementSource(this.el);
+              this.analyser = this.ctx.createAnalyser();
+              this.analyser.fftSize = 64;
+              src.connect(this.analyser);
+              this.analyser.connect(this.ctx.destination);
+            }
+          }
+        } catch {
+          this.usingSynth = true;
+        }
+      }
+
+      toggle(force) {
+        const next = typeof force === "boolean" ? force : !this.enabled;
+        this.enabled = next;
+        this.initMedia();
+        this.initContext();
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+
+        if (this.enabled) {
+          if (this.el && !this.usingSynth) {
+            this.el.play().catch(() => {
+              this.usingSynth = true;
+              this.startSynth();
+            });
+          } else {
+            this.startSynth();
+          }
+        } else {
+          if (this.el) this.el.pause();
+          this.stopSynth();
+        }
+        this.syncUI();
+      }
+
+      seek(sec) {
+        this.toggle(true);
+        if (this.el && !this.usingSynth) {
+          try { this.el.currentTime = sec; } catch {}
+        }
+        this.updateScrub();
+      }
+
+      startSynth() {
+        if (this.synthTimer) return;
+        this.synthTimer = setInterval(() => {
+          if (!this.enabled || !this.ctx) return;
+          const prog = this.chords[this.scene] || this.chords[0];
+          const chord = prog[Math.floor(this.step / 4) % prog.length];
+          const beat = this.step % 4;
+          if (beat === 0) {
+            chord.forEach((f) => this.note(f, 1.8, "triangle", 0.05, 820));
+            this.note(chord[0] / 2, 0.85, "sine", 0.1, 280);
+          }
+          this.note(chord[beat % chord.length] * 2, 0.34, "sine", 0.038, 1800);
+          this.step += 1;
+        }, 520);
+      }
+
+      stopSynth() {
+        if (this.synthTimer) { clearInterval(this.synthTimer); this.synthTimer = null; }
+      }
+
+      note(f, d, type = "sine", vol = 0.08, cut = 1800) {
+        try {
+          this.initContext();
+          if (!this.ctx || !this.master) return;
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(f, t);
+          fl.type = "lowpass"; fl.frequency.setValueAtTime(cut, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(fl); fl.connect(g); g.connect(this.master);
+          o.start(t); o.stop(t + d + 0.04);
+        } catch {}
+      }
+
+      chime() {
+        [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => this.note(f, 0.25, "sine", 0.08, 2400), i * 65));
+      }
+
+      updateScrub() {
+        if (!this.el) return;
+        const cur = this.el.currentTime || 0;
+        const dur = Number.isFinite(this.el.duration) && this.el.duration > 0 ? this.el.duration : 196;
+        const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+        document.getElementById("scrub-cur").textContent = fmt(cur);
+        document.getElementById("scrub-dur").textContent = fmt(dur);
+        document.getElementById("scrub-fill").style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+
+        const cueEl = document.getElementById("pyro-cue");
+        if (cueEl) {
+          if (!this.enabled) cueEl.textContent = "[ ОЖИДАНИЕ ЭФИРА · НАЖМИ ВОСПРОИЗВЕСТИ ]";
+          else if (cur < 33) cueEl.textContent = "[ 00:00 · INTRO · ЗАЛ ЗАТИХАЕТ ]";
+          else if (cur < 78) cueEl.textContent = "[ 00:34 · КУПЛЕТ · СВЕТ НА СЦЕНЕ ]";
+          else if (cur < 123) cueEl.textContent = "[ 01:18 · ПРИПЕВ · «ДНЯМИ НОЧАМИ» ]";
+          else if (cur < 148) cueEl.textContent = "[ 02:05 · КУПЛЕТ II ]";
+          else cueEl.textContent = "[ 02:29 · ФИНАЛЬНЫЙ ПРИПЕВ ]";
+        }
+      }
+
+      syncUI() {
+        const pill = document.getElementById("music-toggle");
+        const st = document.getElementById("music-status");
+        const pBtn = document.getElementById("pyro-play");
+        pill.classList.toggle("is-live", this.enabled);
+        st.textContent = this.enabled ? "PLAYING" : "AUDIO OFF";
+        pBtn.textContent = this.enabled ? "Пауза" : "Воспроизвести";
+      }
+
+      getEnergy() {
+        if (!this.enabled) return 0.12;
+        if (this.analyser) {
+          const buf = new Uint8Array(this.analyser.frequencyBinCount);
+          this.analyser.getByteFrequencyData(buf);
+          let sum = 0;
+          for (let i = 0; i < 12; i++) sum += buf[i];
+          return Math.min(1, sum / (12 * 210));
+        }
+        const t = performance.now() * 0.004;
+        return 0.28 + 0.25 * Math.sin(t) ** 2;
+      }
+    }
+
+    const audio = new AudioController();
+
+    // ==================== BACKGROUND CANVAS (PARTICLES + PYRO WAVE) ====================
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fx = fxCanvas.getContext("2d");
+    let scene = 0, maxScene = 0;
+    let sparks = [], ambient = [], matrixDrops = [], matrixUntil = 0;
+
+    function resizeFX() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = innerWidth * dpr;
+      fxCanvas.height = innerHeight * dpr;
+      fxCanvas.style.width = `${innerWidth}px`;
+      fxCanvas.style.height = `${innerHeight}px`;
+      fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resizeFX);
+    resizeFX();
+
+    ambient = Array.from({ length: 38 }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: 1 + Math.random() * 1.8, vx: -0.25 + Math.random() * 0.5, vy: 0.2 + Math.random() * 0.65, a: 0.15 + Math.random() * 0.35
+    }));
+
+    function burst(x, y, cols = ["#fbbf24", "#fb7185", "#7dd3fc", "#fff"], n = 40) {
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
+        const sp = 2.6 + Math.random() * 5.8;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, r: 2.2 + Math.random() * 2.8, c: cols[i % cols.length], life: 1, d: 0.013 + Math.random() * 0.014 });
+      }
+    }
+    function fireworks(k = 3) {
+      for (let i = 0; i < k; i++) {
+        setTimeout(() => burst(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.16 + Math.random() * 0.32), ["#fbbf24", "#fb7185", "#38bdf8", "#fff"], 38), i * 320);
+      }
+    }
+
+    function fxLoop() {
+      fx.clearRect(0, 0, innerWidth, innerHeight);
+      const col = scene === 4 ? "rgba(28,20,15," : scene === 2 ? "rgba(56,189,248," : "rgba(255,244,230,";
+      const energy = audio.getEnergy();
+
+      for (const p of ambient) {
+        p.x += p.vx;
+        p.y += p.vy * (scene === 1 ? 1 + energy * 1.8 : 1);
+        if (p.y > innerHeight + 10) { p.y = -10; p.x = Math.random() * innerWidth; }
+        if (p.x > innerWidth + 10) p.x = -10;
+        if (p.x < -10) p.x = innerWidth + 10;
+        fx.fillStyle = `${col}${p.a})`;
+        fx.beginPath(); fx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fx.fill();
+      }
+
+      // На вехе 02 рисуем тонкую аудио-волну внизу экрана
+      if (scene === 1) {
+        const bars = 48;
+        const bw = innerWidth / bars;
+        const t = performance.now() * 0.003;
+        fx.fillStyle = "rgba(251, 113, 133, 0.2)";
+        for (let i = 0; i < bars; i++) {
+          const wave = 0.25 + 0.75 * Math.abs(Math.sin(t + i * 0.32));
+          const bh = 8 + wave * (22 + energy * 95);
+          fx.fillRect(i * bw + 2, innerHeight - bh, Math.max(2, bw - 4), bh);
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.vy += 0.08; s.vx *= 0.985; s.life -= s.d;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        fx.globalAlpha = s.life; fx.fillStyle = s.c;
+        fx.beginPath(); fx.arc(s.x, s.y, s.r, 0, Math.PI * 2); fx.fill();
+      }
+      fx.globalAlpha = 1;
+
+      if (performance.now() < matrixUntil) {
+        fx.fillStyle = "rgba(4, 12, 8, 0.35)";
+        fx.fillRect(0, 0, innerWidth, innerHeight);
+        fx.font = "700 14px 'JetBrains Mono', monospace";
+        const chars = "012412ВИКУСЬКА♥PYRO";
+        for (const m of matrixDrops) {
+          m.y += m.sp;
+          if (m.y > innerHeight + 24) { m.y = -20; m.x = Math.random() * innerWidth; }
+          fx.fillStyle = "rgba(167, 243, 208, 0.92)";
+          fx.fillText(chars[Math.floor(Math.random() * chars.length)], m.x, m.y);
+          fx.fillStyle = "rgba(16, 185, 129, 0.45)";
+          fx.fillText(chars[Math.floor(Math.random() * chars.length)], m.x, m.y - 16);
+          fx.fillText(chars[Math.floor(Math.random() * chars.length)], m.x, m.y - 32);
+        }
+      }
+      requestAnimationFrame(fxLoop);
+    }
+    fxLoop();
+
+    // ==================== НАВИГАЦИЯ ====================
+    const scenes = Array.from(document.querySelectorAll(".scene"));
+    const steps = Array.from(document.querySelectorAll(".rail__step"));
+
+    function go(i) {
+      if (i < 0 || i >= scenes.length) return;
+      scene = i;
+      maxScene = Math.max(maxScene, i);
+      audio.scene = i;
+      scenes.forEach((s, k) => { s.classList.toggle("is-active", k === i); if (k === i) s.scrollTop = 0; });
+      steps.forEach((d, k) => { d.classList.toggle("is-active", k === i); d.classList.toggle("is-visited", k <= maxScene && k !== i); });
+      log(`route → milestone_0${i + 1}`);
+      if (i === 5) fireworks(4);
+    }
+
+    steps.forEach((s) => s.addEventListener("click", () => go(Number(s.dataset.goto))));
+    document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.next))));
+    document.getElementById("music-toggle").addEventListener("click", () => audio.toggle());
+
+    // Dev terminal команды + скрытые пасхалки
+    let cupGodMode = false;
+    function runDevCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      log(raw.trim(), "dim");
+
+      if (cmd === "help") {
+        log("base: chorus | love | heal | date | fireworks | goto <1-6> | clear", "acc");
+        log("try 'secrets' for easter eggs & cheat codes", "dim");
+      } else if (cmd === "secrets" || cmd === "eastereggs") {
+        log("easter eggs: vikuska | barsik | pyro | heisenberg | finals", "acc");
+        log("cheats/devs: iddqd | godmode | ulta | matrix | whoami | sudo make me a sandwich | rm -rf /", "acc");
+      } else if (cmd === "vikuska") {
+        log("┌─ USER PROFILE ─────────────────", "acc");
+        log("│ name: ВиКуська · role: MED_HEAL (MVP)");
+        log("│ since: 2026-12-24 20:00 +03:00");
+        log("│ cuteness: RangeError (Infinity)");
+        log("└────────────────────────────────", "acc");
+        fireworks(3); audio.chime();
+      } else if (cmd === "love") {
+        log("return Infinity; // для ВиКуськи", "acc");
+        fireworks(4); audio.chime();
+      } else if (cmd === "barsik") {
+        go(0);
+        burst(innerWidth / 2, innerHeight / 2, ["#f59e0b", "#fb7185", "#fff"], 30);
+        log("SPb · Караоке-бар «Барсик» · кальян = true", "acc");
+      } else if (cmd === "pyro" || cmd === "chorus") {
+        go(1); audio.seek(CHORUS_SEC);
+        log("audio.seek('01:18') // «Днями ночами» drop", "acc");
+      } else if (cmd === "heisenberg" || cmd === "cook") {
+        go(2);
+        document.querySelectorAll(".chem-card").forEach((b) => b.click());
+        log("Walter White: 'You're goddamn right. 99.1% PURE.'", "acc");
+      } else if (cmd === "finals" || cmd === "heal") {
+        log("SCOTTY: WHAT A HEAL BEAM SAVE BY ВИКУСЬКА!", "acc");
+        toast("MED_HEAL → LIGHT HP: 100%");
+        burst(innerWidth / 2, innerHeight / 2, ["#34d399", "#f5c518", "#fff"], 30);
+      } else if (cmd === "iddqd" || cmd === "godmode") {
+        cupGodMode = !cupGodMode;
+        if (cupGodMode) { cupP.hp = 99; cupP.maxHp = 99; cupP.ghost = false; addCupEnergy(5); }
+        else { cupP.maxHp = 5; cupP.hp = Math.min(5, cupP.hp); }
+        log(`cuphead.godmode = ${cupGodMode ? "ON (99 HP + FULL SUPER)" : "OFF"}`, "acc");
+        toast(cupGodMode ? "IDDQD активирован: 99 HP + 5 карт!" : "Godmode выключен");
+      } else if (cmd === "ulta" || cmd === "super") {
+        go(4); addCupEnergy(5);
+        log("cuphead.energy = 5.0 / 5.0 (press E!)", "acc");
+        toast("5 карт энергии начислены — жми E!");
+      } else if (cmd === "2412" || cmd === "date") {
+        const sec = Math.floor((Date.now() - START_DATE) / 1000);
+        const toNY = Math.max(0, Math.floor((NY_DATE - Date.now()) / 1000));
+        log(`together_seconds: ${sec}s (since 24.12.2026 20:00)`, "acc");
+        log(`seconds_to_2027:  ${toNY}s`);
+      } else if (cmd === "matrix") {
+        matrixDrops = Array.from({ length: 85 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, sp: 5 + Math.random() * 7 }));
+        matrixUntil = performance.now() + 6000;
+        log("matrix_rain.start(6000ms) // wake up, ВиКуська...", "acc");
+      } else if (cmd === "whoami") {
+        log("vikuska (root) // favorite_person_of_light", "acc");
+      } else if (cmd === "sudo make me a sandwich") {
+        log("Okay. Но сначала обними меня.", "acc");
+      } else if (cmd === "rm -rf /" || cmd === "rm -rf") {
+        log("Permission denied: memories_2026 are read-only ♥", "acc");
+      } else if (cmd.startsWith("goto ")) {
+        const n = parseInt(cmd.slice(5), 10);
+        if (n >= 1 && n <= 6) { go(n - 1); log(`teleported → milestone_0${n}`, "acc"); }
+        else log("usage: goto 1..6");
+      } else if (cmd === "fireworks") {
+        fireworks(5); log("particles.burst(5)");
+      } else if (cmd === "status") {
+        log(`milestone=${scene + 1}/6 audio=${audio.enabled} godmode=${cupGodMode}`);
+      } else if (cmd === "clear") {
+        devLog.innerHTML = "";
+      } else {
+        log(`command not found: ${cmd} (try 'help' or 'secrets')`);
+      }
+    }
+
+    document.getElementById("dev-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = devIn.value;
+      devIn.value = "";
+      runDevCommand(val);
+    });
+    addEventListener("keydown", (e) => {
+      if ((e.key === "`" || e.key === "~" || e.key === "ё") && document.activeElement !== devIn) {
+        e.preventDefault();
+        devC.classList.toggle("hidden");
+      }
+    });
+
+    // ==================== ВЕХА 01 · БАРСИК ====================
+    document.getElementById("barsik-btn").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      btn.textContent = "Ты согласилась ✓";
+      btn.disabled = true;
+      document.getElementById("barsik-next").classList.remove("hidden");
+      const r = btn.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, ["#f59e0b", "#fb7185", "#fff"], 28);
+      toast("Лучшее «да» в том вечере. Идём дальше…");
+      audio.toggle(true);
+      audio.chime();
+    });
+
+    // ==================== ВЕХА 02 · PYROKINESIS ====================
+    document.getElementById("pyro-play").addEventListener("click", () => audio.toggle());
+    document.getElementById("pyro-chorus").addEventListener("click", () => {
+      audio.seek(CHORUS_SEC);
+      toast("Перемотано к припеву «Днями ночами»");
+    });
+    document.getElementById("scrub-track").addEventListener("click", (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const dur = audio.el && Number.isFinite(audio.el.duration) && audio.el.duration > 0 ? audio.el.duration : 196;
+      audio.seek(ratio * dur);
+    });
+
+    // ==================== ВЕХА 03 · BREAKING BAD ====================
+    const bbEl = document.getElementById("bb-elements");
+    const picked = new Set();
+    ELEMENTS.forEach((el) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chem-card";
+      b.innerHTML = `<div class="chem-card__num"><span>${el.num}</span><span>${el.mass}</span></div><div class="chem-card__sym">${el.sym}</div><div class="chem-card__label">${el.name}</div>`;
+      b.addEventListener("click", () => {
+        if (picked.has(el.sym)) return;
+        picked.add(el.sym);
+        b.classList.add("is-on");
+        audio.chime();
+        let sum = 0;
+        ELEMENTS.forEach((x) => { if (picked.has(x.sym)) sum += x.pct; });
+        sum = Math.min(99.1, Math.round(sum * 10) / 10);
+        document.getElementById("bb-purity").textContent = `${sum.toFixed(1)}%`;
+        document.getElementById("bb-fill").style.width = `${sum}%`;
+        if (picked.size === ELEMENTS.length) {
+          document.getElementById("bb-next").classList.remove("hidden");
+          const f = document.getElementById("bb-formula");
+          f.textContent = "Tg + Bb + Us → 99.1% [PURE_DECEMBER_2026]";
+          f.classList.remove("hidden");
+          burst(innerWidth / 2, innerHeight * 0.55, ["#38bdf8", "#10b981", "#fff"], 32);
+          toast("Чистота 99.1% — финал сериала ещё впереди");
+        }
+      });
+      bbEl.appendChild(b);
+    });
+
+    // ==================== ВЕХА 04 · THE FINALS ====================
+    let cash = 0, cashT = null, cashDone = false;
+    const cBtn = document.getElementById("cashout-btn");
+    const setCash = (v) => {
+      cash = Math.min(100, v);
+      document.getElementById("cashout-pct").textContent = `${Math.round(cash)}%`;
+      document.getElementById("cashout-fill").style.width = `${cash}%`;
+      if (cash >= 100 && !cashDone) {
+        cashDone = true;
+        clearInterval(cashT); cashT = null;
+        cBtn.textContent = "CASHOUT COMPLETE ✓";
+        cBtn.disabled = true;
+        document.getElementById("finals-next").classList.remove("hidden");
+        audio.chime();
+        burst(innerWidth / 2, innerHeight * 0.55, ["#f5c518", "#d21f3c", "#fff"], 40);
+        toast("Сейф взят. Спасибо за хил, ВиКуська");
+      }
+    };
+    cBtn.addEventListener("pointerdown", () => {
+      if (cashDone) return;
+      setCash(cash + 22);
+      if (cashT) clearInterval(cashT);
+      cashT = setInterval(() => setCash(cash + 4), 45);
+    });
+    const stopCash = () => { if (cashT) { clearInterval(cashT); cashT = null; } };
+    addEventListener("pointerup", stopCash);
+    addEventListener("pointercancel", stopCash);
+
+    // ==================== ВЕХА 05 · CUPHEAD (CO-OP BOT REVIVE + 2 PHASES + KILL BOSS 2026) ====================
+    const cupCanvas = document.getElementById("cup-canvas");
+    const cupHud = document.getElementById("cup-hud");
+    const cupStart = document.getElementById("cup-start");
+    const cupParryBtn = document.getElementById("cup-parry");
+    const cupSuperBtn = document.getElementById("cup-super");
+    const cupContract = document.getElementById("contract");
+    const keys = {};
+    const touchHold = { left: false, right: false };
+
+    let cupState = "idle"; // idle | fight | dead | knockout
+    let cupEnergy = 0, cupHitstop = 0, cupShake = 0, cupFlash = 0;
+    let cupShootT = 0, cupAttackT = 0.85, cupRainT = 1.8, cupBannerT = 0, cupBeamT = 0;
+    let cupShots = [], cupHazards = [], cupGhosts = [], cupSparks = [], cupTelegraphs = [], cupPopups = [];
+    const cupClouds = [
+      { x: 0.14, y: 42, s: 1.0, sp: 8 },
+      { x: 0.48, y: 68, s: 0.78, sp: 5.5 },
+      { x: 0.78, y: 36, s: 0.9, sp: 7 }
+    ];
+    function addCupPopup(x, y, text, col = "#db2777") {
+      cupPopups.push({ x, y, text, col, life: 0.75 });
+    }
+    let cupBoss = { hp: 220, maxHp: 220, hurt: 0, phase: 1, bob: 0 };
+    let cupP = { x: 100, y: 264, prevY: 264, vy: 0, hp: 5, maxHp: 5, dir: 1, onGround: true, dropT: 0, ghost: false, ghostLost: false, ghostT: 0, parryT: 0, dashT: 0, dashCd: 0, invuln: 0, runT: 0 };
+    let cupBot = { x: 175, y: 264, prevY: 264, vy: 0, dir: 1, onGround: true, hp: 2, alive: true, ghostLost: false, invuln: 0, shootT: 0, moveT: 0, ghostT: 0, parryCd: 0, runT: 0 };
+    let cupLast = performance.now();
+
+    const GROUND_Y = 264;
+    function getPlatforms(w) {
+      return [
+        { x: Math.round(w * 0.16), y: 190, w: Math.round(w * 0.22) },
+        { x: Math.round(w * 0.44), y: 146, w: Math.round(w * 0.22) }
+      ];
+    }
+
+    function stepPlatformPhysics(ent, dt, plats, allowDrop) {
+      ent.prevY = ent.y;
+      ent.vy += 1260 * dt;
+      ent.y += ent.vy * dt;
+      ent.onGround = false;
+
+      if (!allowDrop && ent.vy >= 0) {
+        for (const pl of plats) {
+          if (ent.x >= pl.x - 8 && ent.x <= pl.x + pl.w + 8 && ent.prevY <= pl.y + 4 && ent.y >= pl.y) {
+            ent.y = pl.y;
+            ent.vy = 0;
+            ent.onGround = true;
+            return;
+          }
+        }
+      }
+      if (ent.y >= GROUND_Y) {
+        ent.y = GROUND_Y;
+        ent.vy = 0;
+        ent.onGround = true;
+      }
+    }
+
+    function doJump() {
+      if (cupState !== "fight" || cupP.ghost) return;
+      if (cupP.onGround) {
+        cupP.vy = -485;
+        cupP.onGround = false;
+        audio.note(420, 0.08, "triangle", 0.07, 1600);
+      }
+    }
+
+    function doDash() {
+      if (cupState !== "fight" || cupP.ghost || cupP.dashCd > 0) return;
+      cupP.dashT = 0.16;
+      cupP.dashCd = 0.44;
+      cupP.vy = 0;
+      audio.note(260, 0.09, "sawtooth", 0.05, 1100);
+    }
+
+    function triggerParry() {
+      if (cupState !== "fight" || cupP.ghost) return;
+      if (!cupP.onGround) {
+        cupP.parryT = 0.26;
+        audio.note(680, 0.07, "triangle", 0.07, 2400);
+      } else {
+        cupP.vy = -450;
+        cupP.onGround = false;
+        cupP.parryT = 0.28;
+        audio.note(520, 0.08, "triangle", 0.07, 2000);
+      }
+    }
+
+    function syncSuperBtn() {
+      const full = Math.floor(cupEnergy);
+      const ready = full >= 3 && cupState === "fight" && !cupP.ghost;
+      cupSuperBtn.disabled = !ready;
+      cupSuperBtn.style.opacity = ready ? "1" : "0.55";
+      cupSuperBtn.style.background = ready ? "#fbbf24" : "#fff8e6";
+      cupSuperBtn.style.boxShadow = ready ? "0 0 16px rgba(251,191,36,0.75), 2px 2px 0 #1c140f" : "2px 2px 0 #1c140f";
+      cupSuperBtn.textContent = ready ? "УЛЬТА ГОТОВА (E)!" : `УЛЬТА (E) ${Math.min(3, full)}/3`;
+    }
+
+    function addCupEnergy(amount) {
+      cupEnergy = Math.min(5, cupEnergy + amount);
+      syncSuperBtn();
+    }
+
+    function triggerSuper() {
+      if (cupState !== "fight" || cupP.ghost || cupEnergy < 3) return;
+      if (!cupGodMode) cupEnergy = Math.max(0, cupEnergy - 3);
+      syncSuperBtn();
+      cupBeamT = 0.65;
+      cupHitstop = 0.11;
+      cupShake = 1.6;
+      cupBoss.hurt = 0.4;
+      cupBoss.hp = Math.max(0, cupBoss.hp - 48);
+      addCupPopup(wGuess(), 110, "УЛЬТА −48!", "#fbbf24");
+      audio.note(196, 0.42, "sawtooth", 0.11, 1800);
+      toast("УЛЬТА! Мощный урон по боссу!");
+      if (cupBoss.hp <= 0) finishCupBoss();
+    }
+
+    function wGuess() {
+      const r = cupCanvas.getBoundingClientRect();
+      return Math.max(200, (r.width || 560) - 95);
+    }
+
+    function startCup() {
+      cupState = "fight";
+      cupEnergy = cupGodMode ? 5 : 0; cupHitstop = 0; cupShake = 0; cupFlash = 0; cupBeamT = 0;
+      cupBannerT = 1.5;
+      cupShots = []; cupHazards = []; cupGhosts = []; cupSparks = []; cupTelegraphs = []; cupPopups = [];
+      cupAttackT = 0.85; cupRainT = 1.6;
+      cupBoss = { hp: 220, maxHp: 220, hurt: 0, phase: 1, bob: 0 };
+      const maxHp = cupGodMode ? 99 : 5;
+      cupP = { x: 95, y: GROUND_Y, prevY: GROUND_Y, vy: 0, hp: maxHp, maxHp, dir: 1, onGround: true, dropT: 0, ghost: false, ghostLost: false, ghostT: 0, parryT: 0, dashT: 0, dashCd: 0, invuln: 0, runT: 0 };
+      cupBot = { x: 175, y: GROUND_Y, prevY: GROUND_Y, vy: 0, dir: 1, onGround: true, hp: 2, alive: true, ghostLost: false, invuln: 0, shootT: 0, moveT: 0, ghostT: 0, parryCd: 0, runT: 0 };
+      cupStart.textContent = "ЗАНОВО";
+      syncSuperBtn();
+      cupContract.classList.add("hidden");
+      toast("Платформы + сложный босс + взаимное спасение!");
+      if (!audio.enabled) audio.toggle(true);
+    }
+
+    cupStart.addEventListener("click", startCup);
+    cupParryBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); if (cupState === "idle" || cupState === "dead") startCup(); else triggerParry(); });
+    cupSuperBtn.addEventListener("click", triggerSuper);
+    document.getElementById("pad-jump").addEventListener("pointerdown", (e) => { e.preventDefault(); if (cupState === "idle" || cupState === "dead") startCup(); else doJump(); });
+    document.getElementById("pad-dash").addEventListener("pointerdown", (e) => { e.preventDefault(); doDash(); });
+
+    document.querySelectorAll("[data-hold]").forEach((btn) => {
+      const side = btn.dataset.hold;
+      const set = (v) => { touchHold[side] = v; btn.classList.toggle("is-down", v); };
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); if (cupState === "idle") startCup(); set(true); });
+      btn.addEventListener("pointerup", () => set(false));
+      btn.addEventListener("pointercancel", () => set(false));
+      btn.addEventListener("pointerleave", () => set(false));
+    });
+
+    addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (scene !== 4 || document.activeElement === devIn || document.activeElement?.tagName === "TEXTAREA") return;
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+      if ((cupState === "idle" || cupState === "dead") && (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp")) { startCup(); return; }
+      if (e.code === "KeyW" || e.code === "ArrowUp") doJump();
+      if ((e.code === "KeyS" || e.code === "ArrowDown") && cupState === "fight" && cupP.y < GROUND_Y - 4) cupP.dropT = 0.22;
+      if (e.code === "Space") triggerParry();
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") doDash();
+      if (e.code === "KeyE") triggerSuper();
+    });
+    addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    function cupSpark(x, y, col, n = 10) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 170;
+        cupSparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, r: 2 + Math.random() * 3, c: col, life: 0.45 });
+      }
+    }
+
+    function drawCupGhost(c, x, y, name, now, isPlayer) {
+      c.save();
+      c.translate(x, y);
+      const wingFlap = Math.sin(now * 0.016) * 0.38;
+      const sway = Math.sin(now * 0.008) * 3;
+
+      // Крылья ангела слева и справа
+      [-1, 1].forEach((side) => {
+        c.save();
+        c.translate(side * 13, -4);
+        c.rotate(side * (0.25 + wingFlap));
+        c.fillStyle = "#fff8e6";
+        c.strokeStyle = "#1c140f";
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.ellipse(side * 9, 0, 11, 5.5, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+      });
+
+      // Тело розового призрака с волнистым хвостом внизу
+      c.fillStyle = isPlayer ? "#fb7185" : "#f472b6";
+      c.strokeStyle = "#1c140f";
+      c.lineWidth = 2.8;
+      c.beginPath();
+      c.arc(0, -6, 15, Math.PI, 0, false);
+      c.lineTo(15, 13);
+      c.quadraticCurveTo(10, 18, 5, 13 + sway * 0.4);
+      c.quadraticCurveTo(0, 8, -5, 13 - sway * 0.4);
+      c.quadraticCurveTo(-10, 18, -15, 13);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Золотой нимб сверху
+      c.strokeStyle = "#fbbf24";
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.ellipse(0, -27, 10, 3.2, 0, 0, Math.PI * 2);
+      c.stroke();
+
+      // Мордочка призрака
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.arc(-4.5, -7, 2.5, 0, Math.PI * 2);
+      c.arc(4.5, -7, 2.5, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#1c140f";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(0, -1, 3.2, 0, Math.PI);
+      c.stroke();
+
+      // Подпись и PARRY подсказка
+      c.fillStyle = "#991b1b";
+      c.font = "700 9.5px 'JetBrains Mono', monospace";
+      c.textAlign = "center";
+      c.fillText(`${name} · PARRY!`, 0, -34);
+      c.restore();
+    }
+
+    function finishCupBoss() {
+      cupState = "knockout";
+      cupBoss.hp = 0;
+      cupBannerT = 2.6;
+      cupHitstop = 0.14;
+      cupShake = 1.6;
+      syncSuperBtn();
+      cupContract.classList.remove("hidden");
+      audio.chime();
+      fireworks(3);
+      toast("A KNOCKOUT! БОСС 2026 повержен. Контракт открыт!");
+    }
+
+    function cupLoop(now) {
+      const dt = Math.min(0.04, (now - cupLast) / 1000);
+      cupLast = now;
+
+      if (scene === 4) {
+        const rect = cupCanvas.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 620);
+        const h = Number(cupCanvas.getAttribute("height")) || 310;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (cupCanvas.width !== Math.round(w * dpr) || cupCanvas.height !== Math.round(h * dpr)) {
+          cupCanvas.width = Math.round(w * dpr);
+          cupCanvas.height = Math.round(h * dpr);
+        }
+        const c = cupCanvas.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.save();
+
+        if (cupShake > 0) {
+          c.translate((Math.random() - 0.5) * cupShake * 10, (Math.random() - 0.5) * cupShake * 10);
+          cupShake = Math.max(0, cupShake - dt * 4.5);
+        }
+
+        const sky = c.createLinearGradient(0, 0, 0, GROUND_Y);
+        sky.addColorStop(0, cupBoss.phase === 2 ? "#f2d6c2" : "#f5e6c4");
+        sky.addColorStop(1, cupBoss.phase === 2 ? "#deb098" : "#e6cd99");
+        c.fillStyle = sky;
+        c.fillRect(0, 0, w, h);
+
+        // Лучи за боссом и плывущие винтажные облака
+        c.save();
+        c.translate(w - 86, GROUND_Y - 82);
+        c.rotate(now * (cupBoss.phase === 2 ? 0.00055 : 0.00025));
+        c.fillStyle = cupBoss.phase === 2 ? "rgba(185, 28, 28, 0.1)" : "rgba(180, 120, 45, 0.09)";
+        for (let i = 0; i < 12; i++) {
+          c.rotate(Math.PI / 6);
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(380, -24); c.lineTo(380, 24); c.closePath(); c.fill();
+        }
+        c.restore();
+
+        for (const cl of cupClouds) {
+          cl.x -= (cl.sp * dt) / w;
+          if (cl.x < -0.15) cl.x = 1.12;
+          const cx = cl.x * w, cy = cl.y, r = 16 * cl.s;
+          c.fillStyle = "rgba(255, 249, 235, 0.65)";
+          c.beginPath();
+          c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.arc(cx + r * 0.9, cy - r * 0.25, r * 0.8, 0, Math.PI * 2);
+          c.arc(cx + r * 1.7, cy + r * 0.05, r * 0.72, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Пол и 2 винтажные платформы
+        const plats = getPlatforms(w);
+        c.fillStyle = "#c99c5b";
+        c.fillRect(0, GROUND_Y, w, h - GROUND_Y);
+        c.strokeStyle = "#1c140f"; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(0, GROUND_Y); c.lineTo(w, GROUND_Y); c.stroke();
+
+        for (const pl of plats) {
+          c.fillStyle = "#d99b52";
+          c.strokeStyle = "#1c140f"; c.lineWidth = 2.5;
+          c.beginPath(); c.roundRect(pl.x, pl.y, pl.w, 12, 5); c.fill(); c.stroke();
+          c.fillStyle = "#f7d9a0";
+          c.fillRect(pl.x + 6, pl.y + 3, pl.w - 12, 3);
+        }
+
+        // Физика боя
+        if (cupState === "fight") {
+          if (cupHitstop > 0) {
+            cupHitstop -= dt;
+          } else {
+            cupBoss.phase = cupBoss.hp <= cupBoss.maxHp * 0.55 ? 2 : 1;
+            cupBoss.bob += dt * (cupBoss.phase === 2 ? 6.5 : 4.2);
+            if (cupBoss.hurt > 0) cupBoss.hurt -= dt;
+            if (cupBannerT > 0) cupBannerT -= dt;
+            if (cupBeamT > 0) cupBeamT -= dt;
+
+            // 1) ВиКуська: живая или призрак (ждёт спасения от бота!)
+            if (!cupP.ghost) {
+              let move = 0;
+              if (keys["KeyA"] || keys["ArrowLeft"] || touchHold.left) move -= 1;
+              if (keys["KeyD"] || keys["ArrowRight"] || touchHold.right) move += 1;
+              if (move !== 0) { cupP.dir = move; cupP.runT += dt * 12; }
+              if (cupP.dropT > 0) cupP.dropT -= dt;
+              if (cupP.dashCd > 0) cupP.dashCd -= dt;
+              if (cupP.parryT > 0) cupP.parryT -= dt;
+              if (cupP.invuln > 0) cupP.invuln -= dt;
+
+              if (cupP.dashT > 0) {
+                cupP.dashT -= dt;
+                cupP.x += cupP.dir * 520 * dt;
+                cupGhosts.push({ x: cupP.x, y: cupP.y, life: 0.22 });
+              } else {
+                cupP.x += move * 260 * dt;
+                stepPlatformPhysics(cupP, dt, plats, cupP.dropT > 0);
+              }
+              cupP.x = Math.max(24, Math.min(w - 155, cupP.x));
+
+              cupShootT -= dt;
+              if (cupShootT <= 0) {
+                cupShootT = 0.16;
+                cupShots.push({ x: cupP.x + 14, y: cupP.y - 20 + (Math.random() - 0.5) * 6, vx: 580, vy: 0, dmg: 0.9, col: "#38bdf8" });
+              }
+            } else if (!cupP.ghostLost) {
+              // Настоящий призрак Cuphead плавно улетает вверх — бот бежит по платформам его спасать!
+              cupP.ghostT += dt * 3.2;
+              cupP.y -= 21 * dt;
+              cupP.x = Math.max(40, Math.min(w - 170, cupP.x + Math.sin(cupP.ghostT) * 28 * dt));
+              if (cupP.y < -28) {
+                cupP.ghostLost = true;
+                cupState = "dead";
+                syncSuperBtn();
+                toast("Призрак улетел вверх! Нажми «Заново» или SPACE");
+              }
+            }
+
+            // 2) Co-op Бот «Я»: если ВиКуська в призраке — бежит к ней (и прыгает по платформам!), чтобы спаррировать!
+            if (cupBot.alive) {
+              if (cupBot.invuln > 0) cupBot.invuln -= dt;
+              if (cupBot.parryCd > 0) cupBot.parryCd -= dt;
+
+              if (cupP.ghost && !cupP.ghostLost) {
+                const dx = cupP.x - cupBot.x;
+                cupBot.dir = dx >= 0 ? 1 : -1;
+                if (Math.abs(dx) > 10) cupBot.x += cupBot.dir * 215 * dt;
+                cupBot.runT += dt * 12;
+                const needHeight = cupP.y < cupBot.y - 20;
+                if ((Math.abs(dx) < 68 || needHeight) && cupBot.onGround && cupBot.parryCd <= 0) {
+                  cupBot.vy = -505;
+                  cupBot.onGround = false;
+                  cupBot.parryCd = 0.55;
+                }
+                stepPlatformPhysics(cupBot, dt, plats, false);
+
+                // Если бот допрыгнул до призрака ВиКуськи -> РЕСАЕТ ЕЁ через PARRY!
+                if (!cupBot.onGround && Math.hypot(cupBot.x - cupP.x, (cupBot.y - 18) - cupP.y) < 46) {
+                  cupP.ghost = false;
+                  cupP.ghostLost = false;
+                  cupP.hp = 2;
+                  cupP.invuln = 1.6;
+                  cupP.y = cupBot.y;
+                  cupP.vy = -220;
+                  cupBot.vy = -340;
+                  cupHitstop = 0.1;
+                  cupShake = 1.1;
+                  cupFlash = 1;
+                  syncSuperBtn();
+                  cupSpark(cupP.x, cupP.y - 18, "#f472b6", 22);
+                  addCupPopup(cupP.x, cupP.y - 32, "REVIVED!", "#10b981");
+                  audio.chime();
+                  toast("Я поймал твой призрак и воскресил тебя! ♥");
+                }
+              } else {
+                // Обычное боевое поведение бота (бегает, прыгает по платформам, стреляет)
+                cupBot.moveT -= dt;
+                if (cupBot.moveT <= 0) {
+                  cupBot.moveT = 0.75 + Math.random() * 0.8;
+                  cupBot.dir = cupBot.x < 90 ? 1 : (cupBot.x > w - 205 ? -1 : (Math.random() > 0.5 ? 1 : -1));
+                  if (cupBot.onGround && Math.random() < 0.45) { cupBot.vy = -445; cupBot.onGround = false; }
+                }
+                cupBot.x = Math.max(40, Math.min(w - 180, cupBot.x + cupBot.dir * 135 * dt));
+                cupBot.runT += dt * 9;
+                stepPlatformPhysics(cupBot, dt, plats, false);
+
+                cupBot.shootT -= dt;
+                if (cupBot.shootT <= 0) {
+                  cupBot.shootT = 0.24;
+                  cupShots.push({ x: cupBot.x + 14, y: cupBot.y - 18, vx: 520, vy: -8, dmg: 0.75, col: "#fbbf24" });
+                }
+              }
+            } else if (!cupBot.ghostLost) {
+              // Настоящий призрак бота «Я» плавно улетает наверх — успей прыгнуть по платформам и спаррировать!
+              cupBot.ghostT += dt * 3.0;
+              cupBot.y -= 20 * dt;
+              cupBot.x = Math.max(55, Math.min(w - 175, cupBot.x + Math.sin(cupBot.ghostT) * 32 * dt));
+              if (cupBot.y < -28) {
+                cupBot.ghostLost = true;
+                toast("Призрак улетел вверх — дальше тащишь соло!");
+              }
+            }
+
+            // Попадания пуль по Боссу 2026
+            const bx = w - 82, by = GROUND_Y - 76 + Math.sin(cupBoss.bob) * 8;
+            for (let i = cupShots.length - 1; i >= 0; i--) {
+              const s = cupShots[i];
+              s.x += s.vx * dt; s.y += s.vy * dt;
+              if (s.x > bx - 42 && Math.abs(s.y - by) < 72) {
+                cupShots.splice(i, 1);
+                cupBoss.hurt = 0.05;
+                cupBoss.hp = Math.max(0, cupBoss.hp - s.dmg);
+                addCupEnergy(0.032);
+                cupSpark(bx - 36, s.y, s.col, 2);
+                if (cupBoss.hp <= 0) { finishCupBoss(); break; }
+              } else if (s.x > w + 20) cupShots.splice(i, 1);
+            }
+
+            // 3) Сложные и точные атаки Босса 2026 (веер целится в игрока + не улетает в пустоту!)
+            cupAttackT -= dt;
+            if (cupAttackT <= 0 && cupState === "fight") {
+              cupAttackT = cupBoss.phase === 2 ? 0.65 : 0.86;
+              const targetX = cupP.ghost ? cupBot.x : cupP.x;
+              const targetY = cupP.ghost ? cupBot.y - 18 : cupP.y - 18;
+              const baseAng = Math.atan2(targetY - (by - 8), targetX - (bx - 44));
+              const roll = Math.random();
+
+              if (roll < 0.4) {
+                // Прицельный плотный веер из 3 выстрелов прямо в зону боя (средний розовый!)
+                const sp = cupBoss.phase === 2 ? 260 : 215;
+                [-0.22, 0, 0.22].forEach((offset, idx) => {
+                  const ang = baseAng + offset;
+                  cupHazards.push({
+                    x: bx - 44, y: by - 8,
+                    vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+                    r: idx === 1 ? 13 : 9.5, pink: idx === 1, bounce: false
+                  });
+                });
+              } else if (roll < 0.72) {
+                // Быстрый прыгающий чернильный шар по полу + высокий шар на уровень платформ
+                cupHazards.push({ x: bx - 44, y: GROUND_Y - 12, vx: -(cupBoss.phase === 2 ? 275 : 220), vy: -220, r: 11, pink: false, bounce: true });
+                if (cupBoss.phase === 2) {
+                  cupHazards.push({ x: bx - 44, y: 152, vx: -205, vy: 0, r: 13, pink: true, bounce: false });
+                }
+              } else {
+                // Двойная эшелонированная стена (пол + верх платформы — заставляет маневрировать!)
+                cupHazards.push({ x: bx - 44, y: GROUND_Y - 14, vx: -235, vy: 0, r: 10, pink: false, bounce: false });
+                cupHazards.push({ x: bx - 44, y: 175, vx: -210, vy: 0, r: 10, pink: false, bounce: false });
+                cupHazards.push({ x: bx - 44, y: 112, vx: -185, vy: 0, r: 13.5, pink: true, bounce: false });
+              }
+            }
+
+            // Фаза 2: Чернильный дождь сверху с предупреждающими линиями
+            if (cupBoss.phase === 2 && cupState === "fight") {
+              cupRainT -= dt;
+              if (cupRainT <= 0) {
+                cupRainT = 1.25;
+                const rx = 50 + Math.random() * (w - 220);
+                cupTelegraphs.push({ x: rx, timer: 0.52 });
+              }
+            }
+            for (let i = cupTelegraphs.length - 1; i >= 0; i--) {
+              const tg = cupTelegraphs[i];
+              tg.timer -= dt;
+              if (tg.timer <= 0) {
+                cupHazards.push({ x: tg.x, y: 12, vx: 0, vy: 350, r: 10, pink: Math.random() < 0.28, bounce: false, drop: true });
+                cupTelegraphs.splice(i, 1);
+              }
+            }
+
+            // Проверка спасения бота «Я» от ВиКуськи!
+            const pcx = cupP.x, pcy = cupP.y - 18;
+            if (!cupP.ghost && !cupBot.alive && !cupBot.ghostLost && cupP.parryT > 0 && Math.hypot(cupBot.x - pcx, cupBot.y - pcy) < 52) {
+              cupBot.alive = true;
+              cupBot.ghostLost = false;
+              cupBot.hp = 2;
+              cupBot.invuln = 1.5;
+              cupBot.y = Math.min(GROUND_Y - 20, Math.max(80, cupBot.y));
+              cupBot.vy = -120;
+              cupP.vy = -410;
+              cupP.onGround = false;
+              cupP.parryT = 0;
+              cupHitstop = 0.09;
+              cupShake = 1.1;
+              cupFlash = 1;
+              addCupEnergy(1.0);
+              cupSpark(cupBot.x, cupBot.y, "#f472b6", 20);
+              addCupPopup(cupBot.x, cupBot.y - 20, "REVIVED! +1♠", "#db2777");
+              audio.chime();
+              toast("Воскресила меня! +1 карта энергии!");
+            }
+
+            // Столкновения снарядов
+            for (let i = cupHazards.length - 1; i >= 0; i--) {
+              const hz = cupHazards[i];
+              hz.x += hz.vx * dt; hz.y += hz.vy * dt;
+              if (hz.bounce && hz.y > GROUND_Y - hz.r) { hz.y = GROUND_Y - hz.r; hz.vy = -275; }
+              if (hz.bounce) hz.vy += 760 * dt;
+              if (hz.drop && hz.y > GROUND_Y - 4) { cupSpark(hz.x, GROUND_Y, "#1c140f", 5); cupHazards.splice(i, 1); continue; }
+              if (hz.x < -30 || hz.y < -30 || hz.y > h + 30) { cupHazards.splice(i, 1); continue; }
+
+              // 1) PARRY от ВиКуськи
+              const dp = Math.hypot(hz.x - pcx, hz.y - pcy);
+              if (!cupP.ghost && hz.pink && cupP.parryT > 0 && dp < hz.r + 36) {
+                cupHazards.splice(i, 1);
+                addCupEnergy(1.0);
+                cupP.vy = -410; cupP.onGround = false; cupP.parryT = 0;
+                cupHitstop = 0.07; cupShake = 0.85; cupFlash = 0.85;
+                cupSpark(hz.x, hz.y, "#f472b6", 14);
+                addCupPopup(hz.x, hz.y - 10, "PARRY! +1♠", "#db2777");
+                audio.note(880, 0.12, "triangle", 0.12, 3200);
+                continue;
+              }
+
+              // 2) Урон по ВиКуське (если упала до 0 и бот жив -> становится розовым призраком!)
+              if (!cupP.ghost && cupP.invuln <= 0 && cupP.dashT <= 0 && dp < hz.r + 12) {
+                cupHazards.splice(i, 1);
+                cupP.hp -= 1;
+                cupP.invuln = 1.0;
+                cupP.vy = -200;
+                cupShake = 0.9;
+                cupSpark(pcx, pcy, "#991b1b", 10);
+                audio.note(150, 0.14, "sawtooth", 0.09, 420);
+                if (cupP.hp <= 0) {
+                  if (cupBot.alive) {
+                    cupP.ghost = true;
+                    cupP.ghostLost = false;
+                    cupP.y = Math.max(60, cupP.y - 24);
+                    cupP.ghostT = 0;
+                    cupP.dashT = 0;
+                    syncSuperBtn();
+                    toast("Ты стала призраком! Бегу прыгать и спасать тебя!");
+                  } else {
+                    cupState = "dead";
+                    syncSuperBtn();
+                    toast("Оба упали! Нажми «Заново» или SPACE для реванша");
+                    break;
+                  }
+                }
+                continue;
+              }
+
+              // 3) Урон по боту «Я»
+              if (cupBot.alive && cupBot.invuln <= 0 && Math.hypot(hz.x - cupBot.x, hz.y - (cupBot.y - 16)) < hz.r + 13) {
+                cupHazards.splice(i, 1);
+                cupBot.hp -= 1;
+                cupBot.invuln = 0.9;
+                cupSpark(cupBot.x, cupBot.y - 16, "#fbbf24", 8);
+                if (cupBot.hp <= 0) {
+                  if (cupP.ghost) {
+                    cupState = "dead";
+                    syncSuperBtn();
+                    toast("Оба упали! Нажми «Заново» или SPACE для реванша");
+                    break;
+                  }
+                  cupBot.alive = false;
+                  cupBot.ghostLost = false;
+                  cupBot.y = Math.max(60, cupBot.y - 22);
+                  cupBot.ghostT = 0;
+                  toast("Я улетаю вверх призраком! Прыгай по платформам и жми SPACE!");
+                }
+              }
+            }
+          }
+        }
+
+        // Телеграф-линии чернильного дождя
+        for (const tg of cupTelegraphs) {
+          c.strokeStyle = "rgba(185, 28, 28, 0.45)";
+          c.setLineDash([5, 5]); c.lineWidth = 2;
+          c.beginPath(); c.moveTo(tg.x, 0); c.lineTo(tg.x, GROUND_Y); c.stroke();
+          c.setLineDash([]);
+        }
+
+        // Следы рывка
+        for (let i = cupGhosts.length - 1; i >= 0; i--) {
+          const g = cupGhosts[i]; g.life -= dt;
+          if (g.life <= 0) { cupGhosts.splice(i, 1); continue; }
+          c.fillStyle = `rgba(16, 185, 129, ${g.life * 1.6})`;
+          c.beginPath(); c.arc(g.x, g.y - 18, 13, 0, Math.PI * 2); c.fill();
+        }
+
+        // Супер-луч
+        if (cupBeamT > 0) {
+          const gy = cupP.y - 20;
+          c.fillStyle = "rgba(244, 114, 182, 0.45)";
+          c.fillRect(cupP.x, gy - 22, w - cupP.x, 44);
+          c.fillStyle = "#fff";
+          c.fillRect(cupP.x, gy - 9, w - cupP.x, 18);
+        }
+
+        // Босс 2026
+        const bx = w - 82, by = GROUND_Y - 76 + Math.sin(cupBoss.bob) * 8;
+        c.save();
+        c.translate(bx, by);
+        const sq = 1 + Math.sin(cupBoss.bob * 2) * 0.04;
+        c.scale(2 - sq, sq);
+        c.fillStyle = cupBoss.hurt > 0 ? "#fff" : (cupState === "knockout" ? "#a8a29e" : (cupBoss.phase === 2 ? "#7f1d1d" : "#991b1b"));
+        c.strokeStyle = "#1c140f"; c.lineWidth = 3.5;
+        c.beginPath(); c.roundRect(-42, -52, 84, 102, 14); c.fill(); c.stroke();
+        c.fillStyle = "#1c140f"; c.fillRect(-42, -52, 84, 24);
+        c.fillStyle = "#f3e6c8"; c.font = "700 11.5px 'JetBrains Mono', monospace"; c.textAlign = "center";
+        c.fillText(cupBoss.phase === 2 ? "2026 RAGE" : "BOSS 2026", 0, -35);
+        [-15, 15].forEach((ex) => {
+          c.fillStyle = "#fff8e6"; c.beginPath(); c.arc(ex, -4, 11, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = "#1c140f"; c.beginPath();
+          if (cupState === "knockout") { c.font = "700 14px sans-serif"; c.fillText("×", ex, 1); }
+          else { c.moveTo(ex, -4); c.arc(ex - 2, -4, 5, 0.35, Math.PI * 1.75); c.closePath(); c.fill(); }
+        });
+        c.beginPath();
+        if (cupState === "knockout") c.arc(0, 28, 12, Math.PI, 0);
+        else c.arc(0, 18, 16, 0.15, Math.PI - 0.15);
+        c.stroke();
+        c.restore();
+
+        // Полоска HP босса
+        c.fillStyle = "rgba(28,20,15,0.2)"; c.fillRect(w - 190, 14, 174, 10);
+        c.fillStyle = cupBoss.phase === 2 ? "#dc2626" : "#b91c1c";
+        c.fillRect(w - 190, 14, 174 * (cupBoss.hp / cupBoss.maxHp), 10);
+        c.strokeStyle = "#1c140f"; c.lineWidth = 2; c.strokeRect(w - 190, 14, 174, 10);
+
+        // Пули игроков
+        for (const s of cupShots) {
+          c.fillStyle = s.col; c.strokeStyle = "#1c140f"; c.lineWidth = 1.8;
+          c.beginPath(); c.ellipse(s.x, s.y, 8, 3.8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        }
+
+        // Опасности
+        for (const hz of cupHazards) {
+          c.beginPath(); c.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
+          if (hz.pink) {
+            c.fillStyle = "#f472b6"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#1c140f"; c.stroke();
+            c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 11px sans-serif"; c.fillText("★", hz.x, hz.y + 4);
+          } else {
+            c.fillStyle = "#1c140f"; c.fill();
+          }
+        }
+
+        // Бот «Я»
+        if (cupBot.alive) {
+          c.save();
+          const bBob = cupBot.onGround ? Math.abs(Math.sin(cupBot.runT)) * 2.5 : 0;
+          c.translate(cupBot.x, cupBot.y - bBob);
+          if (cupBot.invuln > 0 && Math.floor(now / 70) % 2 === 0) c.globalAlpha = 0.5;
+          c.strokeStyle = "#1c140f"; c.lineWidth = 2.5;
+          c.fillStyle = "#fbbf24"; c.beginPath(); c.roundRect(-9, -15, 18, 14, 4); c.fill(); c.stroke();
+          c.fillStyle = "#fff9eb"; c.beginPath(); c.arc(0, -23, 11, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = "#1c140f"; c.beginPath(); c.arc(2, -23, 2, 0, Math.PI * 2); c.arc(7, -23, 2, 0, Math.PI * 2); c.fill();
+          c.font = "700 9px 'JetBrains Mono', monospace"; c.textAlign = "center"; c.fillText("ЖЕНЯ", 0, -39);
+          c.restore();
+        } else if (!cupBot.ghostLost) {
+          drawCupGhost(c, cupBot.x, cupBot.y, "ЖЕНЯ", now, false);
+        }
+
+        // ВиКуська (живая или настоящий крылатый призрак Cuphead, улетающий вверх)
+        if (cupP.ghost && !cupP.ghostLost) {
+          drawCupGhost(c, cupP.x, cupP.y, "ВИКУСЬКА", now, true);
+        } else if (!cupP.ghostLost) {
+          const bobRun = cupP.onGround ? Math.abs(Math.sin(cupP.runT)) * 3 : 0;
+          const px = cupP.x, py = cupP.y - bobRun;
+          if (cupP.parryT > 0) {
+            c.beginPath(); c.arc(px, py - 18, 36, 0, Math.PI * 2);
+            c.strokeStyle = "#db2777"; c.lineWidth = 3.5; c.stroke();
+            c.fillStyle = "rgba(244, 114, 182, 0.24)"; c.fill();
+          }
+          c.save();
+          c.translate(px, py);
+          if (cupP.invuln > 0 && Math.floor(now / 70) % 2 === 0) c.globalAlpha = 0.45;
+          c.strokeStyle = "#1c140f"; c.lineWidth = 3;
+          c.fillStyle = "#10b981"; c.beginPath(); c.roundRect(-10, -16, 20, 15, 4); c.fill(); c.stroke();
+          c.fillStyle = "#fff9eb"; c.beginPath(); c.arc(0, -25, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = "#f472b6"; c.beginPath(); c.roundRect(-6, -42, 12, 7, 3); c.fill(); c.stroke();
+          c.fillStyle = "#1c140f"; c.beginPath(); c.arc(cupP.dir * 3 - 3, -25, 2.2, 0, Math.PI * 2); c.arc(cupP.dir * 3 + 4, -25, 2.2, 0, Math.PI * 2); c.fill();
+          c.font = "700 9.5px 'JetBrains Mono', monospace"; c.textAlign = "center"; c.fillText("ВИКУСЬКА", 0, -48);
+          c.restore();
+        }
+
+        // Искры и всплывающие combat-подписи
+        for (let i = cupSparks.length - 1; i >= 0; i--) {
+          const sp = cupSparks[i];
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt;
+          if (sp.life <= 0) { cupSparks.splice(i, 1); continue; }
+          c.globalAlpha = sp.life * 2; c.fillStyle = sp.c;
+          c.beginPath(); c.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); c.fill();
+        }
+        for (let i = cupPopups.length - 1; i >= 0; i--) {
+          const pp = cupPopups[i];
+          pp.y -= 36 * dt; pp.life -= dt;
+          if (pp.life <= 0) { cupPopups.splice(i, 1); continue; }
+          c.globalAlpha = Math.min(1, pp.life * 2);
+          c.font = "900 13px 'JetBrains Mono', monospace";
+          c.textAlign = "center";
+          c.lineWidth = 3; c.strokeStyle = "#fff9eb"; c.strokeText(pp.text, pp.x, pp.y);
+          c.fillStyle = pp.col; c.fillText(pp.text, pp.x, pp.y);
+        }
+        c.globalAlpha = 1;
+
+        // Левый нижний HUD: HP сердца + 5 карт энергии (заполняются снизу вверх)
+        c.font = "700 12px 'JetBrains Mono', monospace"; c.textAlign = "left";
+        c.fillStyle = "#1c140f";
+        const hpStr = cupP.maxHp > 8 ? `HP ∞ (${cupP.hp})` : `HP ${"♥".repeat(Math.max(0, cupP.hp))}${"♡".repeat(Math.max(0, cupP.maxHp - cupP.hp))}`;
+        c.fillText(hpStr, 14, GROUND_Y + 26);
+        for (let i = 0; i < 5; i++) {
+          const cx = 122 + i * 20, cy = GROUND_Y + 9, cw = 15, ch = 25;
+          const fillRatio = Math.max(0, Math.min(1, cupEnergy - i));
+          c.fillStyle = "rgba(28,20,15,0.16)";
+          c.fillRect(cx, cy, cw, ch);
+          if (fillRatio > 0) {
+            const fh = ch * fillRatio;
+            c.fillStyle = fillRatio >= 1 ? (i < 3 ? "#f472b6" : "#fbbf24") : "#fb7185";
+            c.fillRect(cx, cy + ch - fh, cw, fh);
+          }
+          c.strokeStyle = "#1c140f"; c.lineWidth = 2;
+          c.strokeRect(cx, cy, cw, ch);
+          if (fillRatio >= 1) {
+            c.fillStyle = "#fff"; c.font = "700 8px sans-serif"; c.textAlign = "center";
+            c.fillText("♠", cx + cw / 2, cy + ch / 2 + 3);
+          }
+        }
+
+        if (cupBannerT > 0 || cupState === "dead") {
+          if (cupBannerT > 0) cupBannerT -= dt;
+          c.font = "900 32px 'Unbounded', sans-serif";
+          c.textAlign = "center"; c.lineWidth = 5; c.strokeStyle = "#1c140f";
+          c.fillStyle = cupState === "knockout" ? "#dc2626" : (cupState === "dead" ? "#991b1b" : "#f59e0b");
+          const txt = cupState === "knockout" ? "A KNOCKOUT!" : (cupState === "dead" ? "TRY AGAIN!" : "WALLOP!");
+          c.strokeText(txt, w / 2, h / 2 - 12);
+          c.fillText(txt, w / 2, h / 2 - 12);
+        }
+
+        if (cupFlash > 0) {
+          c.fillStyle = `rgba(244, 114, 182, ${cupFlash * 0.22})`;
+          c.fillRect(0, 0, w, h);
+          cupFlash = Math.max(0, cupFlash - dt * 3.5);
+        }
+
+        const pct = Math.ceil((cupBoss.hp / cupBoss.maxHp) * 100);
+        const botStatus = cupBot.alive ? "OK" : (cupBot.ghostLost ? "GONE" : "PARRY!");
+        cupHud.textContent = `BOSS 2026: ${pct}% · HP: ${cupP.hp} · ЖЕНЯ: ${botStatus}`;
+        c.restore();
+      }
+      requestAnimationFrame(cupLoop);
+    }
+    requestAnimationFrame(cupLoop);
+
+    document.getElementById("sign-btn").addEventListener("click", (e) => {
+      e.currentTarget.classList.add("hidden");
+      document.getElementById("stamp").classList.remove("hidden");
+      document.getElementById("cup-next").classList.remove("hidden");
+      audio.chime(); fireworks(3);
+    });
+
+    // ==================== ВЕХА ∞ · ТАЙМЕРЫ, ОПРОС, БИЛЕТЫ, КАПСУЛА ====================
+    function updateClocks() {
+      const now = Date.now();
+      const fmtSpan = (ms) => {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(d)}д · ${pad(h)}ч · ${pad(m)}м · ${pad(sec)}с`;
+      };
+      document.getElementById("clock-together").textContent = fmtSpan(now - START_DATE);
+      if (now >= NY_DATE) {
+        document.getElementById("ny-label").textContent = "2027 год наступил";
+        document.getElementById("clock-ny").textContent = "С НОВЫМ 2027 ГОДОМ";
+      } else {
+        document.getElementById("clock-ny").textContent = fmtSpan(NY_DATE - now);
+      }
+    }
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    // Опросник
+    const qCount = document.getElementById("quiz-counter");
+    const qText = document.getElementById("quiz-q");
+    const qArena = document.getElementById("quiz-arena");
+    const qReply = document.getElementById("quiz-reply");
+    const qNext = document.getElementById("quiz-next");
+    const qRetry = document.getElementById("quiz-retry");
+    const sumCard = document.getElementById("summary-card");
+    let qi = 0, dodges = 0;
+    let quizAnswers = [];
+    try {
+      const savedAns = JSON.parse(localStorage.getItem("vk_quiz_answers") || "[]");
+      if (Array.isArray(savedAns)) quizAnswers = savedAns;
+    } catch {}
+
+    function dodge(btn, lines) {
+      const ar = qArena.getBoundingClientRect(), br = btn.getBoundingClientRect(), pad = 10;
+      const mx = Math.max(pad, ar.width - br.width - pad);
+      const my = Math.max(pad, ar.height - br.height - pad);
+      let nx = pad + Math.random() * (mx - pad);
+      const ny = pad + Math.random() * (my - pad);
+      if (Math.abs(nx - btn.offsetLeft) < 60) nx = btn.offsetLeft > ar.width / 2 ? pad + 6 : Math.max(pad, mx - 6);
+      btn.classList.add("is-dodging");
+      btn.style.left = `${nx}px`; btn.style.top = `${ny}px`;
+      if (lines?.length) toast(lines[dodges % lines.length], 1500);
+      dodges += 1;
+    }
+
+    function renderQuiz() {
+      if (qi >= QUIZ.length) {
+        qCount.textContent = `${QUIZ.length} / ${QUIZ.length}`;
+        qText.textContent = "Итог 2026 года";
+        qArena.classList.add("hidden");
+        qReply.classList.add("hidden");
+        qNext.classList.add("hidden");
+        qRetry.classList.remove("hidden");
+        sumCard.classList.remove("hidden");
+        fireworks(3);
+        return;
+      }
+      const q = QUIZ[qi];
+      let done = false; dodges = 0;
+      qCount.textContent = `${qi + 1} / ${QUIZ.length}`;
+      qText.textContent = q.q;
+      qArena.classList.remove("hidden"); qArena.innerHTML = "";
+      qReply.classList.add("hidden"); qNext.classList.add("hidden"); qRetry.classList.add("hidden"); sumCard.classList.add("hidden");
+
+      q.opts.forEach((o) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `q-btn ${o.evasive ? "q-btn--no" : "q-btn--yes"}`;
+        b.textContent = o.label;
+        if (o.evasive) {
+          const ev = (e) => { if (done) return; e.preventDefault(); e.stopPropagation(); dodge(b, o.lines); };
+          b.addEventListener("mouseenter", ev);
+          b.addEventListener("pointerdown", ev);
+          b.addEventListener("touchstart", ev, { passive: false });
+          b.addEventListener("click", ev);
+        } else {
+          b.addEventListener("click", () => {
+            if (done) return; done = true; audio.chime();
+            quizAnswers[qi] = { q: q.q, a: o.label };
+            try { localStorage.setItem("vk_quiz_answers", JSON.stringify(quizAnswers)); } catch {}
+            const r = b.getBoundingClientRect();
+            burst(r.left + r.width / 2, r.top + r.height / 2, ["#fbbf24", "#fb7185", "#fff"], 22);
+            qArena.querySelectorAll(".q-btn--no").forEach((el) => { el.style.opacity = "0"; el.style.pointerEvents = "none"; });
+            qReply.textContent = o.reply;
+            qReply.classList.remove("hidden");
+            qNext.textContent = qi < QUIZ.length - 1 ? "Следующий вопрос →" : "Показать итог 2026 →";
+            qNext.classList.remove("hidden");
+          });
+        }
+        qArena.appendChild(b);
+      });
+    }
+    qNext.addEventListener("click", () => { qi += 1; renderQuiz(); });
+    qRetry.addEventListener("click", () => { qi = 0; renderQuiz(); });
+    renderQuiz();
+
+    // Билеты
+    const passesEl = document.getElementById("passes");
+    PASSES.forEach((p, idx) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pass";
+      const k = `vk_pass_${idx}`;
+      const saved = (() => { try { return localStorage.getItem(k) === "1"; } catch { return false; } })();
+      if (saved) b.classList.add("is-claimed");
+      b.innerHTML = `
+        <div class="pass__main">
+          <span class="pass__tag">${p.tag}</span>
+          <div class="pass__title">${p.title}</div>
+          <div class="pass__desc">${p.desc}</div>
+        </div>
+        <div class="pass__stub">
+          <span class="pass__num">${p.num}</span>
+          <span class="pass__state">${saved ? "CLAIMED" : "REDEEM"}</span>
+          <span class="pass__barcode" aria-hidden="true"></span>
+        </div>
+      `;
+      b.addEventListener("click", () => {
+        const next = !b.classList.contains("is-claimed");
+        b.classList.toggle("is-claimed", next);
+        b.querySelector(".pass__state").textContent = next ? "CLAIMED" : "REDEEM";
+        try { localStorage.setItem(k, next ? "1" : "0"); } catch {}
+        if (next) {
+          audio.chime();
+          const r = b.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, ["#fbbf24", "#fff", "#fb7185"], 20);
+          toast(`Билет активирован: ${p.title}`);
+        }
+      });
+      passesEl.appendChild(b);
+    });
+
+    // Капсула времени
+    const capIn = document.getElementById("capsule-input");
+    try { capIn.value = localStorage.getItem("vk_capsule") || ""; } catch {}
+    capIn.addEventListener("input", () => {
+      try { localStorage.setItem("vk_capsule", capIn.value); } catch {}
+    });
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    document.getElementById("capsule-copy").addEventListener("click", () => {
+      const lines = ["Ответ из новогодней открытки 2027 (ВиКуська → Женя):"];
+      const answered = quizAnswers.filter(Boolean);
+      if (answered.length) {
+        lines.push("", "Мини-опрос:");
+        answered.forEach((item) => lines.push(`— ${item.q} → ${item.a}`));
+      }
+
+      const claimed = PASSES.filter((_, idx) => {
+        try { return localStorage.getItem(`vk_pass_${idx}`) === "1"; } catch { return false; }
+      }).map((p) => p.title);
+      if (claimed.length) {
+        lines.push("", `Активированные билеты: ${claimed.join(", ")}`);
+      }
+
+      const val = capIn.value.trim();
+      if (val) lines.push("", `Заметка: «${val}»`);
+      if (!answered.length && !claimed.length && !val) {
+        lines.push("", "Прошла всю открытку до 2027 года. Контракт от 24.12 подписан!");
+      }
+
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => toast("Все ответы скопированы — отправляй Жене!"))
+          .catch(() => toast(fallbackCopy(text) ? "Все ответы скопированы — отправляй Жене!" : text, 3500));
+      } else {
+        toast(fallbackCopy(text) ? "Все ответы скопированы — отправляй Жене!" : text, 3500);
+      }
+    });
+
+    document.getElementById("firework-btn").addEventListener("click", () => { audio.chime(); fireworks(5); });
+    document.getElementById("replay-btn").addEventListener("click", () => {
+      qi = 0; quizAnswers = [];
+      try { localStorage.removeItem("vk_quiz_answers"); } catch {}
+      renderQuiz(); go(0);
+    });
+  })();
+  </script>
+</body>
+</html>
