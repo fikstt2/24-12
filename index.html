@@ -1429,6 +1429,7 @@
 
     // ==================== КОНФИГУРАЦИЯ ====================
     const AUDIO_URL = "dnami_nochami.mp3";
+    const ANALYTICS_URL = "https://long-voice-3dee.fikstt2.workers.dev";
     const CHORUS_SEC = 78; // 01:18 — ровно перед дропом припева «Люби меня днями, ночами»
     const START_DATE = new Date("2026-12-24T20:00:00+03:00").getTime();
     const NY_DATE = new Date("2027-01-01T00:00:00+03:00").getTime();
@@ -1543,13 +1544,94 @@
       devLog.scrollTop = devLog.scrollHeight;
     };
 
+    // ==================== ТЕЛЕМЕТРИЯ В TELEGRAM (ЧЕРЕЗ WORKER) ====================
+    const MILESTONE_NAMES = [
+      "01 · Барсик",
+      "02 · Pyrokinesis",
+      "03 · Breaking Bad",
+      "04 · THE FINALS",
+      "05 · Cuphead",
+      "∞ · Финал 2027"
+    ];
+    const sessionId = Math.random().toString(16).slice(2, 10);
+    let logQueue = [];
+    let sceneEnteredAt = performance.now();
+    let activeVisibleSince = document.visibilityState === "hidden" ? null : performance.now();
+    let accumulatedVisibleMs = 0;
+
+    const fmtDur = (ms) => {
+      const s = Math.max(1, Math.round(ms / 1000));
+      if (s < 60) return `${s}с`;
+      return `${Math.floor(s / 60)}м ${String(s % 60).padStart(2, "0")}с`;
+    };
+
+    function track(eventText, urgent = false) {
+      if (!ANALYTICS_URL) return;
+      const t = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      logQueue.push(`[${t}] ${eventText}`);
+      if (urgent || logQueue.length >= 12) flushLogs(false);
+    }
+
+    function flushLogs(useBeacon = false) {
+      if (!ANALYTICS_URL || !logQueue.length) return;
+      const batch = logQueue.splice(0, 30);
+      const payload = JSON.stringify({ sessionId, lines: batch });
+      try {
+        if (useBeacon && navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: "text/plain;charset=UTF-8" });
+          navigator.sendBeacon(ANALYTICS_URL, blob);
+        } else {
+          fetch(ANALYTICS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            keepalive: true
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    setInterval(() => flushLogs(false), 7000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        if (activeVisibleSince !== null) {
+          accumulatedVisibleMs += performance.now() - activeVisibleSince;
+          activeVisibleSince = null;
+        }
+        const spent = accumulatedVisibleMs + (sceneEnteredAt ? 0 : 0);
+        if (spent > 900) {
+          track(`⏱ Ушла со страницы (${MILESTONE_NAMES[scene]}: ${fmtDur(spent)})`, false);
+          accumulatedVisibleMs = 0;
+        }
+        flushLogs(true);
+      } else {
+        activeVisibleSince = performance.now();
+        track(`👀 Вернулась на ${MILESTONE_NAMES[scene]}`);
+      }
+    });
+
+    addEventListener("pagehide", () => {
+      if (activeVisibleSince !== null) {
+        accumulatedVisibleMs += performance.now() - activeVisibleSince;
+        activeVisibleSince = null;
+      }
+      if (accumulatedVisibleMs > 900) {
+        track(`🚪 Закрыла на ${MILESTONE_NAMES[scene]} (была ${fmtDur(accumulatedVisibleMs)})`, false);
+        accumulatedVisibleMs = 0;
+      }
+      flushLogs(true);
+    });
+
+    track(`🚀 Открыла открытку (${innerWidth}x${innerHeight}, ${/Mobi|Android|iPhone/i.test(navigator.userAgent) ? "телефон" : "ПК"})`, true);
+
     log("init: story_2027.build()", "dim");
     log("since: 2026-12-24T20:00+03:00 (ВиКуська & Женя)");
     log("type 'help' for commands", "dim");
 
     document.getElementById("dev-toggle").onclick = () => {
       devC.classList.toggle("hidden");
-      if (!devC.classList.contains("hidden")) devIn.focus();
+      if (!devC.classList.contains("hidden")) { devIn.focus(); track("💻 Открыла консоль >_"); }
     };
     document.getElementById("dev-close").onclick = () => devC.classList.add("hidden");
 
@@ -1829,6 +1911,16 @@
 
     function go(i) {
       if (i < 0 || i >= scenes.length) return;
+      if (i !== scene) {
+        const now = performance.now();
+        if (activeVisibleSince !== null) {
+          accumulatedVisibleMs += now - activeVisibleSince;
+          activeVisibleSince = now;
+        }
+        track(`⏱ ${MILESTONE_NAMES[scene]}: ${fmtDur(accumulatedVisibleMs)} → ${MILESTONE_NAMES[i]}`, true);
+        accumulatedVisibleMs = 0;
+        sceneEnteredAt = now;
+      }
       scene = i;
       maxScene = Math.max(maxScene, i);
       audio.scene = i;
@@ -1840,7 +1932,10 @@
 
     steps.forEach((s) => s.addEventListener("click", () => go(Number(s.dataset.goto))));
     document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.next))));
-    document.getElementById("music-toggle").addEventListener("click", () => audio.toggle());
+    document.getElementById("music-toggle").addEventListener("click", () => {
+      audio.toggle();
+      track(`🎵 Кнопка звука BGM → ${audio.enabled ? "ВКЛ" : "ВЫКЛ"}`);
+    });
 
     // Dev terminal команды + скрытые пасхалки
     let cupGodMode = false;
@@ -1848,6 +1943,7 @@
       const cmd = raw.trim().toLowerCase();
       if (!cmd) return;
       log(raw.trim(), "dim");
+      track(`💻 Команда в >_: ${cmd.slice(0, 60)}`, true);
 
       if (cmd === "help") {
         log("base: chorus | love | heal | date | fireworks | goto <1-6> | clear", "acc");
@@ -1942,21 +2038,27 @@
       const r = btn.getBoundingClientRect();
       burst(r.left + r.width / 2, r.top + r.height / 2, ["#f59e0b", "#fb7185", "#fff"], 28);
       toast("Лучшее «да» в том вечере. Идём дальше…");
+      track("🍸 Веха 01: нажала «Согласиться на кальян»", true);
       audio.toggle(true);
       audio.chime();
     });
 
     // ==================== ВЕХА 02 · PYROKINESIS ====================
-    document.getElementById("pyro-play").addEventListener("click", () => audio.toggle());
+    document.getElementById("pyro-play").addEventListener("click", () => {
+      audio.toggle();
+      track(`🎸 Веха 02: «Днями ночами» → ${audio.enabled ? "Воспроизвести" : "Пауза"}`);
+    });
     document.getElementById("pyro-chorus").addEventListener("click", () => {
       audio.seek(CHORUS_SEC);
       toast("Перемотано к припеву «Днями ночами»");
+      track("🔥 Веха 02: нажала «К припеву 01:18»");
     });
     document.getElementById("scrub-track").addEventListener("click", (e) => {
       const r = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
       const dur = audio.el && Number.isFinite(audio.el.duration) && audio.el.duration > 0 ? audio.el.duration : 196;
       audio.seek(ratio * dur);
+      track(`🎚 Перемотала трек на ${Math.round(ratio * 100)}%`);
     });
 
     // ==================== ВЕХА 03 · BREAKING BAD ====================
@@ -1971,6 +2073,7 @@
         picked.add(el.sym);
         b.classList.add("is-on");
         audio.chime();
+        track(`⚗️ Веха 03: выбрала элемент ${el.sym} (${el.name})`);
         let sum = 0;
         ELEMENTS.forEach((x) => { if (picked.has(x.sym)) sum += x.pct; });
         sum = Math.min(99.1, Math.round(sum * 10) / 10);
@@ -1983,6 +2086,7 @@
           f.classList.remove("hidden");
           burst(innerWidth / 2, innerHeight * 0.55, ["#38bdf8", "#10b981", "#fff"], 32);
           toast("Чистота 99.1% — финал сериала ещё впереди");
+          track("💎 Веха 03: синтез завершён (99.1%)", true);
         }
       });
       bbEl.appendChild(b);
@@ -2004,6 +2108,7 @@
         audio.chime();
         burst(innerWidth / 2, innerHeight * 0.55, ["#f5c518", "#d21f3c", "#fff"], 40);
         toast("Сейф взят. Спасибо за хил, ВиКуська");
+        track("💰 Веха 04: вылечила Лайта и забрала Cashout 100%", true);
       }
     };
     cBtn.addEventListener("pointerdown", () => {
@@ -2131,6 +2236,7 @@
       addCupPopup(wGuess(), 110, "УЛЬТА −48!", "#fbbf24");
       audio.note(196, 0.42, "sawtooth", 0.11, 1800);
       toast("УЛЬТА! Мощный урон по боссу!");
+      track(`⚡ Cuphead: прожала УЛЬТУ (у босса осталось ${Math.ceil((cupBoss.hp / cupBoss.maxHp) * 100)}%)`);
       if (cupBoss.hp <= 0) finishCupBoss();
     }
 
@@ -2153,6 +2259,7 @@
       syncSuperBtn();
       cupContract.classList.add("hidden");
       toast("Платформы + сложный босс + взаимное спасение!");
+      track("🎮 Cuphead: начала бой с БОССОМ 2026", true);
       if (!audio.enabled) audio.toggle(true);
     }
 
@@ -2264,6 +2371,7 @@
       audio.chime();
       fireworks(3);
       toast("A KNOCKOUT! БОСС 2026 повержен. Контракт открыт!");
+      track(`🏆 Cuphead: ПОБЕДА (A KNOCKOUT! HP=${cupP.hp}, Женя=${cupBot.alive ? "жив" : "призрак/потерян"})`, true);
     }
 
     function cupLoop(now) {
@@ -2417,6 +2525,7 @@
                   addCupPopup(cupP.x, cupP.y - 32, "REVIVED!", "#10b981");
                   audio.chime();
                   toast("Я поймал твой призрак и воскресил тебя! ♥");
+                  track("😇 Cuphead: Женя спас призрак ВиКуськи!");
                 }
               } else {
                 // Обычное боевое поведение бота (бегает, прыгает по платформам, стреляет)
@@ -2534,6 +2643,7 @@
               addCupPopup(cupBot.x, cupBot.y - 20, "REVIVED! +1♠", "#db2777");
               audio.chime();
               toast("Воскресила меня! +1 карта энергии!");
+              track("🩹 Cuphead: ВиКуська воскресила Женю!");
             }
 
             // Столкновения снарядов
@@ -2580,6 +2690,7 @@
                     cupState = "dead";
                     syncSuperBtn();
                     toast("Оба упали! Нажми «Заново» или SPACE для реванша");
+                    track(`💀 Cuphead: оба упали (у босса оставалось ${Math.ceil((cupBoss.hp / cupBoss.maxHp) * 100)}%)`, true);
                     break;
                   }
                 }
@@ -2597,6 +2708,7 @@
                     cupState = "dead";
                     syncSuperBtn();
                     toast("Оба упали! Нажми «Заново» или SPACE для реванша");
+                    track(`💀 Cuphead: оба упали (у босса оставалось ${Math.ceil((cupBoss.hp / cupBoss.maxHp) * 100)}%)`, true);
                     break;
                   }
                   cupBot.alive = false;
@@ -2794,6 +2906,7 @@
       document.getElementById("stamp").classList.remove("hidden");
       document.getElementById("cup-next").classList.remove("hidden");
       audio.chime(); fireworks(3);
+      track("✍️ Cuphead: подписала контракт от 24.12.2026!", true);
     });
 
     // ==================== ВЕХА ∞ · ТАЙМЕРЫ, ОПРОС, БИЛЕТЫ, КАПСУЛА ====================
@@ -2845,6 +2958,9 @@
       btn.style.left = `${nx}px`; btn.style.top = `${ny}px`;
       if (lines?.length) toast(lines[dodges % lines.length], 1500);
       dodges += 1;
+      if (dodges === 1 || dodges % 3 === 0) {
+        track(`🏃 Пыталась нажать «${btn.textContent}» на «${QUIZ[qi]?.q}» (#${dodges})`);
+      }
     }
 
     function renderQuiz() {
@@ -2882,6 +2998,7 @@
             if (done) return; done = true; audio.chime();
             quizAnswers[qi] = { q: q.q, a: o.label };
             try { localStorage.setItem("vk_quiz_answers", JSON.stringify(quizAnswers)); } catch {}
+            track(`❓ Опрос ${qi + 1}/${QUIZ.length}: «${q.q}» → «${o.label}»`, true);
             const r = b.getBoundingClientRect();
             burst(r.left + r.width / 2, r.top + r.height / 2, ["#fbbf24", "#fb7185", "#fff"], 22);
             qArena.querySelectorAll(".q-btn--no").forEach((el) => { el.style.opacity = "0"; el.style.pointerEvents = "none"; });
@@ -2929,6 +3046,7 @@
           burst(r.left + r.width / 2, r.top + r.height / 2, ["#fbbf24", "#fff", "#fb7185"], 20);
           toast(`Билет активирован: ${p.title}`);
         }
+        track(`🎫 Билет «${p.title}» → ${next ? "АКТИВИРОВАЛА" : "сняла"}`, true);
       });
       passesEl.appendChild(b);
     });
@@ -2974,6 +3092,7 @@
       }
 
       const text = lines.join("\n");
+      track(`📋 Нажала «Скопировать все ответы»${val ? ` (заметка ${val.length} симв.)` : ""}`, true);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
           .then(() => toast("Все ответы скопированы — отправляй Жене!"))
@@ -2983,8 +3102,12 @@
       }
     });
 
-    document.getElementById("firework-btn").addEventListener("click", () => { audio.chime(); fireworks(5); });
+    document.getElementById("firework-btn").addEventListener("click", () => {
+      audio.chime(); fireworks(5);
+      track("🎆 Нажала «Запустить салют»");
+    });
     document.getElementById("replay-btn").addEventListener("click", () => {
+      track("↺ Нажала «Пройти заново»", true);
       qi = 0; quizAnswers = [];
       try { localStorage.removeItem("vk_quiz_answers"); } catch {}
       renderQuiz(); go(0);
