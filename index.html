@@ -1093,6 +1093,119 @@
       outline: none;
     }
     .capsule__input:focus { border-color: #fbbf24; }
+
+    /* ==================== ПОЛНОЧЬ 2027 · СЕКРЕТ И ШОУ ==================== */
+    .clock-cell__val.is-final-ten {
+      color: #fb7185;
+      text-shadow: 0 0 18px rgba(251, 113, 133, 0.75);
+      animation: secPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes secPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+    .vault-box {
+      margin: -14px 0 32px;
+      padding: 22px 24px;
+      border: 1px dashed rgba(251, 191, 36, 0.4);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.05), rgba(251, 113, 133, 0.03));
+      position: relative;
+      overflow: hidden;
+    }
+    .vault-box.is-open {
+      border-style: solid;
+      border-color: rgba(251, 191, 36, 0.7);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.11), rgba(251, 113, 133, 0.06));
+      box-shadow: 0 0 42px rgba(251, 191, 36, 0.12);
+    }
+    .vault-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 10px;
+    }
+    .vault-title {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 4.4vw, 32px);
+      font-weight: 700;
+      color: #fffaf0;
+    }
+    .pass--gold {
+      margin-top: 18px;
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(251, 113, 133, 0.08));
+      grid-template-columns: 1fr 78px;
+      width: 100%;
+    }
+    .pass--gold .pass__stub { border-left-color: rgba(251, 191, 36, 0.55); }
+    .pass--gold .pass__stub::before,
+    .pass--gold .pass__stub::after { border-color: rgba(251, 191, 36, 0.55); }
+
+    /* Полноэкранный занавес полуночи (z-index: 25, чтобы фейерверки на #fx-canvas z-index: 30 шли ПОВЕРХ!) */
+    .midnight-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.18), transparent 55%),
+        radial-gradient(circle at 25% 80%, rgba(225, 29, 72, 0.2), transparent 50%),
+        rgba(6, 7, 15, 0.94);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s var(--ease), visibility 0.8s;
+    }
+    .midnight-curtain.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .midnight-curtain__inner {
+      max-width: 620px;
+      position: relative;
+      z-index: 2;
+      animation: curtainRise 0.9s var(--ease);
+    }
+    @keyframes curtainRise {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .midnight-year {
+      font-family: var(--font-display);
+      font-size: clamp(64px, 16vw, 132px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #fffbeb 0%, #fbbf24 45%, #fb7185 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 32px rgba(251, 191, 36, 0.35));
+      margin: 10px 0 14px;
+    }
+    .midnight-heading {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      color: #fffaf0;
+      margin: 0 0 14px;
+    }
+    .midnight-sub {
+      font-size: clamp(15px, 2.2vw, 17.5px);
+      line-height: 1.65;
+      color: rgba(255, 250, 240, 0.86);
+      margin: 0 0 26px;
+    }
   </style>
 </head>
 <body>
@@ -1133,6 +1246,17 @@
   </aside>
 
   <div class="toast" id="toast" role="status"></div>
+
+  <!-- Полноэкранный сюрприз ровно в 00:00 01.01.2027 -->
+  <div class="midnight-curtain" id="midnight-curtain" aria-live="polite">
+    <div class="midnight-curtain__inner">
+      <div class="kicker" style="justify-content:center;color:#fbbf24;">00:00:00 · 01.01.2027</div>
+      <div class="midnight-year">2027</div>
+      <h2 class="midnight-heading">С Новым годом, ВиКуська</h2>
+      <p class="midnight-sub">Таймер обнулился — и прямо сейчас начался наш первый настоящий Новый год вдвоём. Внутри открылась секретная глава 2027.</p>
+      <button class="action-btn action-btn--gold" id="midnight-open-btn" type="button">Открыть секрет 2027 →</button>
+    </div>
+  </div>
 
   <main>
     <!-- ==================== 01 · БАРСИК ==================== -->
@@ -1341,6 +1465,27 @@
             <div class="clock-cell__label" id="ny-label">До Нового 2027 года</div>
             <div class="clock-cell__val" id="clock-ny">00д · 00ч · 00м · 00с</div>
             <div class="clock-cell__sub">Санкт-Петербург · UTC+3</div>
+          </div>
+        </div>
+
+        <!-- Секретная капсула полуночи: запечатана до 00:00, открывается при обнулении таймера -->
+        <div class="vault-box" id="vault-locked">
+          <div class="vault-seal">ЗАПЕЧАТАНО ДО 00:00 · 01.01.2027</div>
+          <h3 class="vault-title">Секрет полуночи</h3>
+          <div class="prose" style="font-size:15px;color:rgba(255,255,255,0.75);">
+            <p>Когда таймер до Нового года обнулится — эта печать спадёт, и откроется кое-что ещё.</p>
+          </div>
+        </div>
+
+        <div class="vault-box is-open hidden" id="vault-unlocked">
+          <div class="vault-seal">ОТКРЫТО В 00:00 · С НОВЫМ 2027 ГОДОМ</div>
+          <h3 class="vault-title">Наш первый Новый год вдвоём</h3>
+          <div class="prose" style="font-size:15.5px;">
+            <p>Ну вот и 2027-й. Мы вошли в него вместе — и для меня это лучший старт года, какой вообще мог быть. Пусть всё самое светлое, смелое и тёплое, о чём ты мечтаешь, случится именно в этом году — а я постараюсь быть рядом на каждом шаге.</p>
+          </div>
+          <button class="pass pass--gold" id="secret-pass" type="button"></button>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="action-btn action-btn--line" id="midnight-replay" type="button" style="padding:10px 16px;font-size:12.5px;">Повторить шоу полуночи</button>
           </div>
         </div>
 
@@ -1769,6 +1914,14 @@
         [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => this.note(f, 0.25, "sine", 0.08, 2400), i * 65));
       }
 
+      fanfare() {
+        const notes = [
+          [523.25, 0], [659.25, 90], [783.99, 180], [1046.5, 290],
+          [783.99, 440], [1046.5, 560], [1318.5, 720]
+        ];
+        notes.forEach(([f, delay]) => setTimeout(() => this.note(f, 0.55, "triangle", 0.11, 3200), delay));
+      }
+
       updateScrub() {
         if (!this.el) return;
         const cur = this.el.currentTime || 0;
@@ -1818,7 +1971,7 @@
     const fxCanvas = document.getElementById("fx-canvas");
     const fx = fxCanvas.getContext("2d");
     let scene = 0, maxScene = 0;
-    let sparks = [], ambient = [], matrixDrops = [], matrixUntil = 0;
+    let sparks = [], rings = [], glitter = [], ambient = [], matrixDrops = [], matrixUntil = 0;
 
     function resizeFX() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1837,15 +1990,42 @@
     }));
 
     function burst(x, y, cols = ["#fbbf24", "#fb7185", "#7dd3fc", "#fff"], n = 40) {
+      rings.push({ x, y, r: 4, maxR: 70 + Math.random() * 55, col: cols[0], life: 1 });
       for (let i = 0; i < n; i++) {
         const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
-        const sp = 2.6 + Math.random() * 5.8;
-        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, r: 2.2 + Math.random() * 2.8, c: cols[i % cols.length], life: 1, d: 0.013 + Math.random() * 0.014 });
+        const sp = 2.6 + Math.random() * 6.2;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, r: 2.2 + Math.random() * 2.8, c: cols[i % cols.length], life: 1, d: 0.012 + Math.random() * 0.013 });
       }
     }
     function fireworks(k = 3) {
       for (let i = 0; i < k; i++) {
         setTimeout(() => burst(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.16 + Math.random() * 0.32), ["#fbbf24", "#fb7185", "#38bdf8", "#fff"], 38), i * 320);
+      }
+    }
+    function launchGrandShow() {
+      const palettes = [
+        ["#fbbf24", "#fef08a", "#ffffff"],
+        ["#fb7185", "#f472b6", "#fff1f2"],
+        ["#38bdf8", "#a7f3d0", "#ffffff"],
+        ["#fbbf24", "#fb7185", "#38bdf8", "#ffffff"]
+      ];
+      for (let i = 0; i < 18; i++) {
+        setTimeout(() => {
+          const x = innerWidth * (0.12 + Math.random() * 0.76);
+          const y = innerHeight * (0.12 + Math.random() * 0.52);
+          burst(x, y, palettes[i % palettes.length], 54);
+        }, i * 360);
+      }
+      for (let i = 0; i < 70; i++) {
+        glitter.push({
+          x: Math.random() * innerWidth,
+          y: -10 - Math.random() * 220,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: 1.4 + Math.random() * 2.4,
+          s: 2 + Math.random() * 3,
+          c: i % 2 === 0 ? "#fbbf24" : "#fffbeb",
+          life: 1
+        });
       }
     }
 
@@ -1877,12 +2057,34 @@
         }
       }
 
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.r += (rg.maxR - rg.r) * 0.12;
+        rg.life -= 0.032;
+        if (rg.life <= 0) { rings.splice(i, 1); continue; }
+        fx.globalAlpha = rg.life * 0.65;
+        fx.strokeStyle = rg.col;
+        fx.lineWidth = 2;
+        fx.beginPath(); fx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); fx.stroke();
+      }
+
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.x += s.vx; s.y += s.vy; s.vy += 0.08; s.vx *= 0.985; s.life -= s.d;
         if (s.life <= 0) { sparks.splice(i, 1); continue; }
         fx.globalAlpha = s.life; fx.fillStyle = s.c;
         fx.beginPath(); fx.arc(s.x, s.y, s.r, 0, Math.PI * 2); fx.fill();
+      }
+
+      for (let i = glitter.length - 1; i >= 0; i--) {
+        const g = glitter[i];
+        g.x += g.vx + Math.sin(g.y * 0.03) * 0.5;
+        g.y += g.vy;
+        g.life -= 0.0028;
+        if (g.life <= 0 || g.y > innerHeight + 20) { glitter.splice(i, 1); continue; }
+        fx.globalAlpha = Math.min(1, g.life * 1.4) * (0.5 + 0.5 * Math.sin(g.y * 0.12));
+        fx.fillStyle = g.c;
+        fx.fillRect(g.x, g.y, g.s, g.s);
       }
       fx.globalAlpha = 1;
 
@@ -1949,8 +2151,27 @@
         log("base: chorus | love | heal | date | fireworks | goto <1-6> | clear", "acc");
         log("try 'secrets' for easter eggs & cheat codes", "dim");
       } else if (cmd === "secrets" || cmd === "eastereggs") {
-        log("easter eggs: vikuska | barsik | pyro | heisenberg | finals", "acc");
-        log("cheats/devs: iddqd | godmode | ulta | matrix | whoami | sudo make me a sandwich | rm -rf /", "acc");
+        log("easter eggs: vikuska | barsik | pyro | heisenberg | finals | midnight", "acc");
+        log("cheats/devs: iddqd | godmode | ulta | matrix | resetmidnight | whoami | sudo make me a sandwich | rm -rf /", "acc");
+      } else if (cmd === "midnight" || cmd === "0000" || cmd === "ny2027") {
+        targetNY = Date.now() + 5500;
+        midnightFired = false;
+        lastTickSec = -1;
+        try { localStorage.removeItem("vk_midnight_seen"); } catch {}
+        go(5);
+        updateClocks();
+        log("countdown.override(5.5s) → watch the clock!", "acc");
+        toast("Тест полуночи: 5 секунд до 2027…");
+      } else if (cmd === "resetmidnight") {
+        targetNY = NY_DATE;
+        midnightFired = false;
+        lastTickSec = -1;
+        try { localStorage.removeItem("vk_midnight_seen"); } catch {}
+        document.getElementById("midnight-curtain").classList.remove("is-visible");
+        document.getElementById("vault-locked").classList.remove("hidden");
+        document.getElementById("vault-unlocked").classList.add("hidden");
+        updateClocks();
+        log("countdown.restored(2027-01-01T00:00+03:00)", "acc");
       } else if (cmd === "vikuska") {
         log("┌─ USER PROFILE ─────────────────", "acc");
         log("│ name: ВиКуська · role: MED_HEAL (MVP)");
@@ -2909,7 +3130,56 @@
       track("✍️ Cuphead: подписала контракт от 24.12.2026!", true);
     });
 
-    // ==================== ВЕХА ∞ · ТАЙМЕРЫ, ОПРОС, БИЛЕТЫ, КАПСУЛА ====================
+    // ==================== ВЕХА ∞ · ТАЙМЕРЫ, ПОЛНОЧЬ 2027, ОПРОС, БИЛЕТЫ, КАПСУЛА ====================
+    let targetNY = NY_DATE;
+    let midnightFired = false;
+    let lastTickSec = -1;
+    const curtainEl = document.getElementById("midnight-curtain");
+    const vaultLockedEl = document.getElementById("vault-locked");
+    const vaultUnlockedEl = document.getElementById("vault-unlocked");
+    const nyClockEl = document.getElementById("clock-ny");
+    const nyLabelEl = document.getElementById("ny-label");
+
+    function unlockMidnightVault() {
+      vaultLockedEl.classList.add("hidden");
+      vaultUnlockedEl.classList.remove("hidden");
+    }
+
+    function triggerMidnightMagic(showCurtain = true) {
+      if (midnightFired) return;
+      midnightFired = true;
+      unlockMidnightVault();
+      nyClockEl.classList.remove("is-final-ten");
+      nyLabelEl.textContent = "2027 год наступил";
+      nyClockEl.textContent = "С НОВЫМ 2027 ГОДОМ";
+
+      if (showCurtain) {
+        curtainEl.classList.add("is-visible");
+        audio.fanfare();
+        launchGrandShow();
+        track("🎆 ПОЛНОЧЬ 2027! Сработал новогодний сюрприз!", true);
+      }
+    }
+
+    document.getElementById("midnight-open-btn").addEventListener("click", () => {
+      curtainEl.classList.remove("is-visible");
+      try { localStorage.setItem("vk_midnight_seen", "1"); } catch {}
+      go(5);
+      if (!audio.enabled) audio.toggle(true);
+      fireworks(5);
+      track("🔓 Открыла секрет полуночи 2027!", true);
+      setTimeout(() => {
+        vaultUnlockedEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 260);
+    });
+
+    document.getElementById("midnight-replay").addEventListener("click", () => {
+      curtainEl.classList.add("is-visible");
+      audio.fanfare();
+      launchGrandShow();
+      track("✨ Пересмотрела шоу полуночи 2027");
+    });
+
     function updateClocks() {
       const now = Date.now();
       const fmtSpan = (ms) => {
@@ -2922,15 +3192,28 @@
         return `${pad(d)}д · ${pad(h)}ч · ${pad(m)}м · ${pad(sec)}с`;
       };
       document.getElementById("clock-together").textContent = fmtSpan(now - START_DATE);
-      if (now >= NY_DATE) {
-        document.getElementById("ny-label").textContent = "2027 год наступил";
-        document.getElementById("clock-ny").textContent = "С НОВЫМ 2027 ГОДОМ";
+
+      const rem = targetNY - now;
+      if (rem <= 0) {
+        const alreadySeen = (() => { try { return localStorage.getItem("vk_midnight_seen") === "1"; } catch { return false; } })();
+        triggerMidnightMagic(!alreadySeen);
       } else {
-        document.getElementById("clock-ny").textContent = fmtSpan(NY_DATE - now);
+        nyLabelEl.textContent = "До Нового 2027 года";
+        nyClockEl.textContent = fmtSpan(rem);
+        const secLeft = Math.ceil(rem / 1000);
+        if (secLeft <= 10) {
+          nyClockEl.classList.add("is-final-ten");
+          if (secLeft !== lastTickSec) {
+            lastTickSec = secLeft;
+            audio.note(440 + (10 - secLeft) * 38, 0.14, "sine", 0.08, 2600);
+          }
+        } else {
+          nyClockEl.classList.remove("is-final-ten");
+        }
       }
     }
     updateClocks();
-    setInterval(updateClocks, 1000);
+    setInterval(updateClocks, 250);
 
     // Опросник
     const qCount = document.getElementById("quiz-counter");
@@ -3015,6 +3298,36 @@
     qRetry.addEventListener("click", () => { qi = 0; renderQuiz(); });
     renderQuiz();
 
+    // Секретный 5-й Золотой билет, открывающийся ровно в 00:00
+    const secretPassBtn = document.getElementById("secret-pass");
+    const secretSaved = (() => { try { return localStorage.getItem("vk_pass_secret") === "1"; } catch { return false; } })();
+    if (secretSaved) secretPassBtn.classList.add("is-claimed");
+    secretPassBtn.innerHTML = `
+      <div class="pass__main">
+        <span class="pass__tag">2412-∞ · СВЕРХЛИМИТ ПОЛУНОЧИ</span>
+        <div class="pass__title">Новогоднее желание на 2027</div>
+        <div class="pass__desc">Секретный золотой билет, открывшийся ровно в 00:00: загадай любое совместное приключение или желание на этот год — я сделаю так, чтобы оно сбылось.</div>
+      </div>
+      <div class="pass__stub">
+        <span class="pass__num">2412-∞</span>
+        <span class="pass__state">${secretSaved ? "CLAIMED" : "REDEEM"}</span>
+        <span class="pass__barcode" aria-hidden="true"></span>
+      </div>
+    `;
+    secretPassBtn.addEventListener("click", () => {
+      const next = !secretPassBtn.classList.contains("is-claimed");
+      secretPassBtn.classList.toggle("is-claimed", next);
+      secretPassBtn.querySelector(".pass__state").textContent = next ? "CLAIMED" : "REDEEM";
+      try { localStorage.setItem("vk_pass_secret", next ? "1" : "0"); } catch {}
+      if (next) {
+        audio.fanfare();
+        const r = secretPassBtn.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, ["#fbbf24", "#fff", "#fb7185"], 32);
+        toast("Золотой билет 2027 активирован!");
+      }
+      track(`🌟 Секретный билет «Новогоднее желание на 2027» → ${next ? "АКТИВИРОВАЛА" : "сняла"}`, true);
+    });
+
     // Билеты
     const passesEl = document.getElementById("passes");
     PASSES.forEach((p, idx) => {
@@ -3081,6 +3394,7 @@
       const claimed = PASSES.filter((_, idx) => {
         try { return localStorage.getItem(`vk_pass_${idx}`) === "1"; } catch { return false; }
       }).map((p) => p.title);
+      try { if (localStorage.getItem("vk_pass_secret") === "1") claimed.push("Новогоднее желание на 2027 (золотой билет)"); } catch {}
       if (claimed.length) {
         lines.push("", `Активированные билеты: ${claimed.join(", ")}`);
       }
