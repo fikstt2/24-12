@@ -4948,9 +4948,29 @@
     // ==================== DEEP HOPES & DREAMS AUDIO ENGINE (REAL TRACK + FALLBACK + SFX) ====================
     const AsrielMusic = (() => {
       const BOSS_TRACK_URL = "hopes_and_dreams.m4a";
-      let ctx = null, dryBus = null, revBus = null, echoBus = null, leadBus = null, timer = null;
+      const SFX_FILES = {
+        txtasr: "sfx/ut_txtasr.wav",
+        save: "sfx/ut_save.wav",
+        heal: "sfx/ut_heal.wav",
+        hurt: "sfx/ut_hurt.wav",
+        crack: "sfx/ut_crack.wav",
+        shatter: "sfx/ut_shatter.wav",
+        shock_warn: "sfx/ut_shock_warn.wav",
+        shock_hit: "sfx/ut_shock_hit.wav",
+        bullet: "sfx/ut_bullet.wav",
+        saber_warn: "sfx/ut_saber_warn.wav",
+        saber_hit: "sfx/ut_saber_hit.wav",
+        star: "sfx/ut_star.wav",
+        sparkles: "sfx/ut_sparkles.wav",
+        blaster: "sfx/ut_blaster.wav",
+        transform: "sfx/ut_transform.wav",
+        hyper_laugh: "sfx/ut_hyper_laugh.ogg",
+        hyper_charge: "sfx/ut_hyper_charge.ogg"
+      };
+      let ctx = null, dryBus = null, revBus = null, echoBus = null, leadBus = null, sfxBus = null, timer = null;
       let playing = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
-      let bgmEl = null, mediaFailed = false;
+      let bgmEl = null, mediaFailed = false, sfxPreloaded = false;
+      const sfxBufs = {}, sfxLastAt = {};
       const LOOP_POINT_SEC = 20.0;
       let bgmAnalyser = null, bgmSource = null, analyserFailed = false, freqBuf = null, prevBass = 0;
 
@@ -5060,6 +5080,10 @@
             dryBus = ctx.createGain();
             dryBus.gain.value = 0.86;
             dryBus.connect(comp);
+
+            sfxBus = ctx.createGain();
+            sfxBus.gain.value = 0.72;
+            sfxBus.connect(comp);
 
             // Настоящий Convolver Reverb (космический стадион Undertale!)
             try {
@@ -5512,6 +5536,7 @@
       return {
         prepare() {
           ensureCtx();
+          preloadSfx();
           const el = ensureMedia();
           if (el && el.readyState === 0) {
             try { el.load(); } catch { }
@@ -5521,6 +5546,7 @@
           mode = startMode;
           prevLeadMidi = null;
           ensureCtx();
+          preloadSfx();
           const el = ensureMedia();
           if (el && !mediaFailed) {
             try { el.currentTime = 0; } catch { }
@@ -5546,6 +5572,7 @@
         },
         resume() {
           ensureCtx();
+          preloadSfx();
           attachAnalyser();
           if (playing && mode !== "his_theme" && !mediaFailed && bgmEl && bgmEl.paused) {
             syncMediaPlay();
@@ -5585,55 +5612,165 @@
           }
         },
         blip(pitch = 480) {
-          if (!ensureCtx()) return;
-          synthNote(pitch + Math.random() * 55, ctx.currentTime, 0.042, "square", 0.06, 2200, 0, 0, 0.08);
+          playSfx("txtasr", { vol: 0.44, rate: 0.96 + Math.random() * 0.08, cdMs: 34 }, () => {
+            if (!ensureCtx()) return;
+            synthNote(pitch + Math.random() * 55, ctx.currentTime, 0.042, "square", 0.06, 2200, 0, 0, 0.08);
+          });
         },
         saveBell() {
-          if (!ensureCtx()) return;
-          [587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.05, 0.45, 0.15, (i - 1.5) * 0.25));
+          playSfx("save", { vol: 0.72, cdMs: 120 }, () => {
+            if (!ensureCtx()) return;
+            [587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.05, 0.45, 0.15, (i - 1.5) * 0.25));
+          });
         },
         healStitch() {
-          if (!ensureCtx()) return;
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.04, 0.35, 0.14, 0));
+          playSfx("heal", { vol: 0.68, cdMs: 100 }, () => {
+            if (!ensureCtx()) return;
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.04, 0.35, 0.14, 0));
+          });
         },
         crack() {
-          if (!ensureCtx()) return;
-          const t = ctx.currentTime;
-          synthNote(160, t, 0.14, "sawtooth", 0.28, 950, 0, 0, 0.18);
-          synthNote(920, t, 0.055, "square", 0.12, 3400, -18, 0, 0.2);
-          synthNote(610, t + 0.035, 0.07, "square", 0.11, 2800, 14, 0, 0.2);
+          playSfx("crack", { vol: 0.85, cdMs: 100 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(160, t, 0.14, "sawtooth", 0.28, 950, 0, 0, 0.18);
+            synthNote(920, t, 0.055, "square", 0.12, 3400, -18, 0, 0.2);
+            synthNote(610, t + 0.035, 0.07, "square", 0.11, 2800, 14, 0, 0.2);
+          });
         },
         hit() {
-          if (!ensureCtx()) return;
-          const t = ctx.currentTime;
-          synthNote(175, t, 0.09, "sawtooth", 0.22, 950, 0, 0, 0.14);
-          synthNote(110, t + 0.03, 0.11, "square", 0.16, 650, 0, 0, 0.16);
+          playSfx("hurt", { vol: 0.78, cdMs: 80 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(175, t, 0.09, "sawtooth", 0.22, 950, 0, 0, 0.14);
+            synthNote(110, t + 0.03, 0.11, "square", 0.16, 650, 0, 0, 0.16);
+          });
         },
         shatter() {
-          if (!ensureCtx()) return;
-          const t = ctx.currentTime;
-          synthNote(340, t, 0.14, "sawtooth", 0.32, 1800, 0, 0, 0.35);
-          synthNote(190, t + 0.12, 0.24, "sawtooth", 0.34, 1200, 0, 0, 0.45);
-          proDrum("snare", t);
+          playSfx("shatter", { vol: 0.85, cdMs: 100 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(340, t, 0.14, "sawtooth", 0.32, 1800, 0, 0, 0.35);
+            synthNote(190, t + 0.12, 0.24, "sawtooth", 0.34, 1200, 0, 0, 0.45);
+            proDrum("snare", t);
+          });
         },
         blaster() {
-          if (!ensureCtx()) return;
-          const t = ctx.currentTime;
-          synthNote(118, t, 0.24, "sawtooth", 0.22, 1450, 0, 0, 0.18);
-          synthNote(84, t, 0.28, "triangle", 0.24, 700, 0, 0, 0.22);
-          synthNote(560, t, 0.11, "square", 0.08, 3000, 0, 0, 0.12);
+          playSfx("blaster", { vol: 0.65, cdMs: 90 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(118, t, 0.24, "sawtooth", 0.22, 1450, 0, 0, 0.18);
+            synthNote(84, t, 0.28, "triangle", 0.24, 700, 0, 0, 0.22);
+            synthNote(560, t, 0.11, "square", 0.08, 3000, 0, 0, 0.12);
+          });
+        },
+        saberWarn() {
+          playSfx("saber_warn", { vol: 0.56, cdMs: 140 }, () => {
+            if (!ensureCtx()) return;
+            synthNote(780, ctx.currentTime, 0.08, "triangle", 0.1, 3200, 0, 0, 0.15);
+          });
         },
         saber() {
-          if (!ensureCtx()) return;
-          const t = ctx.currentTime;
-          synthNote(680, t, 0.08, "sawtooth", 0.16, 3600, -10, 0.3, 0.12);
-          synthNote(340, t + 0.04, 0.14, "triangle", 0.18, 2200, 12, -0.3, 0.14);
+          playSfx("saber_hit", { vol: 0.72, cdMs: 120 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(680, t, 0.08, "sawtooth", 0.16, 3600, -10, 0.3, 0.12);
+            synthNote(340, t + 0.04, 0.14, "triangle", 0.18, 2200, 12, -0.3, 0.14);
+          });
+        },
+        shockWarn() {
+          playSfx("shock_warn", { vol: 0.52, cdMs: 70 }, () => {
+            if (!ensureCtx()) return;
+            synthNote(1220, ctx.currentTime, 0.06, "square", 0.06, 2600, 0, 0, 0.1);
+          });
+        },
+        shockHit() {
+          playSfx("shock_hit", { vol: 0.68, cdMs: 90 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(140, t, 0.18, "sawtooth", 0.22, 1800, 0, 0, 0.2);
+            proDrum("snare", t);
+          });
+        },
+        bullet() {
+          playSfx("bullet", { vol: 0.45, cdMs: 180 }, () => {
+            if (!ensureCtx()) return;
+            synthNote(320, ctx.currentTime, 0.09, "triangle", 0.08, 1800, 0, 0, 0.1);
+          });
+        },
+        starFall() {
+          playSfx("star", { vol: 0.52, cdMs: 260 }, () => {
+            if (!ensureCtx()) return;
+            fmBell(880, ctx.currentTime, 0.28, 0.12, 0);
+          });
+        },
+        starBurst() {
+          playSfx("sparkles", { vol: 0.48, cdMs: 180 }, () => {
+            if (!ensureCtx()) return;
+            fmBell(1174.66, ctx.currentTime, 0.22, 0.1, 0);
+          });
+        },
+        transform() {
+          playSfx("transform", { vol: 0.85, cdMs: 300 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            synthNote(340, t, 0.14, "sawtooth", 0.32, 1800, 0, 0, 0.35);
+            synthNote(190, t + 0.12, 0.24, "sawtooth", 0.34, 1200, 0, 0, 0.45);
+          });
+        },
+        hyperGoner() {
+          playSfx("hyper_laugh", { vol: 0.7, cdMs: 400 }, () => {
+            if (!ensureCtx()) return;
+            [620, 520, 620, 440].forEach((f, i) => synthNote(f, ctx.currentTime + i * 0.09, 0.07, "square", 0.09, 2400, 0, 0, 0.2));
+          });
+          setTimeout(() => {
+            playSfx("hyper_charge", { vol: 0.75, cdMs: 400 }, () => {
+              if (!ensureCtx()) return;
+              synthNote(110, ctx.currentTime, 0.55, "sawtooth", 0.2, 1600, 0, 0, 0.25);
+            });
+          }, 520);
         },
         refuse() {
+          playSfx("sparkles", { vol: 0.55, cdMs: 200 });
           if (!ensureCtx()) return;
           [293.66, 440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.065, 0.65, 0.18, (i % 2 === 0 ? -0.3 : 0.3)));
         }
       };
+
+      function preloadSfx() {
+        if (sfxPreloaded || !ensureCtx() || location.protocol === "file:") return;
+        sfxPreloaded = true;
+        Object.entries(SFX_FILES).forEach(([key, url]) => {
+          fetch(url)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+            .then((ab) => ctx.decodeAudioData(ab))
+            .then((buf) => { sfxBufs[key] = buf; })
+            .catch(() => { });
+        });
+      }
+
+      function playSfx(key, opts = {}, fallbackFn = null) {
+        const nowMs = performance.now();
+        const cd = opts.cdMs || 0;
+        if (cd && nowMs - (sfxLastAt[key] || 0) < cd) return true;
+        sfxLastAt[key] = nowMs;
+        const buf = sfxBufs[key];
+        if (ensureCtx() && sfxBus && buf) {
+          try {
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            if (opts.rate) src.playbackRate.value = opts.rate;
+            const g = ctx.createGain();
+            g.gain.value = opts.vol ?? 0.68;
+            src.connect(g);
+            g.connect(sfxBus);
+            src.start(0);
+            return true;
+          } catch { }
+        }
+        if (fallbackFn) fallbackFn();
+        return false;
+      }
     })();
 
     // ==================== ПОШАГОВЫЙ БОСС АЗРИЭЛЬ-2026 (ЧЕРЕПА + ПО ХОДАМ) ====================
@@ -6010,6 +6147,7 @@
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
         setBossBubble(p.atkTaunt, "attack", 4.4, p.stage === 2 ? 0.55 : 0);
+        if (savedCount === PHASES.length - 1) AsrielMusic.hyperGoner();
         syncHUD();
         say(`* ${p.atkName} — [WASD / палец] уворачивайся от атаки!`);
       }
@@ -6152,7 +6290,7 @@
             transformT = 0;
             shake = 2.4;
             dropFlash = 1.0;
-            AsrielMusic.shatter();
+            AsrielMusic.transform();
             track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (Hopes & Dreams)!", true);
             enterDialogue("* ХРОНОС-2026: «[shake]ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!![/shake]»", () => {
               transformActive = false;
@@ -6185,6 +6323,7 @@
         if (savedCount === 0) {
           // 1/8 · Тень Барсика: поочередные прицельные 7-лучевые веера (слева -> центр -> справа)
           atkTimer = 0.88;
+          AsrielMusic.bullet();
           const spots = [0.2, 0.5, 0.8];
           const originX = box.x + box.w * spots[atkStep % 3];
           const originY = box.y - 18;
@@ -6197,6 +6336,7 @@
           atkStep += 1;
         } else if (savedCount === 1) {
           // 2/8 · Shocker Breaker II: шахматные разряды с чёткими паузами -> плавная волна слева направо и обратно!
+          AsrielMusic.shockWarn();
           const cols = 5, cw = box.w / cols;
           if (atkStep === 0) {
             [0, 2, 4].forEach((c) => beams.push({ x: box.x + c * cw, w: cw, warn: 0.86, fire: 0.24, hitDone: false }));
@@ -6218,6 +6358,7 @@
         } else if (savedCount === 2) {
           // 3/8 · Chaos Saber Sweeps: огромные взмахи верх / низ / центр с разлётом искр
           const m = atkStep % 3;
+          AsrielMusic.saberWarn();
           saberSweeps.push({ half: m === 0 ? "top" : (m === 1 ? "bottom" : "center_v"), warn: 0.68, fire: 0.26, hitDone: false, hue: m === 0 ? 348 : (m === 1 ? 38 : 280) });
           atkTimer = 1.02;
           atkStep += 1;
@@ -6232,6 +6373,7 @@
             }
           }
           if (atkStep % 4 === 2) {
+            AsrielMusic.bullet();
             const fromL = atkStep % 8 === 2;
             const ang = Math.atan2(py - (box.y + box.h / 2), px - (fromL ? box.x - 10 : box.x + box.w + 10));
             bullets.push({ x: fromL ? box.x - 10 : box.x + box.w + 10, y: box.y + box.h / 2, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 9, saber: true, hue: 15 });
@@ -6242,6 +6384,7 @@
           if ((superFired === 0 && waveTimer >= 3.2) || (superFired === 1 && waveTimer >= 6.8)) {
             superFired += 1;
             atkTimer = 1.35;
+            AsrielMusic.starFall();
             bullets.push({
               x: box.x + box.w * (superFired === 1 ? 0.38 : 0.62), y: box.y - 36,
               vx: 0, vy: 122, r: 19, star: true, superStar: true,
@@ -6250,6 +6393,7 @@
             return;
           }
           atkTimer = 0.48;
+          if (atkStep % 2 === 0) AsrielMusic.bullet();
           const sx = box.x + 28 + Math.random() * (box.w - 56);
           bullets.push({
             x: sx, y: box.y - 30, vx: (box.x + box.w / 2 - sx) * 0.45, vy: 158,
@@ -6279,6 +6423,7 @@
           // 7/8 · Золотой огонь: одновременные Chaos Saber (верх/низ) + Череп-Бластер по флангам!
           const hue = (nowSec * 150) % 360;
           const m = atkStep % 2;
+          AsrielMusic.saberWarn();
           saberSweeps.push({ half: m === 0 ? "top" : "bottom", warn: 0.74, fire: 0.25, hitDone: false, hue: m === 0 ? 345 : 42 });
           const bx = box.x + (atkStep % 4 < 2 ? box.w * 0.28 : box.w * 0.72);
           addSkull(bx, box.y - 34, "down", hue, 36, 0.8);
@@ -7298,6 +7443,11 @@
                   c.textAlign = "center";
                   c.fillText("!", bm.x + bm.w / 2, box.y + 24);
                 } else {
+                  if (!bm.firedSfx) {
+                    bm.firedSfx = true;
+                    AsrielMusic.shockHit();
+                    shake = Math.max(shake, 0.35);
+                  }
                   bm.fire -= dt;
                   const bxMid = bm.x + bm.w / 2;
                   c.fillStyle = "rgba(250, 204, 21, 0.28)";
@@ -7336,6 +7486,7 @@
                 b.y += b.vy * dt;
                 if (b.star && b.splitY && b.y >= b.splitY) {
                   b.splitY = 0;
+                  AsrielMusic.starBurst();
                   const rays = b.superStar ? 12 : 6;
                   for (let k = 0; k < rays; k++) {
                     const a = (Math.PI * 2 * k) / rays + nowSec * 0.5;
