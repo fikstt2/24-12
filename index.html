@@ -2254,7 +2254,7 @@
 
     log("init: story_2027.build()", "dim");
     log("since: 2026-12-24T20:00+03:00 (ВиКуська & Женя)");
-    log("подсказка: введи 'help' или 'secrets' (есть секрет про амулет!)", "acc");
+    log("подсказка: введи 'help' или 'secrets'", "acc");
 
     document.getElementById("dev-toggle").onclick = () => {
       devC.classList.toggle("hidden");
@@ -2950,7 +2950,7 @@
 
       const enMapped = normalizeDevCmd(trimmed);
       const nativeRuMap = {
-        "помощь": "help", "секреты": "secrets", "полночь": "midnight", "азриэль": "asriel",
+        "помощь": "help", "секреты": "secrets",
         "любовь": "love", "амулет": "amulet", "череп": "skull", "черепа": "skull",
         "песием": "pesiem", "татарский": "tatar", "остров": "island", "единорог": "unicorn", "сон": "unicorn",
         "хил": "heal", "салют": "fireworks", "очистить": "clear"
@@ -2963,10 +2963,10 @@
 
       if (cmd === "help") {
         log("base: chorus | love | heal | date | fireworks | goto <1-6> | clear", "acc");
-        log("RPG & lore: secrets | amulet | skull | pesiem | island | unicorn | asriel | profile", "acc");
+        log("lore & RPG: secrets | amulet | skull | pesiem | island | unicorn | profile", "acc");
       } else if (cmd === "secrets" || cmd === "eastereggs") {
         log("easter eggs: vikuska | zhenya | pesiem | island | unicorn | amulet | skull", "acc");
-        log("boss & cheats: asriel | midnight | iddqd | ulta | matrix | resetmidnight | whoami", "acc");
+        log("fun & games: iddqd | ulta | matrix | barsik | pyro | finals | whoami", "acc");
         log("meme: sudo make me a sandwich | rm -rf /", "dim");
       } else if (cmd === "pesiem" || cmd === "tatar") {
         RPG.unlockAchievement("secret_names");
