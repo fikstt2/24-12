@@ -1432,6 +1432,18 @@
       line-height: 1.45;
       color: #ffffff;
     }
+    .ut-shake-word { display: inline; white-space: nowrap; }
+    .ut-shake-ch {
+      display: inline-block;
+      animation: utCharShake 0.14s steps(2, end) infinite;
+    }
+    @keyframes utCharShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1.3px, 0.9px); }
+      50% { transform: translate(1.2px, -1.1px); }
+      75% { transform: translate(-0.9px, -0.7px); }
+      100% { transform: translate(1px, 1.1px); }
+    }
     .ut-hud-row {
       display: flex;
       align-items: center;
@@ -4596,7 +4608,7 @@
           atkName: "🌀 ВИХРЬ ДЕКАБРЯ 🌀",
           dur: 10.0,
           atkTaunt: "Ты не пройдёшь во вторую фазу!",
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 4/4]: «Последний рубеж! Попробуй доберись до второй половины боя!»",
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 4/4]: «Последний рубеж! [shake]Попробуй доберись до второй половины боя![/shake]»",
           saveBtn: "★ Дорисовать картину 99.1%",
           saveLine: "* Краски сами сходятся на холсте — ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!!",
           bossReact: "99.1%?! Моя тень трескается по швам!!",
@@ -4609,7 +4621,7 @@
           atkName: "★ STAR BLAZING · SUPERNOVA ★",
           dur: 10.0,
           atkTaunt: "УЗРИ СВЕРХНОВУЮ!!",
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 1/4]: «Думала, самое сложное позади?! УЗРИ ЖЕ ЗВЕЗДОПАД ВРЕМЕНИ!»",
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 1/4]: «Думала, самое сложное позади?! [shake]УЗРИ ЖЕ ЗВЕЗДОПАД ВРЕМЕНИ![/shake]»",
           saveBtn: "★ Позвать Сенешаля и Лайта",
           saveLine: "* Вольный торговец задаёт ритм, Лайт влетает с даггером, а твой луч держит всю команду!",
           bossReact: "Аргх! Сенешаль и Лайт прикрывают друг друга?!",
@@ -4633,7 +4645,7 @@
           atkName: "💀⚔ ЗАЛП ЧЕРЕПОВ И САБЕЛЬ ⚔💀",
           dur: 10.2,
           atkTaunt: "КЛИНКИ И ЛАЗЕРЫ ВМЕСТЕ!",
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 3/4]: «КЛИНКИ И ЧЕРЕПА ВМЕСТЕ! Посмотрим, устоишь ли ты!»",
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 3/4]: «[shake]КЛИНКИ И ЧЕРЕПА ВМЕСТЕ![/shake] Посмотрим, устоишь ли ты!»",
           saveBtn: "★ Спаррировать контракт 24.12",
           saveLine: "* Прыжок, золотая вспышка PARRY — и внутри тебя разгорается тот самый золотой свет из сна!",
           bossReact: "Этот золотой свет… прямо как из сна!",
@@ -4645,7 +4657,7 @@
           atkName: "💀🌈 HYPER GONER SKULL 🌈💀",
           dur: 11.0,
           atkTaunt: "ПОСЛЕДНИЙ ВИХРЬ УХОДЯЩЕГО ГОДА!!",
-          bossLine: "* ХРОНОС-2026 (голос дрожит): «Последний вдох уходящего года… Вы правда заберёте друг друга в 2027-й?..»",
+          bossLine: "* ХРОНОС-2026: «[shake]Последний вдох уходящего года… Вы правда заберёте друг друга в 2027-й?..[/shake]»",
           saveBtn: "★ Шагнуть в 2027 вдвоём ♥",
           saveLine: "* «Мин сине яратам, минем песием». Ваши ладони сцепляются прямо на границе 00:00:00!",
           bossReact: "Ладно… Против вашей любви время бессильно…",
@@ -4676,9 +4688,9 @@
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
       let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0;
       let atkStep = 0, superFired = 0;
-      let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0;
+      let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false;
-      let fullDialogText = "", typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
+      let dialogRevealList = [], typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
       let px = 0, py = 0;
       let bullets = [], beams = [], skullBlasters = [], saberSweeps = [], shards = [], stars = [];
       let atkTimer = 0.5, waveTimer = 0, waveDur = 9.0, healSpawnT = 2.0;
@@ -4686,10 +4698,11 @@
       const kDown = {};
       let ptrActive = false, lastPtrX = 0, lastPtrY = 0;
 
-      function setBossBubble(text, mood = "attack", dur = 4.2) {
+      function setBossBubble(text, mood = "attack", dur = 4.2, textShake = 0) {
         bossBubbleText = text || "";
         bossBubbleTimer = dur;
         bossBubbleMax = dur;
+        bossBubbleShake = textShake;
         bossMood = mood;
         bossAnimT = 1.0;
       }
@@ -4698,6 +4711,7 @@
         bossBubbleText = "";
         bossBubbleTimer = 0;
         bossBubbleMax = 0;
+        bossBubbleShake = 0;
       }
 
       function schedulePhase(fn, ms) {
@@ -4716,15 +4730,65 @@
 
       function say(text) {
         clearInterval(typeTimer);
-        fullDialogText = text;
-        typingDone = false;
         dialogEl.textContent = "";
+        dialogRevealList = [];
+        typingDone = false;
+
+        // Парсим секции [shake]...[/shake] для настоящей дрожи букв как в Undertale!
+        const segments = [];
+        const re = /\[shake\]([\s\S]*?)\[\/shake\]/g;
+        let lastIdx = 0, m;
+        while ((m = re.exec(text)) !== null) {
+          if (m.index > lastIdx) segments.push({ str: text.slice(lastIdx, m.index), shake: false });
+          segments.push({ str: m[1], shake: true });
+          lastIdx = re.lastIndex;
+        }
+        if (lastIdx < text.length) segments.push({ str: text.slice(lastIdx), shake: false });
+
+        let glyphIdx = 0;
+        segments.forEach((seg) => {
+          const parts = seg.str.split(/(\s+)/);
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              for (const ch of part) {
+                const sp = document.createElement("span");
+                sp.textContent = ch;
+                sp.style.display = "none";
+                dialogEl.appendChild(sp);
+                dialogRevealList.push({ el: sp, disp: "inline" });
+                glyphIdx += 1;
+              }
+            } else {
+              const host = seg.shake ? document.createElement("span") : dialogEl;
+              if (seg.shake) {
+                host.className = "ut-shake-word";
+                dialogEl.appendChild(host);
+              }
+              for (const ch of part) {
+                const sp = document.createElement("span");
+                sp.textContent = ch;
+                sp.style.display = "none";
+                if (seg.shake) {
+                  sp.className = "ut-shake-ch";
+                  sp.style.animationDelay = `-${(glyphIdx * 23) % 140}ms`;
+                }
+                host.appendChild(sp);
+                dialogRevealList.push({ el: sp, disp: seg.shake ? "inline-block" : "inline" });
+                glyphIdx += 1;
+              }
+            }
+          });
+        });
+
         let idx = 0;
+        if (!dialogRevealList.length) { typingDone = true; return; }
         typeTimer = setInterval(() => {
+          const item = dialogRevealList[idx];
+          if (item) item.el.style.display = item.disp;
           idx += 1;
-          dialogEl.textContent = text.slice(0, idx);
           if (idx % 2 === 1 && idx < 26) AsrielMusic.blip(490);
-          if (idx >= text.length) {
+          if (idx >= dialogRevealList.length) {
             clearInterval(typeTimer);
             typingDone = true;
           }
@@ -4735,7 +4799,7 @@
         if (typingDone) return;
         clearInterval(typeTimer);
         typingDone = true;
-        dialogEl.textContent = fullDialogText;
+        dialogRevealList.forEach((item) => { item.el.style.display = item.disp; });
       }
 
       function enterDialogue(text, nextFn, lockMs = 180) {
@@ -4852,7 +4916,7 @@
         invuln = Math.max(invuln, 0.7);
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
-        setBossBubble(p.atkTaunt, "attack", Math.max(4.0, p.dur * 0.74));
+        setBossBubble(p.atkTaunt, "attack", Math.max(4.0, p.dur * 0.74), p.stage === 2 ? 1.25 : 0.45);
         syncHUD();
         say(`* ${p.atkName} — [WASD / палец] уворачивайся от атаки!`);
       }
@@ -4960,12 +5024,12 @@
         AsrielMusic.saveBell();
         shake = 0.95;
         track(`★ Asriel SAVE #${savedCount}/${PHASES.length} (${p.key})`, true);
-        setBossBubble(p.bossReact || "Кх…", p.reactMood || "shock", 999);
+        setBossBubble(p.bossReact || "Кх…", p.reactMood || "shock", 999, savedCount === PHASES.length ? 1.15 : 1.35);
 
         if (savedCount >= PHASES.length) {
           enterDialogue(p.saveLine, () => {
             phase = "saved_outro";
-            setBossBubble("Берегите друг друга в 2027-м ♥", "smile", 999);
+            setBossBubble("Берегите друг друга в 2027-м ♥", "smile", 999, 0);
             syncHUD();
             AsrielMusic.setMode("his_theme");
             say("* «Прости, что не хотел отпускать ваш декабрь… С Новым 2027 годом, ВиКуська и Женя ♥»");
@@ -4990,12 +5054,12 @@
             AsrielMusic.setPaused(true);
             AsrielMusic.shatter();
             track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (Hopes & Dreams)!", true);
-            enterDialogue("* ХРОНОС-2026: «ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!!»", () => {
+            enterDialogue("* ХРОНОС-2026: «[shake]ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!![/shake]»", () => {
               transformActive = false;
               AsrielMusic.setMode("phase2");
               startBossAttack();
             }, 250);
-            setBossBubble("ХВАТИТ!! УЗРИ МОЮ ИСТИННУЮ ФОРМУ!!", "angry", 999);
+            setBossBubble("ХВАТИТ!! УЗРИ МОЮ ИСТИННУЮ ФОРМУ!!", "angry", 999, 1.85);
           });
         } else {
           enterDialogue(p.saveLine, () => {
@@ -5392,7 +5456,7 @@
         c.restore();
       }
 
-      function drawBossSpeechBubble(c, w, bossX, bossY, boxY) {
+      function drawBossSpeechBubble(c, w, bossX, bossY, boxY, nowSec) {
         if (!bossBubbleText || phase === "refuse") return;
         const maxW = Math.min(242, Math.max(150, w - 34));
         const padX = 12, padY = 9, lineH = 15;
@@ -5451,8 +5515,21 @@
         c.fillStyle = "#09090b";
         c.textAlign = "left";
         c.textBaseline = "top";
+        let gIdx = 0;
         lines.forEach((ln, idx) => {
-          c.fillText(ln, bx + padX, by + padY + idx * lineH);
+          const baseY = by + padY + idx * lineH;
+          if (bossBubbleShake <= 0) {
+            c.fillText(ln, bx + padX, baseY);
+          } else {
+            let xCur = bx + padX;
+            for (const ch of ln) {
+              const ox = ch === " " ? 0 : Math.sin(nowSec * 64 + gIdx * 2.3) * bossBubbleShake;
+              const oy = ch === " " ? 0 : Math.cos(nowSec * 57 + gIdx * 1.9) * bossBubbleShake;
+              c.fillText(ch, xCur + ox, baseY + oy);
+              xCur += c.measureText(ch).width;
+              gIdx += 1;
+            }
+          }
         });
         c.restore();
       }
@@ -5693,7 +5770,7 @@
         c.restore();
 
         // Облако реплик босса рядом/над его головой!
-        drawBossSpeechBubble(c, w, cx, cy, box.y);
+        drawBossSpeechBubble(c, w, cx, cy, box.y, nowSec);
       }
 
       function drawSkullGun(c, sk, hue, jawOpen) {
