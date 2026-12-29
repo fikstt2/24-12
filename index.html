@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,8 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
 
   <style>
     :root {
@@ -24,9 +24,14 @@
       --my: 50vh;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       min-height: 100%;
@@ -38,10 +43,29 @@
       text-rendering: optimizeLegibility;
     }
 
-    button, input, textarea { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
-    a { color: inherit; text-decoration: none; }
-    .hidden { display: none !important; }
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
 
     /* Тончайшее плёночное зерно поверх всей страницы */
     .grain {
@@ -65,7 +89,9 @@
     /* ==================== ВЕРХНИЙ ТЕХНИЧЕСКИЙ HUD ==================== */
     .topbar {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       z-index: 60;
       display: flex;
       align-items: center;
@@ -99,15 +125,33 @@
       color: rgba(255, 255, 255, 0.45);
       transition: color 0.25s ease, background 0.25s ease;
     }
-    .rail__step:hover { color: rgba(255, 255, 255, 0.9); }
+
+    .rail__step:hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
     .rail__step.is-active {
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
-    .rail__step.is-visited { color: rgba(255, 255, 255, 0.72); }
-    .rail__name { display: none; }
-    .rail__step.is-active .rail__name { display: inline; }
-    @media (max-width: 640px) { .rail__step.is-active .rail__name { display: none; } }
+
+    .rail__step.is-visited {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .rail__name {
+      display: none;
+    }
+
+    .rail__step.is-active .rail__name {
+      display: inline;
+    }
+
+    @media (max-width: 640px) {
+      .rail__step.is-active .rail__name {
+        display: none;
+      }
+    }
 
     .topbar__right {
       display: flex;
@@ -133,19 +177,53 @@
       color: rgba(255, 255, 255, 0.78);
       transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
     }
-    .ctrl-pill:hover { border-color: rgba(255, 255, 255, 0.35); color: #fff; }
-    .ctrl-pill.is-live { border-color: rgba(225, 29, 72, 0.7); color: #fda4af; }
+
+    .ctrl-pill:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .ctrl-pill.is-live {
+      border-color: rgba(225, 29, 72, 0.7);
+      color: #fda4af;
+    }
 
     .eq-mini {
-      display: inline-flex; align-items: flex-end; gap: 2px; height: 11px;
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
     }
+
     .eq-mini i {
-      display: block; width: 2px; height: 4px; background: currentColor; border-radius: 1px;
+      display: block;
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 1px;
     }
-    .ctrl-pill.is-live .eq-mini i { animation: barPulse 0.7s ease-in-out infinite alternate; }
-    .ctrl-pill.is-live .eq-mini i:nth-child(2) { animation-delay: 0.18s; }
-    .ctrl-pill.is-live .eq-mini i:nth-child(3) { animation-delay: 0.34s; }
-    @keyframes barPulse { from { height: 3px; } to { height: 11px; } }
+
+    .ctrl-pill.is-live .eq-mini i {
+      animation: barPulse 0.7s ease-in-out infinite alternate;
+    }
+
+    .ctrl-pill.is-live .eq-mini i:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .ctrl-pill.is-live .eq-mini i:nth-child(3) {
+      animation-delay: 0.34s;
+    }
+
+    @keyframes barPulse {
+      from {
+        height: 3px;
+      }
+
+      to {
+        height: 11px;
+      }
+    }
 
     /* ==================== DEV-ТЕРМИНАЛ ==================== */
     .terminal {
@@ -163,26 +241,51 @@
       font-size: 11.5px;
       overflow: hidden;
     }
+
     .terminal__head {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       padding: 8px 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       color: rgba(255, 255, 255, 0.55);
     }
+
     .terminal__log {
-      padding: 10px 12px; max-height: 165px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 4px; color: #e2e8f0; line-height: 1.5;
+      padding: 10px 12px;
+      max-height: 165px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #e2e8f0;
+      line-height: 1.5;
     }
-    .terminal__log .dim { color: rgba(226, 232, 240, 0.45); }
-    .terminal__log .acc { color: #fbbf24; }
+
+    .terminal__log .dim {
+      color: rgba(226, 232, 240, 0.45);
+    }
+
+    .terminal__log .acc {
+      color: #fbbf24;
+    }
+
     .terminal__form {
-      display: flex; align-items: center; gap: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       padding: 8px 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(0, 0, 0, 0.35);
     }
+
     .terminal__input {
-      flex: 1; background: none; border: none; outline: none; font-size: 11.5px; color: #fff;
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 11.5px;
+      color: #fff;
     }
 
     /* ==================== ТОСТ ==================== */
@@ -205,7 +308,11 @@
       max-width: min(92vw, 460px);
       text-align: center;
     }
-    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     /* ==================== АРХИТЕКТУРА СЦЕН ==================== */
     .scene {
@@ -220,6 +327,7 @@
       display: flex;
       flex-direction: column;
     }
+
     .scene.is-active {
       opacity: 1;
       visibility: visible;
@@ -247,6 +355,7 @@
       color: rgba(255, 255, 255, 0.55);
       margin-bottom: 18px;
     }
+
     .kicker::before {
       content: "";
       width: 24px;
@@ -263,7 +372,10 @@
       line-height: 1.72;
       color: rgba(243, 241, 236, 0.88);
     }
-    .prose p { margin: 0; }
+
+    .prose p {
+      margin: 0;
+    }
 
     .btn-row {
       display: flex;
@@ -285,13 +397,20 @@
       border-radius: 6px;
       transition: transform 0.2s var(--ease), background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
     }
-    .action-btn:hover { transform: translateY(-2px); }
-    .action-btn:active { transform: scale(0.98); }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
 
     .action-btn--line {
       border: 1px solid rgba(255, 255, 255, 0.24);
       color: #f3f1ec;
     }
+
     .action-btn--line:hover {
       border-color: rgba(255, 255, 255, 0.65);
       background: rgba(255, 255, 255, 0.05);
@@ -314,8 +433,12 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding: clamp(28px, 5vw, 54px) 0;
     }
+
     @media (max-width: 720px) {
-      .barsik-grid { grid-template-columns: 1fr; gap: 28px; }
+      .barsik-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
     }
 
     .barsik-display {
@@ -327,6 +450,7 @@
       letter-spacing: -0.02em;
       color: #fff6ed;
     }
+
     .barsik-display span {
       display: block;
       font-family: var(--font-serif);
@@ -348,6 +472,7 @@
       font-size: 12px;
       color: rgba(255, 255, 255, 0.62);
     }
+
     .meta-item b {
       display: block;
       color: #f3f1ec;
@@ -361,7 +486,10 @@
       color: #090705;
       font-weight: 700;
     }
-    .action-btn--amber:hover { box-shadow: 0 10px 30px rgba(245, 158, 11, 0.28); }
+
+    .action-btn--amber:hover {
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.28);
+    }
 
     /* ==================== ВЕХА 02 · PYROKINESIS («Днями ночами») ==================== */
     .scene--pyro {
@@ -379,6 +507,7 @@
       margin: 0 0 18px;
       color: #fff5f5;
     }
+
     .pyro-hero em {
       font-style: italic;
       color: #fb7185;
@@ -391,6 +520,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.02);
     }
+
     .player-strip__top {
       display: flex;
       align-items: center;
@@ -398,17 +528,20 @@
       gap: 14px;
       flex-wrap: wrap;
     }
+
     .player-track {
       display: flex;
       align-items: baseline;
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .player-track strong {
       font-family: var(--font-display);
       font-size: 16px;
       letter-spacing: -0.01em;
     }
+
     .player-track span {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -421,6 +554,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+
     .p-btn {
       padding: 8px 14px;
       border-radius: 4px;
@@ -431,12 +565,21 @@
       color: #fff;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .p-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: #fff; }
+
+    .p-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #fff;
+    }
+
     .p-btn--rose {
       background: #e11d48;
       border-color: #e11d48;
     }
-    .p-btn--rose:hover { background: #be123c; border-color: #be123c; }
+
+    .p-btn--rose:hover {
+      background: #be123c;
+      border-color: #be123c;
+    }
 
     .scrub {
       margin-top: 14px;
@@ -447,6 +590,7 @@
       font-size: 11px;
       color: rgba(255, 255, 255, 0.52);
     }
+
     .scrub__track {
       flex: 1;
       height: 4px;
@@ -454,12 +598,14 @@
       position: relative;
       cursor: pointer;
     }
+
     .scrub__fill {
       height: 100%;
       width: 0%;
       background: #fb7185;
       transition: width 0.1s linear;
     }
+
     .scrub__chorus-mark {
       position: absolute;
       top: -3px;
@@ -491,6 +637,7 @@
       align-items: center;
       gap: 4px;
     }
+
     .bb-tile {
       display: inline-flex;
       flex-direction: column;
@@ -502,6 +649,7 @@
       line-height: 1;
       color: #fff;
     }
+
     .bb-tile small {
       font-family: var(--font-mono);
       font-size: 10px;
@@ -517,7 +665,12 @@
       gap: 12px;
       margin: 26px 0 20px;
     }
-    @media (max-width: 560px) { .elements-row { grid-template-columns: 1fr; } }
+
+    @media (max-width: 560px) {
+      .elements-row {
+        grid-template-columns: 1fr;
+      }
+    }
 
     .chem-card {
       text-align: left;
@@ -529,30 +682,74 @@
       gap: 8px;
       transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
     }
-    .chem-card:hover { border-color: #6ee7b7; transform: translateY(-2px); }
+
+    .chem-card:hover {
+      border-color: #6ee7b7;
+      transform: translateY(-2px);
+    }
+
     .chem-card.is-on {
       border-color: #38bdf8;
       background: rgba(12, 74, 110, 0.28);
       box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.14);
     }
+
     .chem-card__num {
-      display: flex; justify-content: space-between;
-      font-family: var(--font-mono); font-size: 11px; color: rgba(167, 243, 208, 0.6);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(167, 243, 208, 0.6);
     }
+
     .chem-card__sym {
-      font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: #ecfdf5;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: #ecfdf5;
     }
-    .chem-card.is-on .chem-card__sym { color: #7dd3fc; }
-    .chem-card__label { font-size: 13px; color: rgba(255, 255, 255, 0.82); }
+
+    .chem-card.is-on .chem-card__sym {
+      color: #7dd3fc;
+    }
+
+    .chem-card__label {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.82);
+    }
 
     .purity-readout {
-      display: flex; align-items: baseline; justify-content: space-between;
-      font-family: var(--font-mono); margin-bottom: 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      margin-bottom: 8px;
     }
-    .purity-readout span { font-size: 11.5px; letter-spacing: 0.1em; color: rgba(167, 243, 208, 0.72); }
-    .purity-readout strong { font-size: 22px; color: #38bdf8; font-variant-numeric: tabular-nums; }
-    .purity-line { height: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-    .purity-line__fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.55s var(--ease); }
+
+    .purity-readout span {
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: rgba(167, 243, 208, 0.72);
+    }
+
+    .purity-readout strong {
+      font-size: 22px;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .purity-line {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .purity-line__fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.55s var(--ease);
+    }
 
     /* ==================== ВЕХА 04 · THE FINALS (SWISS BROADCAST) ==================== */
     .scene--finals {
@@ -566,17 +763,32 @@
       padding-left: 20px;
       margin-bottom: 26px;
     }
+
     .finals-tag {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-      letter-spacing: 0.14em; color: #f5c518;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f5c518;
       margin-bottom: 8px;
     }
+
     .finals-tag i {
-      width: 7px; height: 7px; border-radius: 50%; background: #d21f3c;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d21f3c;
       animation: pulse 1.1s ease-in-out infinite;
     }
-    @keyframes pulse { 50% { opacity: 0.3; } }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.3;
+      }
+    }
 
     .finals-title {
       margin: 0;
@@ -600,30 +812,69 @@
       border-top: 2px solid #f5c518;
       margin: 24px 0;
     }
+
     @media (max-width: 520px) {
-      .telemetry { grid-template-columns: 1fr; text-align: center; }
+      .telemetry {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
     }
+
     .t-unit small {
-      display: block; font-family: var(--font-mono); font-size: 10.5px;
-      letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.52);
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.52);
     }
+
     .t-unit strong {
-      display: block; font-family: var(--font-display); font-size: 18px; margin-top: 4px;
+      display: block;
+      font-family: var(--font-display);
+      font-size: 18px;
+      margin-top: 4px;
     }
-    .t-unit--heal strong { color: #34d399; }
-    .t-unit--light strong { color: #f5c518; }
-    .t-unit--right { text-align: right; }
-    @media (max-width: 520px) { .t-unit--right { text-align: center; } }
+
+    .t-unit--heal strong {
+      color: #34d399;
+    }
+
+    .t-unit--light strong {
+      color: #f5c518;
+    }
+
+    .t-unit--right {
+      text-align: right;
+    }
+
+    @media (max-width: 520px) {
+      .t-unit--right {
+        text-align: center;
+      }
+    }
 
     .t-beam {
-      display: flex; align-items: center; gap: 6px;
-      font-family: var(--font-mono); font-size: 10px; color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #34d399;
     }
-    .t-beam::before, .t-beam::after {
-      content: ""; width: 28px; height: 2px;
+
+    .t-beam::before,
+    .t-beam::after {
+      content: "";
+      width: 28px;
+      height: 2px;
       background: linear-gradient(90deg, #34d399, #f5c518);
     }
-    @media (max-width: 520px) { .t-beam { justify-content: center; } }
+
+    @media (max-width: 520px) {
+      .t-beam {
+        justify-content: center;
+      }
+    }
 
     .vault-meter {
       margin-top: 22px;
@@ -631,13 +882,29 @@
       background: #131317;
       border: 1px solid rgba(210, 31, 60, 0.45);
     }
+
     .vault-meter__top {
-      display: flex; justify-content: space-between;
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: #f5c518;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f5c518;
       margin-bottom: 10px;
     }
-    .vault-meter__bar { height: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-    .vault-meter__fill { height: 100%; width: 0%; background: linear-gradient(90deg, #d21f3c, #f5c518); transition: width 0.1s linear; }
+
+    .vault-meter__bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .vault-meter__fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d21f3c, #f5c518);
+      transition: width 0.1s linear;
+    }
 
     .action-btn--finals {
       background: #d21f3c;
@@ -646,6 +913,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
+
     .action-btn--gold {
       background: #f5c518;
       color: #0c0c0e;
@@ -661,8 +929,14 @@
         radial-gradient(circle at center, #f3e6c8 0%, #e4cfa2 100%);
       color: #1c140f;
     }
-    .scene--cuphead .kicker { color: #7c2d12; }
-    .scene--cuphead .prose { color: #2b1e16; }
+
+    .scene--cuphead .kicker {
+      color: #7c2d12;
+    }
+
+    .scene--cuphead .prose {
+      color: #2b1e16;
+    }
 
     .cup-title {
       margin: 0 0 8px;
@@ -672,6 +946,7 @@
       line-height: 0.94;
       color: #1c140f;
     }
+
     .cup-sub {
       font-family: var(--font-serif);
       font-style: italic;
@@ -686,14 +961,26 @@
       background: #faf0d7;
       box-shadow: 6px 6px 0 #1c140f;
     }
+
     .arena-shell__bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       padding: 8px 14px;
-      background: #1c140f; color: #f3e6c8;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      background: #1c140f;
+      color: #f3e6c8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
       flex-wrap: wrap;
     }
-    #cup-canvas { display: block; width: 100%; touch-action: none; }
+
+    #cup-canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
 
     .arena-controls {
       display: flex;
@@ -705,7 +992,12 @@
       border-top: 2px solid #1c140f;
       flex-wrap: wrap;
     }
-    .pad-group { display: flex; gap: 6px; }
+
+    .pad-group {
+      display: flex;
+      gap: 6px;
+    }
+
     .pad-btn {
       padding: 8px 13px;
       border: 2px solid #1c140f;
@@ -717,12 +1009,18 @@
       box-shadow: 2px 2px 0 #1c140f;
       user-select: none;
     }
-    .pad-btn:active, .pad-btn.is-down {
+
+    .pad-btn:active,
+    .pad-btn.is-down {
       transform: translate(1px, 1px);
       box-shadow: 1px 1px 0 #1c140f;
       background: #f2b749;
     }
-    .pad-btn--parry { background: #f472b6; color: #1c140f; }
+
+    .pad-btn--parry {
+      background: #f472b6;
+      color: #1c140f;
+    }
 
     .arena-hint {
       font-family: var(--font-mono);
@@ -737,6 +1035,7 @@
       border: 2px solid #1c140f;
       box-shadow: 3px 3px 0 #1c140f;
     }
+
     .action-btn--ink-alt {
       background: #1c140f;
       color: #faf0d7;
@@ -750,15 +1049,29 @@
       box-shadow: inset 0 0 0 3px #dec188, 6px 6px 0 #1c140f;
       position: relative;
     }
+
     .contract-sheet__date {
-      font-family: var(--font-mono); font-size: 11px; color: #7c2d12; letter-spacing: 0.12em;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7c2d12;
+      letter-spacing: 0.12em;
     }
+
     .contract-sheet__title {
-      font-family: var(--font-serif); font-size: 28px; font-weight: 700; margin: 4px 0 10px;
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      margin: 4px 0 10px;
     }
+
     .contract-sheet__body {
-      font-size: 15px; line-height: 1.6; color: #36261d; margin: 0 0 18px; max-width: 54ch;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #36261d;
+      margin: 0 0 18px;
+      max-width: 54ch;
     }
+
     .knockout-seal {
       display: inline-block;
       margin-top: 12px;
@@ -786,7 +1099,11 @@
       line-height: 1.02;
       color: #fffaf0;
     }
-    .finale-title em { font-style: italic; color: #fbbf24; }
+
+    .finale-title em {
+      font-style: italic;
+      color: #fbbf24;
+    }
 
     /* Живые таймеры (вместе с 24.12.2026 + до 2027) */
     .clocks {
@@ -797,11 +1114,18 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       margin: 24px 0 32px;
     }
-    @media (max-width: 600px) { .clocks { grid-template-columns: 1fr; } }
+
+    @media (max-width: 600px) {
+      .clocks {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .clock-cell {
       padding: 18px 20px;
       background: #0a0c16;
     }
+
     .clock-cell__label {
       font-family: var(--font-mono);
       font-size: 10.5px;
@@ -809,6 +1133,7 @@
       text-transform: uppercase;
       color: rgba(255, 255, 255, 0.5);
     }
+
     .clock-cell__val {
       margin-top: 8px;
       font-family: var(--font-mono);
@@ -817,6 +1142,7 @@
       font-variant-numeric: tabular-nums;
       color: #fbbf24;
     }
+
     .clock-cell__sub {
       margin-top: 4px;
       font-size: 12px;
@@ -830,6 +1156,7 @@
       padding: 28px 0;
       margin-bottom: 32px;
     }
+
     .letter-sig {
       margin-top: 18px;
       font-family: var(--font-hand);
@@ -844,7 +1171,13 @@
       gap: 12px;
       margin-bottom: 34px;
     }
-    @media (max-width: 720px) { .wishes { grid-template-columns: 1fr; } }
+
+    @media (max-width: 720px) {
+      .wishes {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .wish {
       padding: 18px;
       background: rgba(255, 255, 255, 0.02);
@@ -853,6 +1186,7 @@
       border-right: 1px solid rgba(255, 255, 255, 0.08);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
+
     .wish__num {
       font-family: var(--font-mono);
       font-size: 10.5px;
@@ -860,6 +1194,7 @@
       color: #fbbf24;
       margin-bottom: 6px;
     }
+
     .wish__title {
       font-family: var(--font-serif);
       font-size: 21px;
@@ -867,6 +1202,7 @@
       color: #fffaf0;
       margin-bottom: 6px;
     }
+
     .wish__text {
       margin: 0;
       font-size: 13.5px;
@@ -890,6 +1226,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       margin-bottom: 32px;
     }
+
     .quiz-q {
       font-family: var(--font-serif);
       font-size: clamp(24px, 4.2vw, 32px);
@@ -897,6 +1234,7 @@
       margin: 6px 0 18px;
       color: #fffaf0;
     }
+
     .quiz-arena {
       position: relative;
       min-height: 104px;
@@ -909,6 +1247,7 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
+
     .q-btn {
       padding: 11px 20px;
       border-radius: 5px;
@@ -916,14 +1255,27 @@
       font-weight: 600;
       z-index: 2;
     }
-    .q-btn--yes { background: #f3f1ec; color: #090b14; }
-    .q-btn--yes:hover { background: #fbbf24; }
+
+    .q-btn--yes {
+      background: #f3f1ec;
+      color: #090b14;
+    }
+
+    .q-btn--yes:hover {
+      background: #fbbf24;
+    }
+
     .q-btn--no {
       border: 1px solid rgba(255, 255, 255, 0.26);
       color: rgba(255, 255, 255, 0.8);
       transition: left 0.2s var(--ease), top 0.2s var(--ease);
     }
-    .q-btn--no.is-dodging { position: absolute; margin: 0; }
+
+    .q-btn--no.is-dodging {
+      position: absolute;
+      margin: 0;
+    }
+
     .quiz-reply {
       margin: 14px 0 0;
       padding-left: 14px;
@@ -942,13 +1294,26 @@
       gap: 14px;
       margin-top: 14px;
     }
-    @media (max-width: 500px) { .summary-card { grid-template-columns: 1fr; } }
-    .sum-item small {
-      display: block; font-family: var(--font-mono); font-size: 10px;
-      letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.55);
+
+    @media (max-width: 500px) {
+      .summary-card {
+        grid-template-columns: 1fr;
+      }
     }
+
+    .sum-item small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
     .sum-item strong {
-      display: block; margin-top: 3px; font-size: 14.5px; color: #fffaf0;
+      display: block;
+      margin-top: 3px;
+      font-size: 14.5px;
+      color: #fffaf0;
     }
 
     /* Купоны-билеты (реальные отрывные билеты со штрихкодом и перфорацией) */
@@ -958,7 +1323,12 @@
       gap: 14px;
       margin-bottom: 34px;
     }
-    @media (max-width: 640px) { .passes { grid-template-columns: 1fr; } }
+
+    @media (max-width: 640px) {
+      .passes {
+        grid-template-columns: 1fr;
+      }
+    }
 
     .pass {
       position: relative;
@@ -971,11 +1341,13 @@
       overflow: hidden;
       transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
     }
+
     .pass:hover {
       transform: translateY(-3px);
       border-color: rgba(251, 191, 36, 0.55);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
+
     .pass.is-claimed {
       border-color: #fbbf24;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(251, 191, 36, 0.03));
@@ -987,6 +1359,7 @@
       flex-direction: column;
       gap: 6px;
     }
+
     .pass__tag {
       font-family: var(--font-mono);
       font-size: 10px;
@@ -994,6 +1367,7 @@
       text-transform: uppercase;
       color: #fbbf24;
     }
+
     .pass__title {
       font-family: var(--font-serif);
       font-size: 21px;
@@ -1001,6 +1375,7 @@
       line-height: 1.12;
       color: #fffaf0;
     }
+
     .pass__desc {
       font-size: 13px;
       line-height: 1.5;
@@ -1017,7 +1392,10 @@
       justify-content: space-between;
       background: rgba(0, 0, 0, 0.22);
     }
-    .pass.is-claimed .pass__stub { border-left-color: rgba(251, 191, 36, 0.5); }
+
+    .pass.is-claimed .pass__stub {
+      border-left-color: rgba(251, 191, 36, 0.5);
+    }
 
     /* Вырезы перфорации сверху и снизу */
     .pass__stub::before,
@@ -1031,14 +1409,21 @@
       background: #090b14;
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .pass__stub::before { top: -7px; }
-    .pass__stub::after { bottom: -7px; }
+
+    .pass__stub::before {
+      top: -7px;
+    }
+
+    .pass__stub::after {
+      bottom: -7px;
+    }
 
     .pass__num {
       font-family: var(--font-mono);
       font-size: 10px;
       color: rgba(255, 255, 255, 0.45);
     }
+
     .pass__state {
       writing-mode: vertical-rl;
       transform: rotate(180deg);
@@ -1048,20 +1433,25 @@
       letter-spacing: 0.14em;
       color: rgba(255, 255, 255, 0.6);
     }
-    .pass.is-claimed .pass__state { color: #fbbf24; }
+
+    .pass.is-claimed .pass__state {
+      color: #fbbf24;
+    }
 
     .pass__barcode {
       width: 44px;
       height: 14px;
       opacity: 0.45;
-      background: repeating-linear-gradient(
-        90deg,
-        #fff 0 2px, transparent 2px 4px,
-        #fff 4px 5px, transparent 5px 8px,
-        #fff 8px 11px, transparent 11px 13px
-      );
+      background: repeating-linear-gradient(90deg,
+          #fff 0 2px, transparent 2px 4px,
+          #fff 4px 5px, transparent 5px 8px,
+          #fff 8px 11px, transparent 11px 13px);
     }
-    .pass.is-claimed .pass__barcode { opacity: 0.85; filter: sepia(1) saturate(4) hue-rotate(5deg); }
+
+    .pass.is-claimed .pass__barcode {
+      opacity: 0.85;
+      filter: sepia(1) saturate(4) hue-rotate(5deg);
+    }
 
     /* Капсула времени / Продолжение следует */
     .capsule {
@@ -1069,6 +1459,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.02);
     }
+
     .capsule__title {
       font-family: var(--font-serif);
       font-style: italic;
@@ -1077,8 +1468,19 @@
       margin: 6px 0 8px;
       color: #fffaf0;
     }
-    .cursor { display: inline-block; color: #fbbf24; animation: blink 1s steps(2, start) infinite; }
-    @keyframes blink { to { opacity: 0; } }
+
+    .cursor {
+      display: inline-block;
+      color: #fbbf24;
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to {
+        opacity: 0;
+      }
+    }
+
     .capsule__input {
       width: 100%;
       margin-top: 14px;
@@ -1092,7 +1494,10 @@
       min-height: 70px;
       outline: none;
     }
-    .capsule__input:focus { border-color: #fbbf24; }
+
+    .capsule__input:focus {
+      border-color: #fbbf24;
+    }
 
     /* ==================== ПОЛНОЧЬ 2027 · СЕКРЕТ И ШОУ ==================== */
     .clock-cell__val.is-final-ten {
@@ -1100,7 +1505,18 @@
       text-shadow: 0 0 18px rgba(251, 113, 133, 0.75);
       animation: secPulse 0.9s ease-in-out infinite;
     }
-    @keyframes secPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+    @keyframes secPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.03);
+      }
+    }
 
     .vault-box {
       margin: -14px 0 32px;
@@ -1110,12 +1526,14 @@
       position: relative;
       overflow: hidden;
     }
+
     .vault-box.is-open {
       border-style: solid;
       border-color: rgba(251, 191, 36, 0.7);
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.11), rgba(251, 113, 133, 0.06));
       box-shadow: 0 0 42px rgba(251, 191, 36, 0.12);
     }
+
     .vault-seal {
       display: inline-flex;
       align-items: center;
@@ -1128,6 +1546,7 @@
       color: #fbbf24;
       margin-bottom: 10px;
     }
+
     .vault-title {
       margin: 0 0 10px;
       font-family: var(--font-serif);
@@ -1135,6 +1554,7 @@
       font-weight: 700;
       color: #fffaf0;
     }
+
     .pass--gold {
       margin-top: 18px;
       border-color: rgba(251, 191, 36, 0.65);
@@ -1142,9 +1562,15 @@
       grid-template-columns: 1fr 78px;
       width: 100%;
     }
-    .pass--gold .pass__stub { border-left-color: rgba(251, 191, 36, 0.55); }
+
+    .pass--gold .pass__stub {
+      border-left-color: rgba(251, 191, 36, 0.55);
+    }
+
     .pass--gold .pass__stub::before,
-    .pass--gold .pass__stub::after { border-color: rgba(251, 191, 36, 0.55); }
+    .pass--gold .pass__stub::after {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
 
     /* Полноэкранный занавес полуночи (z-index: 25, чтобы фейерверки на #fx-canvas z-index: 30 шли ПОВЕРХ!) */
     .midnight-curtain {
@@ -1165,20 +1591,31 @@
       visibility: hidden;
       transition: opacity 0.8s var(--ease), visibility 0.8s;
     }
+
     .midnight-curtain.is-visible {
       opacity: 1;
       visibility: visible;
     }
+
     .midnight-curtain__inner {
       max-width: 620px;
       position: relative;
       z-index: 2;
       animation: curtainRise 0.9s var(--ease);
     }
+
     @keyframes curtainRise {
-      from { opacity: 0; transform: translateY(24px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
+
     .midnight-year {
       font-family: var(--font-display);
       font-size: clamp(64px, 16vw, 132px);
@@ -1192,6 +1629,7 @@
       filter: drop-shadow(0 0 32px rgba(251, 191, 36, 0.35));
       margin: 10px 0 14px;
     }
+
     .midnight-heading {
       font-family: var(--font-serif);
       font-style: italic;
@@ -1200,6 +1638,7 @@
       color: #fffaf0;
       margin: 0 0 14px;
     }
+
     .midnight-sub {
       font-size: clamp(15px, 2.2vw, 17.5px);
       line-height: 1.65;
@@ -1227,22 +1666,41 @@
       transition: opacity 0.3s ease, transform 0.35s var(--ease);
       max-width: min(92vw, 380px);
     }
+
     .ach-toast.is-show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
     .ach-toast__icon {
-      width: 34px; height: 34px; border-radius: 6px;
-      display: grid; place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
       background: rgba(251, 191, 36, 0.16);
       border: 1px solid rgba(251, 191, 36, 0.45);
-      font-family: var(--font-mono); font-weight: 700; font-size: 14px; color: #fbbf24;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: #fbbf24;
       flex-shrink: 0;
     }
+
     .ach-toast__kicker {
-      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: #fbbf24; text-transform: uppercase;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: #fbbf24;
+      text-transform: uppercase;
     }
-    .ach-toast__title { font-size: 13.5px; font-weight: 700; color: #fffaf0; margin-top: 1px; }
+
+    .ach-toast__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fffaf0;
+      margin-top: 1px;
+    }
 
     .drawer-backdrop {
       position: fixed;
@@ -1258,7 +1716,11 @@
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s;
     }
-    .drawer-backdrop.is-open { opacity: 1; visibility: visible; }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
 
     .drawer {
       width: 100%;
@@ -1271,82 +1733,227 @@
       padding: clamp(18px, 4vw, 28px);
       box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8);
     }
+
     .drawer__top {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
+
     .drawer__tabs {
-      display: flex; gap: 8px; flex-wrap: wrap;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+
     .d-tab {
       padding: 7px 14px;
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 5px;
       color: rgba(255, 255, 255, 0.65);
     }
-    .d-tab.is-active { background: #fbbf24; color: #090b14; border-color: #fbbf24; }
+
+    .d-tab.is-active {
+      background: #fbbf24;
+      color: #090b14;
+      border-color: #fbbf24;
+    }
 
     .hero-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
       margin: 18px 0;
       padding: 16px 18px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .hero-head.is-golden { border-color: rgba(251, 191, 36, 0.65); box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.08); }
-    .hero-name { font-family: var(--font-display); font-size: 24px; color: #fffaf0; }
-    .hero-head.is-golden .hero-name { color: #fbbf24; }
-    .hero-sub { font-family: var(--font-mono); font-size: 11.5px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
+
+    .hero-head.is-golden {
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.08);
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: #fffaf0;
+    }
+
+    .hero-head.is-golden .hero-name {
+      color: #fbbf24;
+    }
+
+    .hero-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 4px;
+    }
+
     .hero-lvl {
-      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
-      padding: 6px 12px; border: 1px solid rgba(251, 191, 36, 0.45); color: #fbbf24;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
     }
 
     .stats-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 580px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    @media (max-width: 580px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .stat-box {
-      padding: 10px 12px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.09);
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
-    .stat-box small { display: block; font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.5); }
-    .stat-box strong { display: block; font-family: var(--font-mono); font-size: 17px; color: #6ee7b7; margin-top: 3px; }
+
+    .stat-box small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: #6ee7b7;
+      margin-top: 3px;
+    }
 
     .equip-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 560px) { .equip-grid { grid-template-columns: 1fr; } }
+
+    @media (max-width: 560px) {
+      .equip-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .slot-card {
-      text-align: left; padding: 12px 14px;
+      text-align: left;
+      padding: 12px 14px;
       border: 1px dashed rgba(255, 255, 255, 0.2);
       background: rgba(0, 0, 0, 0.25);
       border-radius: 6px;
     }
-    .slot-card.is-filled { border-style: solid; border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.06); }
-    .slot-card small { display: block; font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.48); letter-spacing: 0.1em; }
-    .slot-card strong { display: block; font-size: 14px; color: #fffaf0; margin-top: 4px; }
-    .slot-card span { display: block; font-size: 12px; color: rgba(255,255,255,0.62); margin-top: 2px; }
 
-    .inv-list, .ach-list {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px;
+    .slot-card.is-filled {
+      border-style: solid;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.06);
     }
-    @media (max-width: 580px) { .inv-list, .ach-list { grid-template-columns: 1fr; } }
+
+    .slot-card small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.48);
+      letter-spacing: 0.1em;
+    }
+
+    .slot-card strong {
+      display: block;
+      font-size: 14px;
+      color: #fffaf0;
+      margin-top: 4px;
+    }
+
+    .slot-card span {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.62);
+      margin-top: 2px;
+    }
+
+    .inv-list,
+    .ach-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 580px) {
+
+      .inv-list,
+      .ach-list {
+        grid-template-columns: 1fr;
+      }
+    }
 
     .item-card {
-      text-align: left; padding: 14px;
+      text-align: left;
+      padding: 14px;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 6px;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .item-card.is-locked { opacity: 0.45; cursor: default; }
-    .item-card.is-equipped { border-color: #fbbf24; background: rgba(251, 191, 36, 0.09); }
-    .item-card__top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: #fbbf24; margin-bottom: 5px; }
-    .item-card__name { font-size: 14.5px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .item-card__desc { font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,0.68); }
-    .item-card__bonus { margin-top: 6px; font-family: var(--font-mono); font-size: 11px; color: #6ee7b7; }
+
+    .item-card.is-locked {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .item-card.is-equipped {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.09);
+    }
+
+    .item-card__top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #fbbf24;
+      margin-bottom: 5px;
+    }
+
+    .item-card__name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .item-card__desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .item-card__bonus {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #6ee7b7;
+    }
 
     .ach-card {
       padding: 13px 14px;
@@ -1354,12 +1961,42 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 6px;
     }
-    .ach-card.is-locked { opacity: 0.5; filter: grayscale(1); }
-    .ach-card.is-unlocked { border-color: rgba(110, 231, 183, 0.5); background: rgba(16, 185, 129, 0.06); }
-    .ach-card__top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: #6ee7b7; margin-bottom: 4px; }
-    .ach-card.is-locked .ach-card__top { color: rgba(255,255,255,0.45); }
-    .ach-card__title { font-size: 14px; font-weight: 700; color: #fff; }
-    .ach-card__desc { font-size: 12.5px; color: rgba(255,255,255,0.65); margin-top: 4px; line-height: 1.45; }
+
+    .ach-card.is-locked {
+      opacity: 0.5;
+      filter: grayscale(1);
+    }
+
+    .ach-card.is-unlocked {
+      border-color: rgba(110, 231, 183, 0.5);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .ach-card__top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #6ee7b7;
+      margin-bottom: 4px;
+    }
+
+    .ach-card.is-locked .ach-card__top {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .ach-card__title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .ach-card__desc {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
 
     /* Глобальные эффекты от надетых артефактов */
     body.aura-crystal .scene--finale {
@@ -1367,6 +2004,7 @@
         radial-gradient(620px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.14), transparent 65%),
         radial-gradient(circle at 50% 0%, #0b293a 0%, #07101d 55%, #04070d 100%);
     }
+
     body.aura-rainbow .scene--finale {
       background:
         radial-gradient(620px circle at var(--mx) var(--my), rgba(251, 191, 36, 0.14), transparent 65%),
@@ -1376,14 +2014,16 @@
     }
 
     /* ==================== ПОЛНОЭКРАННЫЙ БОСС АЗРИЭЛЬ-2026 (UNDERTALE) ==================== */
-    .is-breaking .wrap > * {
+    .is-breaking .wrap>* {
       transition: transform 1.25s cubic-bezier(0.55, 0.05, 0.75, 0.2), opacity 1.1s ease;
     }
-    .is-breaking .wrap > *:nth-child(odd) {
+
+    .is-breaking .wrap>*:nth-child(odd) {
       transform: translateY(115vh) rotate(-14deg);
       opacity: 0;
     }
-    .is-breaking .wrap > *:nth-child(even) {
+
+    .is-breaking .wrap>*:nth-child(even) {
       transform: translateY(120vh) rotate(17deg);
       opacity: 0;
     }
@@ -1402,10 +2042,12 @@
       justify-content: flex-end;
       overflow: hidden;
     }
+
     .asriel-stage.is-active {
       opacity: 1;
       visibility: visible;
     }
+
     #asriel-canvas {
       position: absolute;
       inset: 0;
@@ -1421,6 +2063,7 @@
       padding-bottom: max(14px, env(safe-area-inset-bottom));
       pointer-events: none;
     }
+
     .ut-dialog {
       min-height: 54px;
       padding: 10px 14px;
@@ -1432,18 +2075,39 @@
       line-height: 1.45;
       color: #ffffff;
     }
-    .ut-shake-word { display: inline; white-space: nowrap; }
+
+    .ut-shake-word {
+      display: inline;
+      white-space: nowrap;
+    }
+
     .ut-shake-ch {
       display: inline-block;
       animation: utCharShake 0.14s steps(2, end) infinite;
     }
+
     @keyframes utCharShake {
-      0% { transform: translate(0, 0); }
-      25% { transform: translate(-1.3px, 0.9px); }
-      50% { transform: translate(1.2px, -1.1px); }
-      75% { transform: translate(-0.9px, -0.7px); }
-      100% { transform: translate(1px, 1.1px); }
+      0% {
+        transform: translate(0, 0);
+      }
+
+      25% {
+        transform: translate(-1.3px, 0.9px);
+      }
+
+      50% {
+        transform: translate(1.2px, -1.1px);
+      }
+
+      75% {
+        transform: translate(-0.9px, -0.7px);
+      }
+
+      100% {
+        transform: translate(1px, 1.1px);
+      }
     }
+
     .ut-hud-row {
       display: flex;
       align-items: center;
@@ -1455,26 +2119,32 @@
       font-weight: 700;
       color: #ffffff;
     }
+
     .ut-hp-bar {
-      width: 120px; height: 14px;
+      width: 120px;
+      height: 14px;
       background: #dc2626;
       border: 1.5px solid #fff;
       display: inline-block;
       vertical-align: middle;
       margin: 0 8px;
     }
+
     .ut-hp-fill {
       display: block;
-      height: 100%; width: 100%;
+      height: 100%;
+      width: 100%;
       background: #facc15;
       transition: width 0.2s ease;
     }
+
     .ut-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       pointer-events: auto;
     }
+
     .ut-btn {
       padding: 11px 14px;
       background: #000;
@@ -1487,20 +2157,44 @@
       text-transform: uppercase;
       transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease, border-color 0.2s ease;
     }
+
     .ut-btn:hover:not(:disabled),
     .ut-btn.is-ready {
       border-color: #facc15;
       color: #facc15;
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
     }
-    .ut-btn:disabled { opacity: 0.4; cursor: default; }
-    .ut-btn--dream { border-color: #34d399; color: #34d399; }
-    .ut-btn--dream:hover:not(:disabled) { border-color: #6ee7b7; color: #6ee7b7; }
+
+    .ut-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ut-btn--dream {
+      border-color: #34d399;
+      color: #34d399;
+    }
+
+    .ut-btn--dream:hover:not(:disabled) {
+      border-color: #6ee7b7;
+      color: #6ee7b7;
+    }
+
     .ut-btn--save.is-ready {
       background: rgba(250, 204, 21, 0.14);
       animation: utPulse 0.9s ease-in-out infinite alternate;
     }
-    @keyframes utPulse { from { transform: scale(1); } to { transform: scale(1.02); } }
+
+    @keyframes utPulse {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.02);
+      }
+    }
+
     .ut-controls-note {
       margin-top: 6px;
       text-align: center;
@@ -1518,6 +2212,7 @@
       border-radius: 6px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
+
     .era-badge {
       display: inline-block;
       padding: 4px 10px;
@@ -1528,19 +2223,27 @@
       color: #fbbf24;
       margin-bottom: 12px;
     }
+
     .era-title {
       font-family: var(--font-display);
       font-size: clamp(24px, 4.4vw, 34px);
       color: #fffaf0;
       margin-bottom: 10px;
     }
+
     .chapters-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin: 18px 0 22px;
     }
-    @media (max-width: 640px) { .chapters-grid { grid-template-columns: 1fr; } }
+
+    @media (max-width: 640px) {
+      .chapters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .chap-card {
       text-align: left;
       padding: 15px 16px;
@@ -1549,13 +2252,47 @@
       border-radius: 6px;
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .chap-card.is-open { border-color: rgba(110, 231, 183, 0.55); background: rgba(16, 185, 129, 0.07); }
-    .chap-card.is-soon { opacity: 0.72; border-style: dashed; }
-    .chap-card:hover { transform: translateY(-2px); border-color: #fbbf24; }
-    .chap-card__top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: #fbbf24; margin-bottom: 6px; }
-    .chap-card.is-open .chap-card__top { color: #6ee7b7; }
-    .chap-card__title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .chap-card__desc { font-size: 13px; color: rgba(255, 255, 255, 0.68); line-height: 1.5; }
+
+    .chap-card.is-open {
+      border-color: rgba(110, 231, 183, 0.55);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .chap-card.is-soon {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .chap-card:hover {
+      transform: translateY(-2px);
+      border-color: #fbbf24;
+    }
+
+    .chap-card__top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .chap-card.is-open .chap-card__top {
+      color: #6ee7b7;
+    }
+
+    .chap-card__title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .chap-card__desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.5;
+    }
 
     .archive-row {
       display: flex;
@@ -1563,6 +2300,7 @@
       gap: 8px;
       margin-top: 10px;
     }
+
     .arch-chip {
       padding: 7px 12px;
       font-family: var(--font-mono);
@@ -1573,7 +2311,12 @@
       color: rgba(255, 255, 255, 0.78);
       transition: border-color 0.2s, color 0.2s, background 0.2s;
     }
-    .arch-chip:hover { border-color: #fbbf24; color: #fff; background: rgba(251, 191, 36, 0.12); }
+
+    .arch-chip:hover {
+      border-color: #fbbf24;
+      color: #fff;
+      background: rgba(251, 191, 36, 0.12);
+    }
 
     body.is-era-2027 .rail__step[data-goto="0"],
     body.is-era-2027 .rail__step[data-goto="1"],
@@ -1582,6 +2325,7 @@
     body.is-era-2027 .rail__step[data-goto="4"] {
       opacity: 0.48;
     }
+
     body.is-era-2027 .rail__step[data-goto="0"]:hover,
     body.is-era-2027 .rail__step[data-goto="1"]:hover,
     body.is-era-2027 .rail__step[data-goto="2"]:hover,
@@ -1589,12 +2333,14 @@
     body.is-era-2027 .rail__step[data-goto="4"]:hover {
       opacity: 0.92;
     }
+
     body.is-era-2027 .rail__step[data-goto="5"] {
       border-color: rgba(251, 191, 36, 0.45);
       color: #fbbf24;
     }
   </style>
 </head>
+
 <body>
   <div class="grain" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
@@ -1607,7 +2353,8 @@
       <button class="rail__step" data-goto="2"><span>03</span><span class="rail__name">BrBa</span></button>
       <button class="rail__step" data-goto="3"><span>04</span><span class="rail__name">Finals</span></button>
       <button class="rail__step" data-goto="4"><span>05</span><span class="rail__name">Cuphead</span></button>
-      <button class="rail__step" data-goto="5" id="rail-2027"><span>∞</span><span class="rail__name" id="rail-2027-name">2027</span></button>
+      <button class="rail__step" data-goto="5" id="rail-2027"><span>∞</span><span class="rail__name"
+          id="rail-2027-name">2027</span></button>
     </nav>
 
     <div class="topbar__right">
@@ -1632,7 +2379,8 @@
     <div class="terminal__log" id="dev-log"></div>
     <form class="terminal__form" id="dev-form">
       <span style="color:#fbbf24;">$</span>
-      <input class="terminal__input" id="dev-input" type="text" placeholder="help | chorus | love | heal | status" autocomplete="off" />
+      <input class="terminal__input" id="dev-input" type="text" placeholder="help | chorus | love | heal | status"
+        autocomplete="off" />
     </form>
   </aside>
 
@@ -1699,7 +2447,8 @@
         <button class="ut-btn ut-btn--save" id="ut-save-btn" type="button" disabled>⏳ ХОД БОССА…</button>
         <button class="ut-btn ut-btn--dream" id="ut-dream-btn" type="button" disabled>♥ ACT / ХИЛ</button>
       </div>
-      <div class="ut-controls-note">Уворот: WASD / ↑↓←→ / палец · На твоём ходу: клик по кнопке или [Пробел / E] и [Q / Shift]</div>
+      <div class="ut-controls-note">Уворот: WASD / ↑↓←→ / палец · На твоём ходу: клик по кнопке или [Пробел / E] и [Q /
+        Shift]</div>
     </div>
   </section>
 
@@ -1709,7 +2458,8 @@
       <div class="kicker" style="justify-content:center;color:#fbbf24;">00:00:00 · 01.01.2027 · SAVED</div>
       <div class="midnight-year">2027</div>
       <h2 class="midnight-heading">С Новым годом, ВиКуська</h2>
-      <p class="midnight-sub">Все наши воспоминания спасены, 2026-й отступил, а в профиле появился легендарный артефакт. Впереди — наш первый целый год вдвоём.</p>
+      <p class="midnight-sub">Все наши воспоминания спасены, 2026-й отступил, а в профиле появился легендарный артефакт.
+        Впереди — наш первый целый год вдвоём.</p>
       <button class="action-btn action-btn--gold" id="midnight-open-btn" type="button">Открыть секрет 2027 →</button>
     </div>
   </div>
@@ -1728,11 +2478,14 @@
             </h1>
             <div class="prose">
               <p>Ночной Питер, караоке-бар «Барсик», шум вокруг — я просто подошёл и предложил тебе кальян.</p>
-              <p>Никакого хитрого сценария. Ты просто согласилась — и до сих пор радуюсь, что в тот вечер мы оба не прошли мимо.</p>
+              <p>Никакого хитрого сценария. Ты просто согласилась — и до сих пор радуюсь, что в тот вечер мы оба не
+                прошли мимо.</p>
             </div>
             <div class="btn-row">
-              <button class="action-btn action-btn--amber" id="barsik-btn" type="button">Согласиться на кальян →</button>
-              <button class="action-btn action-btn--line hidden" id="barsik-next" type="button" data-next="1">Спустя 3 месяца →</button>
+              <button class="action-btn action-btn--amber" id="barsik-btn" type="button">Согласиться на кальян
+                →</button>
+              <button class="action-btn action-btn--line hidden" id="barsik-next" type="button" data-next="1">Спустя 3
+                месяца →</button>
             </div>
           </div>
 
@@ -1771,12 +2524,15 @@
             </div>
             <span id="scrub-dur">03:16</span>
           </div>
-          <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:#fb7185;letter-spacing:0.08em;" id="pyro-cue">[ ОЖИДАНИЕ ЭФИРА · НАЖМИ ВОСПРОИЗВЕСТИ ]</div>
+          <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:#fb7185;letter-spacing:0.08em;"
+            id="pyro-cue">[ ОЖИДАНИЕ ЭФИРА · НАЖМИ ВОСПРОИЗВЕСТИ ]</div>
         </div>
 
         <div class="prose">
-          <p>Прошло три месяца. Один зал, живой звук, свет сцены — и среди всей толпы стало абсолютно тихо и понятно: с тобой рядом всё на своих местах.</p>
-          <p>Когда музыка бьёт в грудь, а ты смотришь на человека и понимаешь, что хочешь остаться с ним и после финальных титров.</p>
+          <p>Прошло три месяца. Один зал, живой звук, свет сцены — и среди всей толпы стало абсолютно тихо и понятно: с
+            тобой рядом всё на своих местах.</p>
+          <p>Когда музыка бьёт в грудь, а ты смотришь на человека и понимаешь, что хочешь остаться с ним и после
+            финальных титров.</p>
         </div>
 
         <div class="btn-row">
@@ -1796,7 +2552,8 @@
         </h2>
 
         <div class="prose">
-          <p>После концерта начались тёплые переписки до ночи — и «Во все тяжкие», который мы почти полностью посмотрели вдвоём.</p>
+          <p>После концерта начались тёплые переписки до ночи — и «Во все тяжкие», который мы почти полностью посмотрели
+            вдвоём.</p>
           <p>Даже Уолтер Уайт не смог бы синтезировать ничего чище.</p>
         </div>
 
@@ -1806,11 +2563,16 @@
           <span>СОСТАВ СИНТЕЗА</span>
           <strong id="bb-purity">0.0%</strong>
         </div>
-        <div class="purity-line"><div class="purity-line__fill" id="bb-fill"></div></div>
-        <div id="bb-formula" class="hidden" style="margin-top:10px;font-family:var(--font-mono);font-size:11.5px;color:#7dd3fc;letter-spacing:0.06em;"></div>
+        <div class="purity-line">
+          <div class="purity-line__fill" id="bb-fill"></div>
+        </div>
+        <div id="bb-formula" class="hidden"
+          style="margin-top:10px;font-family:var(--font-mono);font-size:11.5px;color:#7dd3fc;letter-spacing:0.06em;">
+        </div>
 
         <div class="btn-row">
-          <button class="action-btn action-btn--line hidden" id="bb-next" type="button" data-next="3">Ворваться в THE FINALS →</button>
+          <button class="action-btn action-btn--line hidden" id="bb-next" type="button" data-next="3">Ворваться в THE
+            FINALS →</button>
         </div>
       </div>
     </section>
@@ -1836,8 +2598,10 @@
         </div>
 
         <div class="prose">
-          <p>Потом мы зашли в финалку. Я без тормозов ношусь на Лайте по всей карте — а ты всегда рядом, держишь луч и вытаскиваешь меня из самых безнадёжных замесов.</p>
-          <p>И знаешь, в жизни так же: рядом с тобой просто становится спокойнее и теплее. Главный кэшаут сезона — это ты в моей команде.</p>
+          <p>Потом мы зашли в финалку. Я без тормозов ношусь на Лайте по всей карте — а ты всегда рядом, держишь луч и
+            вытаскиваешь меня из самых безнадёжных замесов.</p>
+          <p>И знаешь, в жизни так же: рядом с тобой просто становится спокойнее и теплее. Главный кэшаут сезона — это
+            ты в моей команде.</p>
         </div>
 
         <div class="vault-meter">
@@ -1845,12 +2609,16 @@
             <span>CASHOUT // SEASON 2026</span>
             <span id="cashout-pct">0%</span>
           </div>
-          <div class="vault-meter__bar"><div class="vault-meter__fill" id="cashout-fill"></div></div>
+          <div class="vault-meter__bar">
+            <div class="vault-meter__fill" id="cashout-fill"></div>
+          </div>
         </div>
 
         <div class="btn-row">
-          <button class="action-btn action-btn--finals" id="cashout-btn" type="button">Удерживай: вылечить Лайта и забрать Cashout</button>
-          <button class="action-btn action-btn--gold hidden" id="finals-next" type="button" data-next="4">К Cuphead →</button>
+          <button class="action-btn action-btn--finals" id="cashout-btn" type="button">Удерживай: вылечить Лайта и
+            забрать Cashout</button>
+          <button class="action-btn action-btn--gold hidden" id="finals-next" type="button" data-next="4">К Cuphead
+            →</button>
         </div>
       </div>
     </section>
@@ -1864,7 +2632,8 @@
         <p class="cup-sub">«A Brawl Is Surely Brewing!»</p>
 
         <div class="prose">
-          <p>Я приехал к тебе, мы сели проходить Cuphead — и после всех боссов, смертей и смеха поняли, что мы уже давно не просто тиммейты.</p>
+          <p>Я приехал к тебе, мы сели проходить Cuphead — и после всех боссов, смертей и смеха поняли, что мы уже давно
+            не просто тиммейты.</p>
           <p>Вечером 24 декабря игра закончилась, и мы стали парой. По-настоящему.</p>
         </div>
 
@@ -1884,22 +2653,26 @@
             <div class="pad-group">
               <button class="pad-btn pad-btn--parry" type="button" id="cup-parry">PARRY (SPACE)</button>
               <button class="pad-btn" style="opacity:0.55;" type="button" id="cup-super" disabled>УЛЬТА (E) 0/3</button>
-              <button class="action-btn action-btn--ink" style="padding:8px 14px;font-size:12px;" id="cup-start" type="button">БОЙ С БОССОМ</button>
+              <button class="action-btn action-btn--ink" style="padding:8px 14px;font-size:12px;" id="cup-start"
+                type="button">БОЙ С БОССОМ</button>
             </div>
           </div>
         </div>
-        <div class="arena-hint">Прыгай по платформам (<b>S / ↓</b> — спрыгнуть вниз), бей босса и копи карты на <b>УЛЬТУ (E)</b>. Если упадёт один из нас — второй может подпрыгнуть и спасти через <b>SPACE</b></div>
+        <div class="arena-hint">Прыгай по платформам (<b>S / ↓</b> — спрыгнуть вниз), бей босса и копи карты на <b>УЛЬТУ
+            (E)</b>. Если упадёт один из нас — второй может подпрыгнуть и спасти через <b>SPACE</b></div>
 
         <div class="contract-sheet hidden" id="contract">
           <div class="contract-sheet__date">ДОГОВОР ОТ 24.12.2026</div>
           <h3 class="contract-sheet__title">Контракт на 2027 год</h3>
-          <p class="contract-sheet__body">Команда официально переходит из кооператива 2026 года в 2027-й: дальше вместе смеяться, досматривать финалы сериалов, тащить катки и просто быть рядом.</p>
+          <p class="contract-sheet__body">Команда официально переходит из кооператива 2026 года в 2027-й: дальше вместе
+            смеяться, досматривать финалы сериалов, тащить катки и просто быть рядом.</p>
           <button class="action-btn action-btn--ink" id="sign-btn" type="button">Подписать контракт</button>
           <div class="knockout-seal hidden" id="stamp">A KNOCKOUT!</div>
         </div>
 
         <div class="btn-row">
-          <button class="action-btn action-btn--ink-alt hidden" id="cup-next" type="button" data-next="5">Открыть 2027 →</button>
+          <button class="action-btn action-btn--ink-alt hidden" id="cup-next" type="button" data-next="5">Открыть 2027
+            →</button>
         </div>
       </div>
     </section>
@@ -1929,7 +2702,8 @@
           <div class="era-badge">КНИГА II · 2027 ГОД ОТКРЫТ</div>
           <h3 class="era-title">Наша новая история 2027</h3>
           <div class="prose" style="font-size:15.5px;">
-            <p>Пролог 2026 года пройден и бережно сохранён в архиве воспоминаний — перепроходить его больше не нужно. Здесь будут появляться новые главы нашего 2027-го.</p>
+            <p>Пролог 2026 года пройден и бережно сохранён в архиве воспоминаний — перепроходить его больше не нужно.
+              Здесь будут появляться новые главы нашего 2027-го.</p>
           </div>
           <div class="chapters-grid" id="chapters-2027-list"></div>
           <div class="section-label">Воспоминания 2026 (Книга I · Пройдено ✓)</div>
@@ -1949,20 +2723,29 @@
           <div class="vault-seal">ОТКРЫТО В 00:00 · С НОВЫМ 2027 ГОДОМ</div>
           <h3 class="vault-title">Наш первый Новый год вдвоём</h3>
           <div class="prose" style="font-size:15.5px;">
-            <p>Ну вот и 2027-й. Мы вошли в него вместе — и для меня это лучший старт года, какой вообще мог быть. Пусть всё самое светлое, смелое и тёплое, о чём ты мечтаешь, случится именно в этом году — а я постараюсь быть рядом на каждом шаге.</p>
+            <p>Ну вот и 2027-й. Мы вошли в него вместе — и для меня это лучший старт года, какой вообще мог быть. Пусть
+              всё самое светлое, смелое и тёплое, о чём ты мечтаешь, случится именно в этом году — а я постараюсь быть
+              рядом на каждом шаге.</p>
           </div>
           <button class="pass pass--gold" id="secret-pass" type="button"></button>
           <div class="btn-row" style="margin-top:14px;">
-            <button class="action-btn action-btn--line" id="midnight-replay" type="button" style="padding:10px 16px;font-size:12.5px;">Повторить шоу полуночи</button>
+            <button class="action-btn action-btn--line" id="midnight-replay" type="button"
+              style="padding:10px 16px;font-size:12.5px;">Повторить битву с хроносом</button>
           </div>
         </div>
 
         <div class="letter-block">
           <div class="prose">
-            <p>ВиКуська, мы официально вместе с вечера 24 декабря, но кажется, будто за эти дни прожили целый отдельный сезон — от шума «Барсика» и припева под «Днями ночами» до разговоров до утра, где наконец не хочется прятаться за шутками.</p>
-            <p>Я помню, как перед самым Новым годом тебя штормило. Помнишь, я сказал, что от хороших людей не убегают — за них держатся, и я никуда пропадать не собираюсь? Я правда остаюсь тем самым стабильным островом, где всегда можно выдохнуть и переждать любой шторм.</p>
-            <p>Мне до сих пор откликается твой сон про общую картину, на которой краски сами заполняют пробелы, когда рядом свой человек — похоже, у нас она наконец начала сходиться в настоящем.</p>
-            <p>Спасибо, что впустила меня в свой декабрь, доверила свои руки и согласилась идти дальше. С Новым 2027 годом, солнышко.</p>
+            <p>ВиКуська, мы официально вместе с вечера 24 декабря, но кажется, будто за эти дни прожили целый отдельный
+              сезон — от шума «Барсика» и припева под «Днями ночами» до разговоров до утра, где наконец не хочется
+              прятаться за шутками.</p>
+            <p>Я помню, как перед самым Новым годом тебя штормило. Помнишь, я сказал, что от хороших людей не убегают —
+              за них держатся, и я никуда пропадать не собираюсь? Я правда остаюсь тем самым стабильным островом, где
+              всегда можно выдохнуть и переждать любой шторм.</p>
+            <p>Мне до сих пор откликается твой сон про общую картину, на которой краски сами заполняют пробелы, когда
+              рядом свой человек — похоже, у нас она наконец начала сходиться в настоящем.</p>
+            <p>Спасибо, что впустила меня в свой декабрь, доверила свои руки и согласилась идти дальше. С Новым 2027
+              годом, солнышко.</p>
           </div>
           <div class="letter__sig letter-sig">— Твой Женя (стабильный остров и твой Лайт)</div>
         </div>
@@ -1972,23 +2755,27 @@
           <div class="wish">
             <div class="wish__num">01 · СТАБИЛЬНЫЙ ОСТРОВ</div>
             <div class="wish__title">Спокойствия в любой шторм</div>
-            <p class="wish__text">Чтобы тебе больше никогда не приходилось вывозить трудные дни в одиночку — всегда есть берег, где можно просто прижаться и не быть сильной 24/7.</p>
+            <p class="wish__text">Чтобы тебе больше никогда не приходилось вывозить трудные дни в одиночку — всегда есть
+              берег, где можно просто прижаться и не быть сильной 24/7.</p>
           </div>
           <div class="wish">
             <div class="wish__num">02 · «ТОЧКИ ОПОР»</div>
             <div class="wish__title">Всегда знать, что тебя ждут</div>
-            <p class="wish__text">Чтобы старые и новые точки опор держали тебя крепко, а в любом городе и настроении ты знала: тебя правда есть кому встречать в порту.</p>
+            <p class="wish__text">Чтобы старые и новые точки опор держали тебя крепко, а в любом городе и настроении ты
+              знала: тебя правда есть кому встречать в порту.</p>
           </div>
           <div class="wish">
             <div class="wish__num">03 · НА НАШЕМ ВАЙБЕ</div>
             <div class="wish__title">Живой год вдвоём</div>
-            <p class="wish__text">Чтобы 2027-й стал нашей лучшей главой: новые концерты, совместные поездки, кооп до рассвета, тёплые ночи и вечера, где рядом — свой человек.</p>
+            <p class="wish__text">Чтобы 2027-й стал нашей лучшей главой: новые концерты, совместные поездки, кооп до
+              рассвета, тёплые ночи и вечера, где рядом — свой человек.</p>
           </div>
         </div>
 
         <div class="section-label">Мини-опрос под ёлочку</div>
         <div class="quiz-panel">
-          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,0.5);">
+          <div
+            style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,0.5);">
             <span>Q&A</span>
             <span id="quiz-counter"></span>
           </div>
@@ -2005,7 +2792,8 @@
             <div class="sum-item"><small>КОНТРАКТ 2027</small><strong>Подписан без права отказа</strong></div>
           </div>
           <div class="btn-row" style="margin-top:12px;">
-            <button class="action-btn action-btn--line hidden" id="quiz-retry" type="button" style="padding:9px 14px;font-size:12.5px;">Перепройти опрос ↺</button>
+            <button class="action-btn action-btn--line hidden" id="quiz-retry" type="button"
+              style="padding:9px 14px;font-size:12.5px;">Перепройти опрос ↺</button>
           </div>
         </div>
 
@@ -2018,9 +2806,11 @@
           <div class="prose" style="font-size:15px;color:rgba(255,255,255,0.72);">
             <p>Оставь тут пару слов о нашем декабре — нажми «Скопировать ответ» и отправь мне.</p>
           </div>
-          <textarea class="capsule__input" id="capsule-input" placeholder="Например: самый любимый момент этого декабря..."></textarea>
+          <textarea class="capsule__input" id="capsule-input"
+            placeholder="Например: самый любимый момент этого декабря..."></textarea>
           <div class="btn-row" style="margin-top:14px;">
-            <button class="action-btn action-btn--gold" id="capsule-copy" type="button">Скопировать все ответы для Жени</button>
+            <button class="action-btn action-btn--gold" id="capsule-copy" type="button">Скопировать все ответы для
+              Жени</button>
             <button class="action-btn action-btn--line" id="firework-btn" type="button">Запустить салют</button>
             <button class="action-btn action-btn--line" id="replay-btn" type="button">Пройти заново</button>
           </div>
@@ -2030,74 +2820,46 @@
   </main>
 
   <script>
-  (() => {
-    "use strict";
+    (() => {
+      "use strict";
 
-    if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
-      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
-        this.rect(x, y, w, h);
-        return this;
-      };
-    }
-
-    // ==================== КОНФИГУРАЦИЯ ====================
-    const AUDIO_URL = "dnami_nochami.mp3";
-    const ANALYTICS_URL = "https://long-voice-3dee.fikstt2.workers.dev";
-    const CHORUS_SEC = 78; // 01:18 — ровно перед дропом припева «Люби меня днями, ночами»
-    const START_DATE = new Date("2026-12-24T20:00:00+03:00").getTime();
-    const NY_DATE = new Date("2027-01-01T00:00:00+03:00").getTime();
-
-    const ELEMENTS = [
-      { num: 14, mass: "24.12", sym: "Tg", name: "Тёплые переписки", pct: 33 },
-      { num: 35, mass: "99.1", sym: "Bb", name: "Серии до ночи", pct: 33 },
-      { num: 79, mass: "∞", sym: "Us", name: "Наш общий вайб", pct: 33.1 }
-    ];
-
-    const QUIZ = [
-      {
-        q: "ВиКуська, ты любишь меня?",
-        opts: [
-          { label: "Очень сильно ♥", reply: "Мин сине яратам! Самая тёплая строчка за весь этот декабрь." },
-          { label: "Твои руки теперь мои", reply: "Захвачено без сопротивления. Навечно принято к сведению." },
-          { label: "Нет", evasive: true, lines: ["Эта кнопка осталась в прошлом году", "От хороших людей не убегают", "Не сработает, котя", "Кнопка «Нет» отключена до 2028-го"] }
-        ]
-      },
-      {
-        q: "Если за окном снова начнёт штормить — помнишь, где переждать?",
-        opts: [
-          { label: "На твоём стабильном острове", reply: "Координаты не меняются — всегда есть место, где тебя ждут и никуда не пропадают." },
-          { label: "Разберусь сама", evasive: true, lines: ["Мы же договорились — не одна!", "Вольный торговец без сенешаля не ходит", "Вдвоём любой шторм тише"] }
-        ]
-      },
-      {
-        q: "Как распределим роли в нашей пати в 2027-м?",
-        opts: [
-          { label: "Я Вольный торговец, ты — мой сенешаль", reply: "Как прикажете. Прикрою спину и в далёком просторе, и в THE FINALS." },
-          { label: "Ты влетаешь за Лайта, я тебя спасаю", reply: "Безупречная классика — без твоего луча мой Лайт не проживёт и минуты." }
-        ]
-      },
-      {
-        q: "Что ставим следующим в очередь после финала «Во все тяжкие»?",
-        opts: [
-          { label: "«Бумажный дом» в одном пледе", reply: "Забито — вкусный чай и «ну ещё одну серию» до самого рассвета." },
-          { label: "Кооп и покраску фигурок", reply: "Отличная идея — добьём душные ачивки и наконец возьмёмся за краски!" }
-        ]
-      },
-      {
-        q: "Когда устроим закрытый вечер наших стихов и старых демок?",
-        opts: [
-          { label: "В самую тихую ночь вдвоём", reply: "Как обниматься без слов — будем слушать друг друга до утра." },
-          { label: "Скоро, но без критики!", reply: "Обещаю — для меня это самое тёплое доверие." }
-        ]
-      },
-      {
-        q: "Идём в наш первый целый 2027 год вместе?",
-        opts: [
-          { label: "Да, только вдвоём ♥", reply: "«Я знаю, что меня есть кому встречать в порту». Обнял крепко, минем песием." },
-          { label: "Подумаю", evasive: true, lines: ["Всё уже принято к сведению ♥", "Поздно — контракт 24.12 подписан!", "Билет на выход не продаётся"] }
-        ]
+      if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+          this.rect(x, y, w, h);
+          return this;
+        };
       }
-    ];
+
+      // ==================== КОНФИГУРАЦИЯ ====================
+      const AUDIO_URL = "dnami_nochami.mp3";
+      const ANALYTICS_URL = "https://long-voice-3dee.fikstt2.workers.dev";
+      const CHORUS_SEC = 78; // 01:18 — ровно перед дропом припева «Люби меня днями, ночами»
+      const START_DATE = new Date("2026-12-24T20:00:00+03:00").getTime();
+      const NY_DATE = new Date("2027-01-01T00:00:00+03:00").getTime();
+
+      const ELEMENTS = [
+        { num: 14, mass: "24.12", sym: "Tg", name: "Тёплые переписки", pct: 33 },
+        { num: 35, mass: "99.1", sym: "Bb", name: "Серии до ночи", pct: 33 },
+        { num: 79, mass: "∞", sym: "Us", name: "Наш общий вайб", pct: 33.1 }
+      ];
+
+      const QUIZ = [
+        },
+    {
+      q: "Когда устроим закрытый вечер наших стихов и старых демок?",
+      opts: [
+        { label: "В самую тихую ночь вдвоём", reply: "Как обниматься без слов — будем слушать друг друга до утра." },
+        { label: "Скоро, но без критики!", reply: "Обещаю — для меня это самое тёплое доверие." }
+      ]
+    },
+    {
+      q: "Идём в наш первый целый 2027 год вместе?",
+      opts: [
+        { label: "Да, только вдвоём ♥", reply: "«Я знаю, что меня есть кому встречать в порту». Обнял крепко, минем песием." },
+        { label: "Подумаю", evasive: true, lines: ["Всё уже принято к сведению ♥", "Поздно — контракт 24.12 подписан!", "Билет на выход не продаётся"] }
+      ]
+    }
+      ];
 
     const PASSES = [
       {
@@ -2213,9 +2975,9 @@
             headers: { "Content-Type": "application/json" },
             body: payload,
             keepalive: true
-          }).catch(() => {});
+          }).catch(() => { });
         }
-      } catch {}
+      } catch { }
     }
 
     setInterval(() => flushLogs(false), 7000);
@@ -2301,7 +3063,7 @@
       },
       {
         id: "cup_card", slot: "weapon", icon: "🃏", rarity: "ЭПИЧЕСКИЙ",
-        name: "Золотая карта PARRY",
+        name: "Золотая карта",
         desc: "Трофей за контракт от 24.12.2026 и спасение в воздухе.",
         effectText: "+15 Синхрон · +10 Харизма · +1 карта Ульты на старте Cuphead",
         bonus: { sync: 15, charisma: 10 }
@@ -2309,7 +3071,7 @@
       {
         id: "poe_amulet", slot: "amulet", icon: "📿", rarity: "СЕКРЕТНЫЙ",
         name: "Амулет на 20 дивов (PoE)",
-        desc: "«Я амулетик наконец докрафтил — база 20 дивов, не так как хотел, но на продажу не отдам, оставлю тебе ♥»",
+        desc: "«Я амулетик наконец докрафтил — не так как хотел, но на продажу не отдам, оставлю тебе ♥»",
         effectText: "+25 Сила хила · +30 Удача · +15 Синхрон · +4 Max HP в финальном боссе",
         bonus: { heal: 25, luck: 30, sync: 15 }
       },
@@ -2335,13 +3097,13 @@
       { id: "pure_alchemy", open: true, icon: "⚗️", title: "99.1% Чистоты", desc: "Собрать все 3 элемента идеального синтеза Breaking Bad (Веха 03)." },
       { id: "top_healer", open: true, icon: "⚡", title: "MVP на хиле", desc: "Вылечить Лайта и забрать сейф Cashout 100% (Веха 04)." },
       { id: "cup_victory", open: true, icon: "🏆", title: "Дуэт против 2026", desc: "Одолеть босса Cuphead и подписать контракт от 24.12 (Веха 05)." },
-      { id: "terminal_hello", open: true, icon: "💻", title: "Программист в деле", desc: "Открыть консоль >_ справа вверху и ввести команду help (или другую!)." },
+      { id: "terminal_hello", open: true, icon: "💻", title: "Программист в деле", desc: "Открыть консоль >_ справа вверху и ввести команду help." },
       { id: "all_tickets", open: true, icon: "🎫", title: "VIP-гость 2027", desc: "Активировать все 4 билета свиданий в финале." },
-      { id: "stubborn_no", open: false, icon: "🏃", title: "Упорное «Нет»", desc: "Попытаться нажать на убегающую кнопку целых 10 раз из любопытства!" },
-      { id: "angel_revive", open: false, icon: "😇", title: "Ангел-хранитель 24.12", desc: "Воскресить напарника в виде розового призрака в Cuphead (или быть спасённой)." },
-      { id: "poe_crafter", open: false, icon: "📿", title: "Крафт века (Mirror Tier)", desc: "Найти в консоли >_ секретный амулет, который Женя докрафтил 27 декабря (команда amulet)." },
+      { id: "stubborn_no", open: false, icon: "🏃", title: "Упорное «Нет»", desc: "Попытаться нажать на убегающую кнопку целых 10 раз" },
+      { id: "angel_revive", open: false, icon: "😇", title: "Ангел-хранитель", desc: "Воскресить напарника в виде розового призрака в Cuphead (или быть спасённой)." },
+      { id: "poe_crafter", open: false, icon: "📿", title: "Крафт века", desc: "Найти в консоли >_ секретный амулет, который Женя докрафтил 27 декабря (команда amulet)." },
       { id: "skull_queen", open: false, icon: "💀", title: "Королева черепов", desc: "Пережить атаку Космических Черепов-Бластеров или ввести skull в консоли >_." },
-      { id: "secret_names", open: false, icon: "🔑", title: "Ключ от 24.12", desc: "Ввести одно из наших тайных слов в консоли >_ (love, vikuska, женя, 2412)." },
+      { id: "secret_names", open: false, icon: "🔑", title: "Ключ от сердечка", desc: "Ввести одно из наших тайных слов в консоли >_ (love, vikuska, женя, 2412)." },
       { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 6 воспоминаний в финальной битве!" }
     ];
 
@@ -2359,13 +3121,13 @@
             this.state.equipped = Object.assign({ weapon: null, charm: null, aura: null, amulet: null }, raw.equipped || {});
             this.state.dodgesTotal = Number(raw.dodgesTotal) || 0;
           }
-        } catch {}
+        } catch { }
         this.applyEffects();
         this.render();
       },
 
       save() {
-        try { localStorage.setItem("vk_rpg_v1", JSON.stringify(this.state)); } catch {}
+        try { localStorage.setItem("vk_rpg_v1", JSON.stringify(this.state)); } catch { }
       },
 
       hasItem(id) { return this.state.items.includes(id); },
@@ -2587,7 +3349,7 @@
           this.master = this.ctx.createGain();
           this.master.gain.value = 0.18;
           this.master.connect(this.ctx.destination);
-        } catch {}
+        } catch { }
       }
 
       initMedia() {
@@ -2623,7 +3385,7 @@
         this.enabled = next;
         this.initMedia();
         this.initContext();
-        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => { });
 
         if (this.enabled) {
           if (this.el && !this.usingSynth) {
@@ -2644,7 +3406,7 @@
       seek(sec) {
         this.toggle(true);
         if (this.el && !this.usingSynth) {
-          try { this.el.currentTime = sec; } catch {}
+          try { this.el.currentTime = sec; } catch { }
         }
         this.updateScrub();
       }
@@ -2673,7 +3435,7 @@
         try {
           this.initContext();
           if (!this.ctx || !this.master) return;
-          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => { });
           const t = this.ctx.currentTime;
           const o = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
           o.type = type; o.frequency.setValueAtTime(f, t);
@@ -2683,7 +3445,7 @@
           g.gain.exponentialRampToValueAtTime(0.0001, t + d);
           o.connect(fl); fl.connect(g); g.connect(this.master);
           o.start(t); o.stop(t + d + 0.04);
-        } catch {}
+        } catch { }
       }
 
       chime() {
@@ -2726,7 +3488,7 @@
 
       resumeAfterBoss() {
         if (this._wasPlayingBeforeBoss && this.enabled) {
-          if (this.el && !this.usingSynth) this.el.play().catch(() => {});
+          if (this.el && !this.usingSynth) this.el.play().catch(() => { });
           else this.startSynth();
         }
       }
@@ -2932,9 +3694,9 @@
 
     // Автоконвертер русской раскладки (если случайно ввела 'рудз' вместо 'help')
     const RU_TO_EN = {
-      "й":"q","ц":"w","у":"e","к":"r","е":"t","н":"y","г":"u","ш":"i","щ":"o","з":"p","х":"[","ъ":"]",
-      "ф":"a","ы":"s","в":"d","а":"f","п":"g","р":"h","о":"j","л":"k","д":"l","ж":";","э":"'",
-      "я":"z","ч":"x","с":"c","м":"v","и":"b","т":"n","ь":"m","б":",","ю":"."
+      "й": "q", "ц": "w", "у": "e", "к": "r", "е": "t", "н": "y", "г": "u", "ш": "i", "щ": "o", "з": "p", "х": "[", "ъ": "]",
+      "ф": "a", "ы": "s", "в": "d", "а": "f", "п": "g", "р": "h", "о": "j", "л": "k", "д": "l", "ж": ";", "э": "'",
+      "я": "z", "ч": "x", "с": "c", "м": "v", "и": "b", "т": "n", "ь": "m", "б": ",", "ю": "."
     };
     function normalizeDevCmd(str) {
       return str.split("").map((ch) => RU_TO_EN[ch] || ch).join("");
@@ -3007,7 +3769,7 @@
         }
         midnightFired = false;
         lastTickSec = -1;
-        try { localStorage.removeItem("vk_midnight_seen"); } catch {}
+        try { localStorage.removeItem("vk_midnight_seen"); } catch { }
         go(5);
         updateClocks();
         log("timeline.override() → ASRIEL-2026 incoming!", "acc");
@@ -3018,7 +3780,7 @@
         targetNY = NY_DATE;
         midnightFired = false;
         lastTickSec = -1;
-        try { localStorage.removeItem("vk_midnight_seen"); localStorage.removeItem("vk_era_2027"); } catch {}
+        try { localStorage.removeItem("vk_midnight_seen"); localStorage.removeItem("vk_era_2027"); } catch { }
         document.getElementById("midnight-curtain").classList.remove("is-visible");
         document.getElementById("era-2027-hub").classList.add("hidden");
         document.getElementById("rail-2027-name").textContent = "2027";
@@ -4034,41 +4796,41 @@
 
       // Intro (4 такта = 64 шага): FM колокольчики Memory + набухающие струнные
       const INTRO_BELLS = new Map([
-        [0,[81,4]], [4,[88,4]], [8,[86,4]], [12,[81,4]], [16,[80,3]], [19,[80,3]], [22,[81,8]],
-        [32,[81,4]], [36,[88,4]], [40,[86,4]], [44,[81,4]], [48,[83,3]], [51,[83,3]], [54,[85,8]]
+        [0, [81, 4]], [4, [88, 4]], [8, [86, 4]], [12, [81, 4]], [16, [80, 3]], [19, [80, 3]], [22, [81, 8]],
+        [32, [81, 4]], [36, [88, 4]], [40, [86, 4]], [44, [81, 4]], [48, [83, 3]], [51, [83, 3]], [54, [85, 8]]
       ]);
 
       // Секция A (128 шагов): Главный парящий хук Once Upon a Time / Hopes & Dreams
       const LEAD_A = new Map([
-        [0,[69,3]], [3,[81,3]], [6,[76,4]], [10,[74,3]], [13,[81,3]],
-        [16,[69,3]], [19,[74,3]], [22,[69,4]], [26,[73,3]], [29,[74,3]],
-        [32,[76,6]], [38,[73,4]], [42,[69,6]],
-        [48,[81,4]], [52,[80,4]], [56,[78,4]], [60,[76,4]],
-        [64,[69,3]], [67,[81,3]], [70,[76,4]], [74,[74,3]], [77,[81,3]],
-        [80,[78,4]], [84,[80,4]], [88,[81,4]], [92,[83,4]],
-        [96,[81,6]], [102,[80,4]], [106,[76,6]],
-        [112,[74,4]], [116,[76,4]], [120,[78,4]], [124,[80,4]]
+        [0, [69, 3]], [3, [81, 3]], [6, [76, 4]], [10, [74, 3]], [13, [81, 3]],
+        [16, [69, 3]], [19, [74, 3]], [22, [69, 4]], [26, [73, 3]], [29, [74, 3]],
+        [32, [76, 6]], [38, [73, 4]], [42, [69, 6]],
+        [48, [81, 4]], [52, [80, 4]], [56, [78, 4]], [60, [76, 4]],
+        [64, [69, 3]], [67, [81, 3]], [70, [76, 4]], [74, [74, 3]], [77, [81, 3]],
+        [80, [78, 4]], [84, [80, 4]], [88, [81, 4]], [92, [83, 4]],
+        [96, [81, 6]], [102, [80, 4]], [106, [76, 6]],
+        [112, [74, 4]], [116, [76, 4]], [120, [78, 4]], [124, [80, 4]]
       ]);
 
       // Секция B (128 шагов): Кульминация SAVE the World + гармоническое 2-голосие [midi, len, harmonyMidi]
       const LEAD_B = new Map([
-        [0,[78,5,81]], [5,[80,3,83]], [8,[81,5,85]], [13,[76,3,80]],
-        [16,[74,4,78]], [20,[76,4,80]], [24,[78,4,81]], [28,[81,4,85]],
-        [32,[83,5,86]], [37,[81,3,85]], [40,[80,4,83]], [44,[76,4,80]],
-        [48,[78,7,81]], [55,[76,3,80]], [58,[74,3,78]], [61,[73,3,76]],
-        [64,[78,5,81]], [69,[80,3,83]], [72,[81,5,85]], [77,[83,3,86]],
-        [80,[85,6,88]], [86,[83,4,86]], [90,[81,6,85]],
-        [96,[83,4,88]], [100,[85,4,88]], [104,[88,4,93]], [108,[85,4,88]],
-        [112,[78,2,81]], [114,[80,2,83]], [116,[81,2,85]], [118,[83,2,86]],
-        [120,[85,2,88]], [122,[86,2,90]], [124,[88,2,93]], [126,[85,2,88]]
+        [0, [78, 5, 81]], [5, [80, 3, 83]], [8, [81, 5, 85]], [13, [76, 3, 80]],
+        [16, [74, 4, 78]], [20, [76, 4, 80]], [24, [78, 4, 81]], [28, [81, 4, 85]],
+        [32, [83, 5, 86]], [37, [81, 3, 85]], [40, [80, 4, 83]], [44, [76, 4, 80]],
+        [48, [78, 7, 81]], [55, [76, 3, 80]], [58, [74, 3, 78]], [61, [73, 3, 76]],
+        [64, [78, 5, 81]], [69, [80, 3, 83]], [72, [81, 5, 85]], [77, [83, 3, 86]],
+        [80, [85, 6, 88]], [86, [83, 4, 86]], [90, [81, 6, 85]],
+        [96, [83, 4, 88]], [100, [85, 4, 88]], [104, [88, 4, 93]], [108, [85, 4, 88]],
+        [112, [78, 2, 81]], [114, [80, 2, 83]], [116, [81, 2, 85]], [118, [83, 2, 86]],
+        [120, [85, 2, 88]], [122, [86, 2, 90]], [124, [88, 2, 93]], [126, [85, 2, 88]]
       ]);
 
       // His Theme (победа 6/6)
       const HIS_THEME = new Map([
-        [0,[81,4]], [4,[88,4]], [8,[86,4]], [12,[81,4]], [16,[80,3]], [19,[80,3]], [22,[81,8]],
-        [32,[81,4]], [36,[88,4]], [40,[86,4]], [44,[81,4]], [48,[83,3]], [51,[83,3]], [54,[81,8]],
-        [64,[81,4]], [68,[88,4]], [72,[86,4]], [76,[81,4]], [80,[80,3]], [83,[81,3]], [86,[83,6]],
-        [96,[86,4]], [100,[85,4]], [104,[83,4]], [108,[81,4]], [112,[80,4]], [116,[81,10]]
+        [0, [81, 4]], [4, [88, 4]], [8, [86, 4]], [12, [81, 4]], [16, [80, 3]], [19, [80, 3]], [22, [81, 8]],
+        [32, [81, 4]], [36, [88, 4]], [40, [86, 4]], [44, [81, 4]], [48, [83, 3]], [51, [83, 3]], [54, [81, 8]],
+        [64, [81, 4]], [68, [88, 4]], [72, [86, 4]], [76, [81, 4]], [80, [80, 3]], [83, [81, 3]], [86, [83, 6]],
+        [96, [86, 4]], [100, [85, 4]], [104, [83, 4]], [108, [81, 4]], [112, [80, 4]], [116, [81, 10]]
       ]);
 
       function makeDistortionCurve(amount = 20) {
@@ -4172,7 +4934,7 @@
             gLp.connect(echoBus);
           }
         }
-        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => { });
         return ctx;
       }
 
@@ -4358,10 +5120,10 @@
           ];
           const P1_ROOTS = [38, 34, 31, 33]; // D2, Bb1, G1, A1
           const P1_LEAD = new Map([
-            [0,[62,6]], [6,[65,4]], [10,[64,3]], [13,[61,3]],
-            [16,[62,6]], [22,[69,4]], [26,[68,3]], [29,[65,3]],
-            [32,[64,5]], [37,[62,3]], [40,[65,4]], [44,[64,4]],
-            [48,[61,6]], [54,[57,4]], [58,[64,6]]
+            [0, [62, 6]], [6, [65, 4]], [10, [64, 3]], [13, [61, 3]],
+            [16, [62, 6]], [22, [69, 4]], [26, [68, 3]], [29, [65, 3]],
+            [32, [64, 5]], [37, [62, 3]], [40, [65, 4]], [44, [64, 4]],
+            [48, [61, 6]], [54, [57, 4]], [58, [64, 6]]
           ]);
           const idx = s % 64;
           const bar = Math.floor(idx / 16);
@@ -4519,9 +5281,9 @@
               bgmEl.currentTime = LOOP_POINT_SEC;
               if (playing && mode !== "his_theme" && bgmEl.paused) {
                 const p = bgmEl.play();
-                if (p && p.catch) p.catch(() => {});
+                if (p && p.catch) p.catch(() => { });
               }
-            } catch {}
+            } catch { }
           };
           bgmEl.addEventListener("timeupdate", () => {
             if (bgmEl.duration && Number.isFinite(bgmEl.duration) && bgmEl.duration > 30 && bgmEl.currentTime >= bgmEl.duration - 0.16) {
@@ -4567,7 +5329,7 @@
           el.volume = mode === "phase2" ? 0.92 : 0.74;
           if (el.paused) {
             const p = el.play();
-            if (p && p.catch) p.catch(() => {});
+            if (p && p.catch) p.catch(() => { });
           }
         }
       }
@@ -4577,7 +5339,7 @@
           ensureCtx();
           const el = ensureMedia();
           if (el && el.readyState === 0) {
-            try { el.load(); } catch {}
+            try { el.load(); } catch { }
           }
         },
         start(startMode = "phase1") {
@@ -4586,7 +5348,7 @@
           ensureCtx();
           const el = ensureMedia();
           if (el && !mediaFailed) {
-            try { el.currentTime = 0; } catch {}
+            try { el.currentTime = 0; } catch { }
           }
           playing = true;
           step = 0;
@@ -4644,7 +5406,7 @@
           timer = null;
           if (bgmEl) {
             bgmEl.pause();
-            try { bgmEl.currentTime = 0; } catch {}
+            try { bgmEl.currentTime = 0; } catch { }
           }
         },
         blip(pitch = 480) {
@@ -4702,11 +5464,11 @@
         {
           stage: 1,
           key: "БАРСИК",
-          atkName: "☠ ОГНЕННЫЕ КОЛЬЦА БАРСИКА ☠",
+          atkName: "☠ ОГНЕННЫЕ КОЛЬЦА ☠",
           dur: 9.0,
-          atkTaunt: "Огни бара сейчас погаснут!",
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 1/4]: «Случайный вечер в толпе ничего не значит. Я сотру его до тла!»",
-          saveBtn: "★ Напомнить про «Барсик»",
+          atkTaunt: "Огни города сейчас погаснут!",
+          bossLine: "* ХРОНОС-2026: «Случайный вечер в толпе ничего не значит. Я сотру его до тла!»",
+          saveBtn: "★ Напомнить про встречу",
           saveLine: "* Первая искра и неон караоке-бара разрезают холод — время делает шаг назад!",
           bossReact: "Кх… откуда столько тепла от одной встречи?!",
           reactMood: "shock"
@@ -4717,7 +5479,7 @@
           atkName: "⚡ SHOCKER BREAKER II ⚡",
           dur: 9.5,
           atkTaunt: "Ни один голос не пробьёт грозу!",
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 2/4]: «Разряды бьют со всех сторон! Никто не удержит тебя под такой грозой!»",
+          bossLine: "* ХРОНОС-2026: «Разряды бьют со всех сторон! Никто не удержит тебя под такой грозой!»",
           saveBtn: "★ Включить «Днями ночами»",
           saveLine: "* В наушниках вспыхивает живой звук концерта — сквозь дождь уже виден свет сцены!",
           bossReact: "Этот трек… он заглушает даже гром?!",
@@ -4729,7 +5491,7 @@
           atkName: "⚔ CHAOS SABER SWEEPS ⚔",
           dur: 9.5,
           atkTaunt: "Почувствуй клинки Хаоса!",
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 3/4]: «Бессонные ночи и чужие тени разрубят ваш декабрь на куски!»",
+          bossLine: "* ХРОНОС-2026: «Бессонные ночи и чужие тени разрубят ваш декабрь на куски!»",
           saveBtn: "★ Укрыться на стабильном острове",
           saveLine: "* От хороших людей не убегают — за них держатся! Клинки теряют остроту.",
           bossReact: "Что за остров… Мои клинки не берут его!",
@@ -4741,10 +5503,10 @@
           atkName: "🌀 ВИХРЬ ДЕКАБРЯ 🌀",
           dur: 10.0,
           atkTaunt: "Ты не пройдёшь во вторую фазу!",
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 4/4]: «Последний рубеж! [shake]Попробуй доберись до второй половины боя![/shake]»",
-          saveBtn: "★ Дорисовать картину 99.1%",
-          saveLine: "* Краски сами сходятся на холсте — ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!!",
-          bossReact: "99.1%?! Моя тень трескается по швам!!",
+          bossLine: "* ХРОНОС-2026: «Последний рубеж! [shake]Попробуй доберись до второй половины боя![/shake]»",
+          saveBtn: "★ Вспомнить объятия%",
+          saveLine: "* Тепло от объятий заполняет комнату — ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!!",
+          bossReact: "ЭТО ТЕПЛО! ОНО РАЗГОНЯЕТ МОЮ БУРЮ!!!",
           reactMood: "shock"
         },
         // ===== СТАДИЯ II (4 волны, 172 BPM Hopes & Dreams, космос и черепа) =====
@@ -4754,10 +5516,10 @@
           atkName: "★ STAR BLAZING · SUPERNOVA ★",
           dur: 10.0,
           atkTaunt: "УЗРИ СВЕРХНОВУЮ!!",
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 1/4]: «Думала, самое сложное позади?! [shake]УЗРИ ЖЕ ЗВЕЗДОПАД ВРЕМЕНИ![/shake]»",
-          saveBtn: "★ Позвать Сенешаля и Лайта",
-          saveLine: "* Вольный торговец задаёт ритм, Лайт влетает с даггером, а твой луч держит всю команду!",
-          bossReact: "Аргх! Сенешаль и Лайт прикрывают друг друга?!",
+          bossLine: "* ГИПЕРХРОНОС: «Думала, самое сложное позади?! [shake]УЗРИ ЖЕ ЗВЕЗДОПАД ВРЕМЕНИ![/shake]»",
+          saveBtn: "★ Крикнуть Женюся!",
+          saveLine: "* Твой крик УСЛЫШАЛИ, Лайт влетает с даггером, а твой луч держит всю команду!",
+          bossReact: "Аргх! Как они так прикрывают друг друга?!",
           reactMood: "angry"
         },
         {
@@ -4766,9 +5528,9 @@
           atkName: "💀 ХОР КОСМИЧЕСКИХ ЧЕРЕПОВ 💀",
           dur: 10.0,
           atkTaunt: "ЧЕРЕПА ВЕЧНОСТИ — ОГОНЬ!",
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 2/4]: «ЧЕЛЮСТИ ВЕЧНОСТИ! …Постой, почему ей они вообще нравятся?!»",
-          saveBtn: "★ Призвать «Точки опор»",
-          saveLine: "* Космические черепа отступают с поклоном — старые точки опор стоят нерушимо!",
+          bossLine: "* ГИПЕРХРОНОС: «ЧЕРЕПА ВЕЧНОСТИ! …Постой, почему ей они вообще нравятся?!»",
+          saveBtn: "★ Подмигнуть черепкам",
+          saveLine: "* Космические черепа отступают с поклоном — кажется ты тоже им нравишься!",
           bossReact: "ЧТО?! Она правда обожает эти черепа?!",
           reactMood: "shock"
         },
@@ -4778,9 +5540,9 @@
           atkName: "💀⚔ ЗАЛП ЧЕРЕПОВ И САБЕЛЬ ⚔💀",
           dur: 10.2,
           atkTaunt: "КЛИНКИ И ЛАЗЕРЫ ВМЕСТЕ!",
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 3/4]: «[shake]КЛИНКИ И ЧЕРЕПА ВМЕСТЕ![/shake] Посмотрим, устоишь ли ты!»",
-          saveBtn: "★ Спаррировать контракт 24.12",
-          saveLine: "* Прыжок, золотая вспышка PARRY — и внутри тебя разгорается тот самый золотой свет из сна!",
+          bossLine: "* ГИПЕРХРОНОС: «[shake]КЛИНКИ И ЧЕРЕПА ВМЕСТЕ![/shake] Посмотрим, устоишь ли ты!»",
+          saveBtn: "★ Позвать единорога!",
+          saveLine: "* Ты кричишь что есть силы — и внутри тебя разгорается тот самый золотой свет из сна!",
           bossReact: "Этот золотой свет… прямо как из сна!",
           reactMood: "shock"
         },
@@ -4792,7 +5554,7 @@
           atkTaunt: "ПОСЛЕДНИЙ ВИХРЬ УХОДЯЩЕГО ГОДА!!",
           bossLine: "* ХРОНОС-2026: «[shake]Последний вдох уходящего года… Вы правда заберёте друг друга в 2027-й?..[/shake]»",
           saveBtn: "★ Шагнуть в 2027 вдвоём ♥",
-          saveLine: "* «Мин сине яратам, минем песием». Ваши ладони сцепляются прямо на границе 00:00:00!",
+          saveLine: "* «Я тебя очень сильно люблю!». Ваши ладони сцепляются прямо на границе 00:00:00!",
           bossReact: "Ладно… Против вашей любви время бессильно…",
           reactMood: "shock"
         }
@@ -4802,16 +5564,16 @@
       const DREAM_STAGE1 = [
         { btn: "♥ Переждать бурю", line: "* Ты прячешься на тихом берегу — рядом стабильный остров, куда не бьёт гроза." },
         { btn: "♥ Стиснуть зубы", line: "* Даже в темноте ты не одна. Холод отступает, дыхание выравнивается!" },
-        { btn: "♥ Удержать нить 24.12", line: "* Ты вспоминаешь: «Я никуда пропадать не собираюсь». Сердце бьётся ровнее!" },
+        { btn: "♥ Удержать нить воспоминаний", line: "* Ты вспоминаешь: «Я никуда пропадать не собираюсь». Сердце бьётся ровнее!" },
         { btn: "♥ Найти точку опоры", line: "* В груди теплеет — рядом наконец человек, с которым можно просто выдохнуть." },
         { btn: "♥ Выдохнуть и не сдаться", line: "* Не нужно быть сильной в одиночку — впереди уже виден рассвет!" }
       ];
       const DREAM_STAGE2 = [
         { btn: "♥ Приручить черепа 💀", line: "* Космические черепа уважительно салютуют тебе неоновыми глазницами!" },
-        { btn: "♥ Поймать золотой огонь", line: "* Как в сне о золотом единороге — энергия заливает всё вокруг теплом." },
-        { btn: "♥ Услышать «Точки опор»", line: "* В груди звучит уверенное: «Меня есть кому встречать в порту ♥»." },
-        { btn: "♥ Сжать руку Жени", line: "* «Твои руки теперь мои». Вольный торговец и Сенешаль непобедимы!" },
-        { btn: "♥ Сказать «минем песием»", line: "* Радуга вокруг становится ещё ярче. Решимость на пределе 100%!" }
+        { btn: "♥ Поймать золотой огонь", line: "* Как во сне о золотом единороге — энергия заливает всё вокруг теплом." },
+        { btn: "♥ Услышать «клубнику в декабре»", line: "* В груди звучит уверенное: «Меня есть кому встречать в порту ♥»." },
+        { btn: "♥ Сжать руку Жени", line: "* «Твои руки теперь мои». Вместе мы непобедимы!" },
+        { btn: "♥ Сказать что-то очень уверенное", line: "* Радуга вокруг становится ещё ярче. Решимость на пределе 100%!" }
       ];
 
       let active = false, raf = 0, lastT = 0, typeTimer = null;
@@ -5175,11 +5937,11 @@
             setBossBubble("Берегите друг друга в 2027-м ♥", "smile", 3.6, 0);
             syncHUD();
             AsrielMusic.setMode("his_theme");
-            say("* «Прости, что не хотел отпускать ваш декабрь… С Новым 2027 годом, ВиКуська и Женя ♥»");
+            say("* «Прости, что не хотел отпускать ваш декабрь… С Новым 2027 годом, ВиКуська ♥»");
             schedulePhase(() => {
               AsrielBattle.stop();
               document.querySelectorAll(".scene").forEach((el) => el.classList.remove("is-breaking"));
-              try { localStorage.setItem("vk_midnight_seen", "1"); localStorage.setItem("vk_era_2027", "1"); } catch {}
+              try { localStorage.setItem("vk_midnight_seen", "1"); localStorage.setItem("vk_era_2027", "1"); } catch { }
               activateEra2027(false);
               curtainEl.classList.add("is-visible");
               launchGrandShow();
@@ -5995,7 +6757,7 @@
           // Имя босса: в Стадии I строгий, в Стадии II переливается радугой!
           drawRainbowTitle(
             c,
-            s2 ? "ХРОНОС-2026 · БОГ ГИПЕРСМЕРТИ" : "ХРОНОС-2026 · СТРАЖ ВРЕМЕНИ",
+            s2 ? "ГИПЕРХРОНОС · СТРАЖ ВРЕМЕНИ" : "ХРОНОС-2026 · СТРАЖ ВРЕМЕНИ",
             s2 ? -86 : -70,
             nowSec,
             s2
@@ -6078,430 +6840,430 @@
 
           c.save();
           try {
-          if (shake > 0) {
-            c.translate((Math.random() - 0.5) * shake * 10, (Math.random() - 0.5) * shake * 10);
-            shake = Math.max(0, shake - dt * 5);
-          }
-
-          // Фон: в Стадии I глубокий космический горизонт, в Стадии II — фирменная радужная мозаика Undertale!
-          trackClock += dt;
-          const s2Bg = curStage() === 2 || transformActive;
-          const inDropNow = AsrielMusic.inDrop(trackClock) && phase !== "saved_outro";
-          if (inDropNow && !wasTrackDrop && phase !== "refuse") {
-            dropFlash = Math.max(dropFlash, 0.55);
-            shake = Math.max(shake, 0.45);
-          }
-          wasTrackDrop = inDropNow;
-          const wantFly = (s2Bg || inDropNow) && phase !== "saved_outro";
-          flyBlend = wantFly ? Math.min(1, flyBlend + dt * 0.68) : Math.max(0, flyBlend - dt * 0.68);
-          const rainbowBg = s2Bg || flyBlend > 0.08;
-
-          const pulse = AsrielMusic.getPulse(nowSec, s2Bg ? 172 : 156);
-          beatLevel = Math.max(beatLevel * 0.86, pulse.bass);
-          mosaicBeat += (beatLevel - mosaicBeat) * Math.min(1, dt * 5.0);
-          if (pulse.isDrop) dropFlash = Math.max(dropFlash, 0.34);
-          if (dropFlash > 0) dropFlash = Math.max(0, dropFlash - dt * 1.9);
-
-          c.fillStyle = phase === "refuse" ? "#010103" : (rainbowBg ? "#04020a" : "#050208");
-          c.fillRect(0, 0, w, h);
-
-          if (phase !== "refuse" && rainbowBg) {
-            // Радужная мозаика плавно стекает до самого низа экрана без рывков и перескоков!
-            const mix = s2Bg ? 1 : flyBlend;
-            const tile = 68;
-            mosaicY += (28 + mosaicBeat * 12) * dt;
-            if (mosaicY >= tile * 2) {
-              mosaicY -= tile * 2;
-              mosaicWrapHue = (mosaicWrapHue - 72 + 360) % 360;
+            if (shake > 0) {
+              c.translate((Math.random() - 0.5) * shake * 10, (Math.random() - 0.5) * shake * 10);
+              shake = Math.max(0, shake - dt * 5);
             }
-            const rows = Math.ceil(h / tile) + 2;
-            const cols = Math.ceil(w / tile) + 2;
-            const tileSpan = tile * (0.43 + mosaicBeat * 0.055 + dropFlash * 0.05);
-            for (let r = -2; r < rows; r++) {
-              for (let cl = -1; cl < cols; cl++) {
-                const tx = cl * tile + (Math.abs(r) % 2) * (tile * 0.5);
-                const ty = r * tile + mosaicY;
-                const hue = ((nowSec * 48 + cl * 28 + r * 36 + mosaicWrapHue) % 360 + 360) % 360;
-                const glow = (0.06 + 0.05 * Math.sin(nowSec * 2.2 + cl * 0.65 - (ty / tile) * 0.45) + mosaicBeat * 0.1 + dropFlash * 0.14) * mix;
-                c.fillStyle = `hsla(${hue}, 82%, 56%, ${phase === "saved_outro" ? glow * 0.45 : glow})`;
+
+            // Фон: в Стадии I глубокий космический горизонт, в Стадии II — фирменная радужная мозаика Undertale!
+            trackClock += dt;
+            const s2Bg = curStage() === 2 || transformActive;
+            const inDropNow = AsrielMusic.inDrop(trackClock) && phase !== "saved_outro";
+            if (inDropNow && !wasTrackDrop && phase !== "refuse") {
+              dropFlash = Math.max(dropFlash, 0.55);
+              shake = Math.max(shake, 0.45);
+            }
+            wasTrackDrop = inDropNow;
+            const wantFly = (s2Bg || inDropNow) && phase !== "saved_outro";
+            flyBlend = wantFly ? Math.min(1, flyBlend + dt * 0.68) : Math.max(0, flyBlend - dt * 0.68);
+            const rainbowBg = s2Bg || flyBlend > 0.08;
+
+            const pulse = AsrielMusic.getPulse(nowSec, s2Bg ? 172 : 156);
+            beatLevel = Math.max(beatLevel * 0.86, pulse.bass);
+            mosaicBeat += (beatLevel - mosaicBeat) * Math.min(1, dt * 5.0);
+            if (pulse.isDrop) dropFlash = Math.max(dropFlash, 0.34);
+            if (dropFlash > 0) dropFlash = Math.max(0, dropFlash - dt * 1.9);
+
+            c.fillStyle = phase === "refuse" ? "#010103" : (rainbowBg ? "#04020a" : "#050208");
+            c.fillRect(0, 0, w, h);
+
+            if (phase !== "refuse" && rainbowBg) {
+              // Радужная мозаика плавно стекает до самого низа экрана без рывков и перескоков!
+              const mix = s2Bg ? 1 : flyBlend;
+              const tile = 68;
+              mosaicY += (28 + mosaicBeat * 12) * dt;
+              if (mosaicY >= tile * 2) {
+                mosaicY -= tile * 2;
+                mosaicWrapHue = (mosaicWrapHue - 72 + 360) % 360;
+              }
+              const rows = Math.ceil(h / tile) + 2;
+              const cols = Math.ceil(w / tile) + 2;
+              const tileSpan = tile * (0.43 + mosaicBeat * 0.055 + dropFlash * 0.05);
+              for (let r = -2; r < rows; r++) {
+                for (let cl = -1; cl < cols; cl++) {
+                  const tx = cl * tile + (Math.abs(r) % 2) * (tile * 0.5);
+                  const ty = r * tile + mosaicY;
+                  const hue = ((nowSec * 48 + cl * 28 + r * 36 + mosaicWrapHue) % 360 + 360) % 360;
+                  const glow = (0.06 + 0.05 * Math.sin(nowSec * 2.2 + cl * 0.65 - (ty / tile) * 0.45) + mosaicBeat * 0.1 + dropFlash * 0.14) * mix;
+                  c.fillStyle = `hsla(${hue}, 82%, 56%, ${phase === "saved_outro" ? glow * 0.45 : glow})`;
+                  c.beginPath();
+                  c.moveTo(tx, ty - tileSpan);
+                  c.lineTo(tx + tileSpan, ty);
+                  c.lineTo(tx, ty + tileSpan);
+                  c.lineTo(tx - tileSpan, ty);
+                  c.closePath();
+                  c.fill();
+                }
+              }
+            }
+
+            if (dropFlash > 0.05 && phase !== "refuse") {
+              c.fillStyle = rainbowBg
+                ? `hsla(${(nowSec * 140) % 360}, 90%, 72%, ${Math.min(0.24, dropFlash * 0.18)})`
+                : `rgba(255, 255, 255, ${Math.min(0.18, dropFlash * 0.14)})`;
+              c.fillRect(0, 0, w, h);
+            }
+
+            const gridStep = 44;
+            gridScroll = (gridScroll + (rainbowBg ? 30 : 16) * dt) % gridStep;
+            c.lineWidth = 1;
+            const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (0.11 + mosaicBeat * 0.1 + dropFlash * 0.12));
+            for (let gx = -gridStep; gx < w + gridStep; gx += gridStep) {
+              c.strokeStyle = rainbowBg
+                ? `hsla(${(nowSec * 65 + gx * 0.25) % 360}, 78%, 56%, ${gridAlpha})`
+                : `rgba(192, 60, 120, ${gridAlpha})`;
+              c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + (gx - w / 2) * 0.25, h); c.stroke();
+            }
+            for (let gy = gridScroll; gy < h; gy += gridStep) {
+              c.strokeStyle = rainbowBg
+                ? `hsla(${(nowSec * 70 + gy * 0.4) % 360}, 82%, 60%, ${gridAlpha})`
+                : `rgba(168, 42, 92, ${gridAlpha})`;
+              c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke();
+            }
+
+            const starBoost = 1 + beatLevel * 1.5 + dropFlash * 1.8;
+            for (const st of stars) {
+              st.y += st.sp * starBoost * dt;
+              if (st.y > h) { st.y = -4; st.x = Math.random() * w; }
+              c.fillStyle = rainbowBg && phase !== "refuse"
+                ? `hsla(${(nowSec * 90 + st.x) % 360}, 90%, 75%, ${st.a * (0.75 + beatLevel * 0.25)})`
+                : `rgba(255,255,255,${phase === "refuse" ? st.a * 0.2 : st.a})`;
+              c.fillRect(st.x, st.y, st.s, st.s);
+            }
+
+            if (bossAnimT > 0) bossAnimT = Math.max(0, bossAnimT - dt * 1.45);
+            if (transformActive) transformT += dt;
+            if (bossBubbleTimer > 0) {
+              bossBubbleTimer -= dt;
+              if (bossBubbleTimer <= 0) clearBossBubble();
+            }
+            if (phase !== "refuse") drawAsrielBoss(c, w, h, nowSec);
+
+            if (healGlowT > 0) healGlowT = Math.max(0, healGlowT - dt * 1.4);
+            if (phase === "refuse") refuseElapsed += dt;
+
+            if (phase === "boss_atk") {
+              if (invuln > 0) invuln = Math.max(0, invuln - dt);
+              waveTimer += dt;
+              if (Math.floor(waveTimer * 5) !== Math.floor((waveTimer - dt) * 5)) syncHUD();
+
+              let mx = 0, my = 0;
+              if (kDown["KeyA"] || kDown["ArrowLeft"]) mx -= 1;
+              if (kDown["KeyD"] || kDown["ArrowRight"]) mx += 1;
+              if (kDown["KeyW"] || kDown["ArrowUp"]) my -= 1;
+              if (kDown["KeyS"] || kDown["ArrowDown"]) my += 1;
+              if (mx || my) {
+                const norm = mx && my ? 0.7071 : 1;
+                px += mx * norm * 226 * dt;
+                py += my * norm * 226 * dt;
+              }
+
+              if (savedCount === PHASES.length - 1) {
+                py -= 42 * dt; // лёгкое притяжение вверх в вихре Hyper Goner Skull!
+              }
+              px = Math.max(box.x + 12, Math.min(box.x + box.w - 12, px));
+              py = Math.max(box.y + 12, Math.min(box.y + box.h - 12, py));
+
+              spawnPattern(dt, nowSec);
+              if (waveTimer >= waveDur) {
+                enterPlayerTurn();
+              }
+            }
+
+            // Баннер статуса прямо над ареной
+            if (phase === "boss_atk") {
+              const p = curPhase();
+              const left = Math.max(0, waveDur - waveTimer).toFixed(1);
+              c.fillStyle = "rgba(255,255,255,0.78)";
+              c.font = "700 10.5px 'JetBrains Mono', monospace";
+              c.textAlign = "center";
+              c.fillText(`АТАКА: ${p.atkName} · ${left}с`, w / 2, box.y - 10);
+            } else if (phase === "player_turn") {
+              c.fillStyle = "#facc15";
+              c.font = "900 12px 'JetBrains Mono', monospace";
+              c.textAlign = "center";
+              c.fillText("★ ТВОЙ ХОД! ВЫБЕРИ [ ★ SAVE ] ИЛИ [ ♥ ХИЛ ] ВНИЗУ ★", w / 2, box.y - 10);
+            } else if (phase === "dialogue") {
+              c.fillStyle = Math.floor(nowSec * 3) % 2 === 0 ? "#fde047" : "rgba(255,255,255,0.72)";
+              c.font = "700 11px 'JetBrains Mono', monospace";
+              c.textAlign = "center";
+              c.fillText("▼ ПРОЧИТАЙ РЕПЛИКУ И НАЖМИ [ ПРОБЕЛ ] ИЛИ ТАПНИ ▼", w / 2, box.y - 10);
+            }
+
+            // Поле битвы Undertale
+            c.fillStyle = "rgba(0, 0, 0, 0.9)";
+            c.strokeStyle = phase === "refuse" || phase === "player_turn" || phase === "dialogue" ? "#facc15" : "#ffffff";
+            c.lineWidth = 3.5;
+            c.fillRect(box.x, box.y, box.w, box.h);
+            c.strokeRect(box.x, box.y, box.w, box.h);
+
+            // Внутри коробки: мечи Chaos Saber, бластеры, молнии и пули
+            c.save();
+            try {
+              c.beginPath(); c.rect(box.x + 2, box.y + 2, box.w - 4, box.h - 4); c.clip();
+
+              // Широкие рассечения Chaos Saber с сияющей дугой лезвия!
+              for (let i = saberSweeps.length - 1; i >= 0; i--) {
+                const sw = saberSweeps[i];
+                const rx = sw.half === "center_v" ? box.x + box.w * 0.34 : box.x;
+                const ry = sw.half === "bottom" ? box.y + box.h * 0.52 : box.y;
+                const rw = sw.half === "center_v" ? box.w * 0.32 : box.w;
+                const rh = sw.half === "center_v" ? box.h : box.h * 0.48;
+                if (sw.warn > 0) {
+                  sw.warn -= dt;
+                  c.fillStyle = Math.floor(sw.warn * 18) % 2 === 0 ? `hsla(${sw.hue}, 95%, 60%, 0.16)` : "rgba(255,255,255,0.05)";
+                  c.fillRect(rx, ry, rw, rh);
+                  c.strokeStyle = `hsla(${sw.hue}, 95%, 70%, 0.85)`;
+                  c.lineWidth = 2;
+                  c.setLineDash([7, 5]);
+                  c.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+                  c.setLineDash([]);
+                  // Линия траектории удара клинка!
+                  c.beginPath();
+                  c.moveTo(rx + 6, ry + rh * 0.85);
+                  c.lineTo(rx + rw - 6, ry + rh * 0.15);
+                  c.stroke();
+                } else {
+                  if (!sw.burstDone) {
+                    sw.burstDone = true;
+                    shake = Math.max(shake, 0.9);
+                    AsrielMusic.crack();
+                    const midX = rx + rw / 2, midY = ry + rh / 2;
+                    for (let k = -2; k <= 2; k++) {
+                      const a = (sw.half === "top" ? Math.PI * 0.5 : (sw.half === "bottom" ? -Math.PI * 0.5 : 0)) + k * 0.35;
+                      bullets.push({ x: midX, y: midY, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 6.5, hue: sw.hue, star: true, splitY: 0 });
+                    }
+                  }
+                  sw.fire -= dt;
+                  const alpha = Math.min(1, sw.fire * 4.5);
+                  c.fillStyle = `hsla(${sw.hue}, 95%, 75%, ${alpha * 0.45})`;
+                  c.fillRect(rx, ry, rw, rh);
+                  // Дуга рассекающего удара Chaos Saber
+                  c.strokeStyle = `rgba(255,255,255,${alpha})`;
+                  c.lineWidth = 10 * alpha + 2;
+                  c.beginPath();
+                  c.moveTo(rx - 10, ry + rh);
+                  c.quadraticCurveTo(rx + rw * 0.5, ry + rh * 0.25, rx + rw + 10, ry);
+                  c.stroke();
+                  if (!sw.hitDone && px > rx + 4 && px < rx + rw - 4 && py > ry + 4 && py < ry + rh - 4) {
+                    sw.hitDone = true;
+                    if (damagePlayer(4)) break;
+                  }
+                  if (sw.fire <= 0) saberSweeps.splice(i, 1);
+                }
+              }
+
+              // Лазеры от Черепов-Бластеров внутри арены
+              for (let i = skullBlasters.length - 1; i >= 0; i--) {
+                const sk = skullBlasters[i];
+                if (!sk) continue;
+                if (sk.warn > 0) {
+                  sk.warn -= dt;
+                  c.fillStyle = Math.floor(sk.warn * 18) % 2 === 0 ? `hsla(${sk.hue}, 95%, 65%, 0.2)` : "rgba(255,255,255,0.1)";
+                  if (sk.dir === "down") c.fillRect(sk.x - sk.w / 2, box.y, sk.w, box.h);
+                  else c.fillRect(box.x, sk.y - sk.w / 2, box.w, sk.w);
+                } else {
+                  sk.fire -= dt;
+                  const beamAlpha = Math.min(1, sk.fire * 4);
+                  c.fillStyle = `hsla(${sk.hue}, 95%, 72%, ${beamAlpha * 0.45})`;
+                  if (sk.dir === "down") {
+                    c.fillRect(sk.x - sk.w / 2, box.y, sk.w, box.h);
+                    c.fillStyle = `rgba(255,255,255,${beamAlpha * 0.92})`;
+                    c.fillRect(sk.x - sk.w * 0.26, box.y, sk.w * 0.52, box.h);
+                    if (!sk.hitDone && Math.abs(px - sk.x) < sk.w * 0.42) {
+                      sk.hitDone = true;
+                      if (damagePlayer(4)) break;
+                    }
+                  } else {
+                    c.fillRect(box.x, sk.y - sk.w / 2, box.w, sk.w);
+                    c.fillStyle = `rgba(255,255,255,${beamAlpha * 0.92})`;
+                    c.fillRect(box.x, sk.y - sk.w * 0.26, box.w, sk.w * 0.52);
+                    if (!sk.hitDone && Math.abs(py - sk.y) < sk.w * 0.42) {
+                      sk.hitDone = true;
+                      if (damagePlayer(4)) break;
+                    }
+                  }
+                  if (sk.fire <= 0) skullBlasters.splice(i, 1);
+                }
+              }
+
+              for (let i = beams.length - 1; i >= 0; i--) {
+                const bm = beams[i];
+                if (!bm) continue;
+                if (bm.warn > 0) {
+                  bm.warn -= dt;
+                  c.fillStyle = Math.floor(bm.warn * 16) % 2 === 0 ? "rgba(250,204,21,0.18)" : "rgba(239,68,68,0.14)";
+                  c.fillRect(bm.x, box.y, bm.w, box.h);
+                  c.fillStyle = "#facc15";
+                  c.font = "900 18px 'JetBrains Mono', monospace";
+                  c.textAlign = "center";
+                  c.fillText("!", bm.x + bm.w / 2, box.y + 24);
+                } else {
+                  bm.fire -= dt;
+                  const bxMid = bm.x + bm.w / 2;
+                  c.fillStyle = "rgba(250, 204, 21, 0.28)";
+                  c.fillRect(bm.x + 2, box.y, bm.w - 4, box.h);
+                  // Ломаная электрическая молния Shocker Breaker!
+                  c.strokeStyle = "#fde047";
+                  c.lineWidth = bm.w * 0.42;
+                  c.beginPath();
+                  const segs = 10;
+                  for (let s = 0; s <= segs; s++) {
+                    const lx = bxMid + (s === 0 || s === segs ? 0 : Math.sin(nowSec * 65 + s * 4.3 + bm.x) * (bm.w * 0.32));
+                    const ly = box.y + (box.h * s) / segs;
+                    if (s === 0) c.moveTo(lx, ly);
+                    else c.lineTo(lx, ly);
+                  }
+                  c.stroke();
+                  c.strokeStyle = "#ffffff";
+                  c.lineWidth = bm.w * 0.18;
+                  c.stroke();
+                  if (!bm.hitDone && px > bm.x + 3 && px < bm.x + bm.w - 3) {
+                    bm.hitDone = true;
+                    if (damagePlayer(4)) break;
+                  }
+                  if (bm.fire <= 0) beams.splice(i, 1);
+                }
+              }
+
+              for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                if (!b) continue;
+                if (b.sway) {
+                  b.swayPhase += dt * 4;
+                  b.x += Math.cos(b.swayPhase) * b.sway * dt;
+                }
+                b.x += b.vx * dt;
+                b.y += b.vy * dt;
+                if (b.star && b.splitY && b.y >= b.splitY) {
+                  b.splitY = 0;
+                  const rays = b.superStar ? 12 : 6;
+                  for (let k = 0; k < rays; k++) {
+                    const a = (Math.PI * 2 * k) / rays + nowSec * 0.5;
+                    const sp = b.superStar ? 132 : 112;
+                    bullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: b.superStar ? 6.5 : 5.5, hue: (b.hue + k * 25) % 360 });
+                  }
+                  bullets.splice(i, 1);
+                  continue;
+                }
+                if (b.x < box.x - 50 || b.x > box.x + box.w + 50 || b.y < box.y - 50 || b.y > box.y + box.h + 50) {
+                  bullets.splice(i, 1);
+                  continue;
+                }
+
+                if (b.heal) {
+                  c.fillStyle = "#34d399";
+                  c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fill();
+                  c.strokeStyle = "#ecfdf5"; c.lineWidth = 1.4; c.stroke();
+                } else if (b.star) {
+                  c.save();
+                  c.translate(b.x, b.y);
+                  c.rotate(nowSec * 6);
+                  c.fillStyle = `hsl(${b.hue}, 95%, 68%)`;
+                  c.beginPath();
+                  for (let p = 0; p < 10; p++) {
+                    const rad = p % 2 === 0 ? b.r : b.r * 0.45;
+                    const ang = (Math.PI * p) / 5;
+                    if (p === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                    else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                  }
+                  c.closePath(); c.fill();
+                  c.restore();
+                } else if (b.saber) {
+                  c.fillStyle = `hsl(${b.hue}, 95%, 65%)`;
+                  c.fillRect(b.x - 16, b.y - 4, 32, 8);
+                  c.fillStyle = "#fff";
+                  c.fillRect(b.x - 11, b.y - 1.5, 22, 3);
+                } else {
+                  c.fillStyle = `hsl(${b.hue || 0}, 95%, 70%)`;
+                  c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fill();
+                  c.fillStyle = "#fff";
+                  c.beginPath(); c.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); c.fill();
+                }
+
+                const distP = Math.hypot(b.x - px, b.y - py);
+                if (phase === "boss_atk" && distP < b.r + 6.5) {
+                  bullets.splice(i, 1);
+                  if (b.heal) {
+                    const beforeH = hp;
+                    hp = Math.min(maxHp, hp + 4);
+                    healGlowT = 0.8;
+                    spawnShards(px, py, 6, true);
+                    AsrielMusic.healStitch();
+                    if (hp > beforeH) syncHUD();
+                  } else {
+                    if (damagePlayer(4)) break;
+                  }
+                }
+              }
+            } finally { c.restore(); }
+
+            // Колоссальный вихревой череп HYPER GONER на 8-й финальной волне прямо над коробкой!
+            if (phase === "boss_atk" && savedCount === PHASES.length - 1) {
+              const gx = box.x + box.w / 2, gy = box.y - 34;
+              const jaw = 10 + Math.sin(nowSec * 10) * 6;
+              c.save();
+              c.translate(gx, gy);
+              // Спиральные потоки энергии, затягиваемые в пасть Hyper Goner
+              for (let k = 0; k < 5; k++) {
+                const p = ((nowSec * 1.4 + k * 0.2) % 1);
+                const ang = k * 1.25 + nowSec * 3;
+                const dist = (1 - p) * 95;
+                c.fillStyle = `hsla(${(nowSec * 180 + k * 60) % 360}, 95%, 68%, ${p * 0.7})`;
                 c.beginPath();
-                c.moveTo(tx, ty - tileSpan);
-                c.lineTo(tx + tileSpan, ty);
-                c.lineTo(tx, ty + tileSpan);
-                c.lineTo(tx - tileSpan, ty);
-                c.closePath();
+                c.arc(Math.cos(ang) * dist, 14 + Math.sin(ang) * dist * 0.45, 3 + (1 - p) * 4, 0, Math.PI * 2);
                 c.fill();
               }
-            }
-          }
-
-          if (dropFlash > 0.05 && phase !== "refuse") {
-            c.fillStyle = rainbowBg
-              ? `hsla(${(nowSec * 140) % 360}, 90%, 72%, ${Math.min(0.24, dropFlash * 0.18)})`
-              : `rgba(255, 255, 255, ${Math.min(0.18, dropFlash * 0.14)})`;
-            c.fillRect(0, 0, w, h);
-          }
-
-          const gridStep = 44;
-          gridScroll = (gridScroll + (rainbowBg ? 30 : 16) * dt) % gridStep;
-          c.lineWidth = 1;
-          const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (0.11 + mosaicBeat * 0.1 + dropFlash * 0.12));
-          for (let gx = -gridStep; gx < w + gridStep; gx += gridStep) {
-            c.strokeStyle = rainbowBg
-              ? `hsla(${(nowSec * 65 + gx * 0.25) % 360}, 78%, 56%, ${gridAlpha})`
-              : `rgba(192, 60, 120, ${gridAlpha})`;
-            c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + (gx - w / 2) * 0.25, h); c.stroke();
-          }
-          for (let gy = gridScroll; gy < h; gy += gridStep) {
-            c.strokeStyle = rainbowBg
-              ? `hsla(${(nowSec * 70 + gy * 0.4) % 360}, 82%, 60%, ${gridAlpha})`
-              : `rgba(168, 42, 92, ${gridAlpha})`;
-            c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke();
-          }
-
-          const starBoost = 1 + beatLevel * 1.5 + dropFlash * 1.8;
-          for (const st of stars) {
-            st.y += st.sp * starBoost * dt;
-            if (st.y > h) { st.y = -4; st.x = Math.random() * w; }
-            c.fillStyle = rainbowBg && phase !== "refuse"
-              ? `hsla(${(nowSec * 90 + st.x) % 360}, 90%, 75%, ${st.a * (0.75 + beatLevel * 0.25)})`
-              : `rgba(255,255,255,${phase === "refuse" ? st.a * 0.2 : st.a})`;
-            c.fillRect(st.x, st.y, st.s, st.s);
-          }
-
-          if (bossAnimT > 0) bossAnimT = Math.max(0, bossAnimT - dt * 1.45);
-          if (transformActive) transformT += dt;
-          if (bossBubbleTimer > 0) {
-            bossBubbleTimer -= dt;
-            if (bossBubbleTimer <= 0) clearBossBubble();
-          }
-          if (phase !== "refuse") drawAsrielBoss(c, w, h, nowSec);
-
-          if (healGlowT > 0) healGlowT = Math.max(0, healGlowT - dt * 1.4);
-          if (phase === "refuse") refuseElapsed += dt;
-
-          if (phase === "boss_atk") {
-            if (invuln > 0) invuln = Math.max(0, invuln - dt);
-            waveTimer += dt;
-            if (Math.floor(waveTimer * 5) !== Math.floor((waveTimer - dt) * 5)) syncHUD();
-
-            let mx = 0, my = 0;
-            if (kDown["KeyA"] || kDown["ArrowLeft"]) mx -= 1;
-            if (kDown["KeyD"] || kDown["ArrowRight"]) mx += 1;
-            if (kDown["KeyW"] || kDown["ArrowUp"]) my -= 1;
-            if (kDown["KeyS"] || kDown["ArrowDown"]) my += 1;
-            if (mx || my) {
-              const norm = mx && my ? 0.7071 : 1;
-              px += mx * norm * 226 * dt;
-              py += my * norm * 226 * dt;
-            }
-
-            if (savedCount === PHASES.length - 1) {
-              py -= 42 * dt; // лёгкое притяжение вверх в вихре Hyper Goner Skull!
-            }
-            px = Math.max(box.x + 12, Math.min(box.x + box.w - 12, px));
-            py = Math.max(box.y + 12, Math.min(box.y + box.h - 12, py));
-
-            spawnPattern(dt, nowSec);
-            if (waveTimer >= waveDur) {
-              enterPlayerTurn();
-            }
-          }
-
-          // Баннер статуса прямо над ареной
-          if (phase === "boss_atk") {
-            const p = curPhase();
-            const left = Math.max(0, waveDur - waveTimer).toFixed(1);
-            c.fillStyle = "rgba(255,255,255,0.78)";
-            c.font = "700 10.5px 'JetBrains Mono', monospace";
-            c.textAlign = "center";
-            c.fillText(`АТАКА: ${p.atkName} · ${left}с`, w / 2, box.y - 10);
-          } else if (phase === "player_turn") {
-            c.fillStyle = "#facc15";
-            c.font = "900 12px 'JetBrains Mono', monospace";
-            c.textAlign = "center";
-            c.fillText("★ ТВОЙ ХОД! ВЫБЕРИ [ ★ SAVE ] ИЛИ [ ♥ ХИЛ ] ВНИЗУ ★", w / 2, box.y - 10);
-          } else if (phase === "dialogue") {
-            c.fillStyle = Math.floor(nowSec * 3) % 2 === 0 ? "#fde047" : "rgba(255,255,255,0.72)";
-            c.font = "700 11px 'JetBrains Mono', monospace";
-            c.textAlign = "center";
-            c.fillText("▼ ПРОЧИТАЙ РЕПЛИКУ И НАЖМИ [ ПРОБЕЛ ] ИЛИ ТАПНИ ▼", w / 2, box.y - 10);
-          }
-
-          // Поле битвы Undertale
-          c.fillStyle = "rgba(0, 0, 0, 0.9)";
-          c.strokeStyle = phase === "refuse" || phase === "player_turn" || phase === "dialogue" ? "#facc15" : "#ffffff";
-          c.lineWidth = 3.5;
-          c.fillRect(box.x, box.y, box.w, box.h);
-          c.strokeRect(box.x, box.y, box.w, box.h);
-
-          // Внутри коробки: мечи Chaos Saber, бластеры, молнии и пули
-          c.save();
-          try {
-          c.beginPath(); c.rect(box.x + 2, box.y + 2, box.w - 4, box.h - 4); c.clip();
-
-          // Широкие рассечения Chaos Saber с сияющей дугой лезвия!
-          for (let i = saberSweeps.length - 1; i >= 0; i--) {
-            const sw = saberSweeps[i];
-            const rx = sw.half === "center_v" ? box.x + box.w * 0.34 : box.x;
-            const ry = sw.half === "bottom" ? box.y + box.h * 0.52 : box.y;
-            const rw = sw.half === "center_v" ? box.w * 0.32 : box.w;
-            const rh = sw.half === "center_v" ? box.h : box.h * 0.48;
-            if (sw.warn > 0) {
-              sw.warn -= dt;
-              c.fillStyle = Math.floor(sw.warn * 18) % 2 === 0 ? `hsla(${sw.hue}, 95%, 60%, 0.16)` : "rgba(255,255,255,0.05)";
-              c.fillRect(rx, ry, rw, rh);
-              c.strokeStyle = `hsla(${sw.hue}, 95%, 70%, 0.85)`;
-              c.lineWidth = 2;
-              c.setLineDash([7, 5]);
-              c.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
-              c.setLineDash([]);
-              // Линия траектории удара клинка!
-              c.beginPath();
-              c.moveTo(rx + 6, ry + rh * 0.85);
-              c.lineTo(rx + rw - 6, ry + rh * 0.15);
-              c.stroke();
-            } else {
-              if (!sw.burstDone) {
-                sw.burstDone = true;
-                shake = Math.max(shake, 0.9);
-                AsrielMusic.crack();
-                const midX = rx + rw / 2, midY = ry + rh / 2;
-                for (let k = -2; k <= 2; k++) {
-                  const a = (sw.half === "top" ? Math.PI * 0.5 : (sw.half === "bottom" ? -Math.PI * 0.5 : 0)) + k * 0.35;
-                  bullets.push({ x: midX, y: midY, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 6.5, hue: sw.hue, star: true, splitY: 0 });
-                }
-              }
-              sw.fire -= dt;
-              const alpha = Math.min(1, sw.fire * 4.5);
-              c.fillStyle = `hsla(${sw.hue}, 95%, 75%, ${alpha * 0.45})`;
-              c.fillRect(rx, ry, rw, rh);
-              // Дуга рассекающего удара Chaos Saber
-              c.strokeStyle = `rgba(255,255,255,${alpha})`;
-              c.lineWidth = 10 * alpha + 2;
-              c.beginPath();
-              c.moveTo(rx - 10, ry + rh);
-              c.quadraticCurveTo(rx + rw * 0.5, ry + rh * 0.25, rx + rw + 10, ry);
-              c.stroke();
-              if (!sw.hitDone && px > rx + 4 && px < rx + rw - 4 && py > ry + 4 && py < ry + rh - 4) {
-                sw.hitDone = true;
-                if (damagePlayer(4)) break;
-              }
-              if (sw.fire <= 0) saberSweeps.splice(i, 1);
-            }
-          }
-
-          // Лазеры от Черепов-Бластеров внутри арены
-          for (let i = skullBlasters.length - 1; i >= 0; i--) {
-            const sk = skullBlasters[i];
-            if (!sk) continue;
-            if (sk.warn > 0) {
-              sk.warn -= dt;
-              c.fillStyle = Math.floor(sk.warn * 18) % 2 === 0 ? `hsla(${sk.hue}, 95%, 65%, 0.2)` : "rgba(255,255,255,0.1)";
-              if (sk.dir === "down") c.fillRect(sk.x - sk.w / 2, box.y, sk.w, box.h);
-              else c.fillRect(box.x, sk.y - sk.w / 2, box.w, sk.w);
-            } else {
-              sk.fire -= dt;
-              const beamAlpha = Math.min(1, sk.fire * 4);
-              c.fillStyle = `hsla(${sk.hue}, 95%, 72%, ${beamAlpha * 0.45})`;
-              if (sk.dir === "down") {
-                c.fillRect(sk.x - sk.w / 2, box.y, sk.w, box.h);
-                c.fillStyle = `rgba(255,255,255,${beamAlpha * 0.92})`;
-                c.fillRect(sk.x - sk.w * 0.26, box.y, sk.w * 0.52, box.h);
-                if (!sk.hitDone && Math.abs(px - sk.x) < sk.w * 0.42) {
-                  sk.hitDone = true;
-                  if (damagePlayer(4)) break;
-                }
-              } else {
-                c.fillRect(box.x, sk.y - sk.w / 2, box.w, sk.w);
-                c.fillStyle = `rgba(255,255,255,${beamAlpha * 0.92})`;
-                c.fillRect(box.x, sk.y - sk.w * 0.26, box.w, sk.w * 0.52);
-                if (!sk.hitDone && Math.abs(py - sk.y) < sk.w * 0.42) {
-                  sk.hitDone = true;
-                  if (damagePlayer(4)) break;
-                }
-              }
-              if (sk.fire <= 0) skullBlasters.splice(i, 1);
-            }
-          }
-
-          for (let i = beams.length - 1; i >= 0; i--) {
-            const bm = beams[i];
-            if (!bm) continue;
-            if (bm.warn > 0) {
-              bm.warn -= dt;
-              c.fillStyle = Math.floor(bm.warn * 16) % 2 === 0 ? "rgba(250,204,21,0.18)" : "rgba(239,68,68,0.14)";
-              c.fillRect(bm.x, box.y, bm.w, box.h);
-              c.fillStyle = "#facc15";
-              c.font = "900 18px 'JetBrains Mono', monospace";
-              c.textAlign = "center";
-              c.fillText("!", bm.x + bm.w / 2, box.y + 24);
-            } else {
-              bm.fire -= dt;
-              const bxMid = bm.x + bm.w / 2;
-              c.fillStyle = "rgba(250, 204, 21, 0.28)";
-              c.fillRect(bm.x + 2, box.y, bm.w - 4, box.h);
-              // Ломаная электрическая молния Shocker Breaker!
-              c.strokeStyle = "#fde047";
-              c.lineWidth = bm.w * 0.42;
-              c.beginPath();
-              const segs = 10;
-              for (let s = 0; s <= segs; s++) {
-                const lx = bxMid + (s === 0 || s === segs ? 0 : Math.sin(nowSec * 65 + s * 4.3 + bm.x) * (bm.w * 0.32));
-                const ly = box.y + (box.h * s) / segs;
-                if (s === 0) c.moveTo(lx, ly);
-                else c.lineTo(lx, ly);
-              }
-              c.stroke();
-              c.strokeStyle = "#ffffff";
-              c.lineWidth = bm.w * 0.18;
-              c.stroke();
-              if (!bm.hitDone && px > bm.x + 3 && px < bm.x + bm.w - 3) {
-                bm.hitDone = true;
-                if (damagePlayer(4)) break;
-              }
-              if (bm.fire <= 0) beams.splice(i, 1);
-            }
-          }
-
-          for (let i = bullets.length - 1; i >= 0; i--) {
-            const b = bullets[i];
-            if (!b) continue;
-            if (b.sway) {
-              b.swayPhase += dt * 4;
-              b.x += Math.cos(b.swayPhase) * b.sway * dt;
-            }
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            if (b.star && b.splitY && b.y >= b.splitY) {
-              b.splitY = 0;
-              const rays = b.superStar ? 12 : 6;
-              for (let k = 0; k < rays; k++) {
-                const a = (Math.PI * 2 * k) / rays + nowSec * 0.5;
-                const sp = b.superStar ? 132 : 112;
-                bullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: b.superStar ? 6.5 : 5.5, hue: (b.hue + k * 25) % 360 });
-              }
-              bullets.splice(i, 1);
-              continue;
-            }
-            if (b.x < box.x - 50 || b.x > box.x + box.w + 50 || b.y < box.y - 50 || b.y > box.y + box.h + 50) {
-              bullets.splice(i, 1);
-              continue;
-            }
-
-            if (b.heal) {
-              c.fillStyle = "#34d399";
-              c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fill();
-              c.strokeStyle = "#ecfdf5"; c.lineWidth = 1.4; c.stroke();
-            } else if (b.star) {
-              c.save();
-              c.translate(b.x, b.y);
-              c.rotate(nowSec * 6);
-              c.fillStyle = `hsl(${b.hue}, 95%, 68%)`;
-              c.beginPath();
-              for (let p = 0; p < 10; p++) {
-                const rad = p % 2 === 0 ? b.r : b.r * 0.45;
-                const ang = (Math.PI * p) / 5;
-                if (p === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-                else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-              }
-              c.closePath(); c.fill();
+              c.scale(1.42, 1.42);
+              c.fillStyle = "rgba(248, 250, 252, 0.96)";
+              c.strokeStyle = "#09090b";
+              c.lineWidth = 2.4;
+              // Длинные рога черепа Hyper Goner
+              [-1, 1].forEach((side) => {
+                c.beginPath();
+                c.moveTo(side * 20, -14);
+                c.quadraticCurveTo(side * 42, -30, side * 50, -10);
+                c.quadraticCurveTo(side * 34, -8, side * 24, -4);
+                c.closePath(); c.fill(); c.stroke();
+              });
+              c.beginPath(); c.ellipse(0, -6, 32, 22, 0, Math.PI, 0); c.lineTo(28, 5); c.lineTo(-28, 5); c.closePath(); c.fill(); c.stroke();
+              c.fillRect(-18, 5 + jaw * 0.7, 36, 9); c.strokeRect(-18, 5 + jaw * 0.7, 36, 9);
+              c.fillStyle = "#09090b";
+              c.beginPath(); c.arc(-11, -7, 6, 0, Math.PI * 2); c.arc(11, -7, 6, 0, Math.PI * 2); c.fill();
+              c.fillStyle = `hsl(${(nowSec * 220) % 360}, 98%, 68%)`;
+              c.beginPath(); c.arc(-11, -7, 3, 0, Math.PI * 2); c.arc(11, -7, 3, 0, Math.PI * 2); c.fill();
               c.restore();
-            } else if (b.saber) {
-              c.fillStyle = `hsl(${b.hue}, 95%, 65%)`;
-              c.fillRect(b.x - 16, b.y - 4, 32, 8);
-              c.fillStyle = "#fff";
-              c.fillRect(b.x - 11, b.y - 1.5, 22, 3);
-            } else {
-              c.fillStyle = `hsl(${b.hue || 0}, 95%, 70%)`;
-              c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fill();
-              c.fillStyle = "#fff";
-              c.beginPath(); c.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); c.fill();
             }
 
-            const distP = Math.hypot(b.x - px, b.y - py);
-            if (phase === "boss_atk" && distP < b.r + 6.5) {
-              bullets.splice(i, 1);
-              if (b.heal) {
-                const beforeH = hp;
-                hp = Math.min(maxHp, hp + 4);
-                healGlowT = 0.8;
-                spawnShards(px, py, 6, true);
-                AsrielMusic.healStitch();
-                if (hp > beforeH) syncHUD();
-              } else {
-                if (damagePlayer(4)) break;
-              }
+            // Осколки сердца / золотые искры при ударе, склейке и расколе
+            for (let i = shards.length - 1; i >= 0; i--) {
+              const sh = shards[i];
+              sh.x += sh.vx * dt;
+              sh.y += sh.vy * dt;
+              sh.vy += 170 * dt;
+              sh.rot += sh.vr * dt;
+              sh.life -= dt;
+              if (sh.life <= 0) { shards.splice(i, 1); continue; }
+              c.save();
+              c.translate(sh.x, sh.y);
+              c.rotate(sh.rot);
+              c.globalAlpha = Math.max(0, sh.life);
+              c.fillStyle = sh.col;
+              c.fillRect(-sh.s * 0.5, -sh.s * 0.5, sh.s, sh.s);
+              c.restore();
             }
-          }
-          } finally { c.restore(); }
 
-          // Колоссальный вихревой череп HYPER GONER на 8-й финальной волне прямо над коробкой!
-          if (phase === "boss_atk" && savedCount === PHASES.length - 1) {
-            const gx = box.x + box.w / 2, gy = box.y - 34;
-            const jaw = 10 + Math.sin(nowSec * 10) * 6;
-            c.save();
-            c.translate(gx, gy);
-            // Спиральные потоки энергии, затягиваемые в пасть Hyper Goner
-            for (let k = 0; k < 5; k++) {
-              const p = ((nowSec * 1.4 + k * 0.2) % 1);
-              const ang = k * 1.25 + nowSec * 3;
-              const dist = (1 - p) * 95;
-              c.fillStyle = `hsla(${(nowSec * 180 + k * 60) % 360}, 95%, 68%, ${p * 0.7})`;
-              c.beginPath();
-              c.arc(Math.cos(ang) * dist, 14 + Math.sin(ang) * dist * 0.45, 3 + (1 - p) * 4, 0, Math.PI * 2);
-              c.fill();
+            // Сами Черепа-Бластеры рисуются ПОВЕРХ кромки коробки!
+            for (const sk of skullBlasters) {
+              drawSkullGun(c, sk, sk.hue, sk.warn > 0 ? 0.25 : 1);
             }
-            c.scale(1.42, 1.42);
-            c.fillStyle = "rgba(248, 250, 252, 0.96)";
-            c.strokeStyle = "#09090b";
-            c.lineWidth = 2.4;
-            // Длинные рога черепа Hyper Goner
-            [-1, 1].forEach((side) => {
-              c.beginPath();
-              c.moveTo(side * 20, -14);
-              c.quadraticCurveTo(side * 42, -30, side * 50, -10);
-              c.quadraticCurveTo(side * 34, -8, side * 24, -4);
-              c.closePath(); c.fill(); c.stroke();
-            });
-            c.beginPath(); c.ellipse(0, -6, 32, 22, 0, Math.PI, 0); c.lineTo(28, 5); c.lineTo(-28, 5); c.closePath(); c.fill(); c.stroke();
-            c.fillRect(-18, 5 + jaw * 0.7, 36, 9); c.strokeRect(-18, 5 + jaw * 0.7, 36, 9);
-            c.fillStyle = "#09090b";
-            c.beginPath(); c.arc(-11, -7, 6, 0, Math.PI * 2); c.arc(11, -7, 6, 0, Math.PI * 2); c.fill();
-            c.fillStyle = `hsl(${(nowSec * 220) % 360}, 98%, 68%)`;
-            c.beginPath(); c.arc(-11, -7, 3, 0, Math.PI * 2); c.arc(11, -7, 3, 0, Math.PI * 2); c.fill();
-            c.restore();
-          }
 
-          // Осколки сердца / золотые искры при ударе, склейке и расколе
-          for (let i = shards.length - 1; i >= 0; i--) {
-            const sh = shards[i];
-            sh.x += sh.vx * dt;
-            sh.y += sh.vy * dt;
-            sh.vy += 170 * dt;
-            sh.rot += sh.vr * dt;
-            sh.life -= dt;
-            if (sh.life <= 0) { shards.splice(i, 1); continue; }
-            c.save();
-            c.translate(sh.x, sh.y);
-            c.rotate(sh.rot);
-            c.globalAlpha = Math.max(0, sh.life);
-            c.fillStyle = sh.col;
-            c.fillRect(-sh.s * 0.5, -sh.s * 0.5, sh.s, sh.s);
-            c.restore();
-          }
-
-          // Сами Черепа-Бластеры рисуются ПОВЕРХ кромки коробки!
-          for (const sk of skullBlasters) {
-            drawSkullGun(c, sk, sk.hue, sk.warn > 0 ? 0.25 : 1);
-          }
-
-          // Душа ВиКуськи: при обычном уроне без трещин; раскол и соединение только на 0 HP!
-          if (phase === "refuse") {
-            drawSplitHeart(c, px, py, refuseElapsed);
-          } else if (invuln <= 0 || Math.floor(invuln * 16) % 2 === 0) {
-            drawHeart(c, px, py, 1.0, phase === "saved_outro" ? "#fde047" : "#ef4444", 0, healGlowT);
-          }
+            // Душа ВиКуськи: при обычном уроне без трещин; раскол и соединение только на 0 HP!
+            if (phase === "refuse") {
+              drawSplitHeart(c, px, py, refuseElapsed);
+            } else if (invuln <= 0 || Math.floor(invuln * 16) % 2 === 0) {
+              drawHeart(c, px, py, 1.0, phase === "saved_outro" ? "#fde047" : "#ef4444", 0, healGlowT);
+            }
           } finally { c.restore(); }
         } catch (err) { console.error("Asriel tick error:", err); }
         raf = requestAnimationFrame(tick);
@@ -6765,7 +7527,7 @@
       try {
         localStorage.setItem("vk_midnight_seen", "1");
         localStorage.setItem("vk_era_2027", "1");
-      } catch {}
+      } catch { }
       activateEra2027(true);
       if (!audio.enabled) audio.toggle(true);
       fireworks(5);
@@ -6780,7 +7542,7 @@
         unlockMidnightVault();
         activateEra2027(true);
       }
-    } catch {}
+    } catch { }
 
     document.getElementById("midnight-replay").addEventListener("click", () => {
       track("✨ Пересматривает битву полуночи ASRIEL-2026");
@@ -6835,7 +7597,7 @@
     try {
       const savedAns = JSON.parse(localStorage.getItem("vk_quiz_answers") || "[]");
       if (Array.isArray(savedAns)) quizAnswers = savedAns;
-    } catch {}
+    } catch { }
 
     function dodge(btn, lines) {
       const ar = qArena.getBoundingClientRect(), br = btn.getBoundingClientRect(), pad = 10;
@@ -6890,7 +7652,7 @@
           b.addEventListener("click", () => {
             if (done) return; done = true; audio.chime();
             quizAnswers[qi] = { q: q.q, a: o.label };
-            try { localStorage.setItem("vk_quiz_answers", JSON.stringify(quizAnswers)); } catch {}
+            try { localStorage.setItem("vk_quiz_answers", JSON.stringify(quizAnswers)); } catch { }
             track(`❓ Опрос ${qi + 1}/${QUIZ.length}: «${q.q}» → «${o.label}»`, true);
             const r = b.getBoundingClientRect();
             burst(r.left + r.width / 2, r.top + r.height / 2, ["#fbbf24", "#fb7185", "#fff"], 22);
@@ -6928,7 +7690,7 @@
       const next = !secretPassBtn.classList.contains("is-claimed");
       secretPassBtn.classList.toggle("is-claimed", next);
       secretPassBtn.querySelector(".pass__state").textContent = next ? "CLAIMED" : "REDEEM";
-      try { localStorage.setItem("vk_pass_secret", next ? "1" : "0"); } catch {}
+      try { localStorage.setItem("vk_pass_secret", next ? "1" : "0"); } catch { }
       if (next) {
         audio.fanfare();
         const r = secretPassBtn.getBoundingClientRect();
@@ -6962,7 +7724,7 @@
         const next = !b.classList.contains("is-claimed");
         b.classList.toggle("is-claimed", next);
         b.querySelector(".pass__state").textContent = next ? "CLAIMED" : "REDEEM";
-        try { localStorage.setItem(k, next ? "1" : "0"); } catch {}
+        try { localStorage.setItem(k, next ? "1" : "0"); } catch { }
         if (next) {
           audio.chime();
           const r = b.getBoundingClientRect();
@@ -6978,9 +7740,9 @@
 
     // Капсула времени
     const capIn = document.getElementById("capsule-input");
-    try { capIn.value = localStorage.getItem("vk_capsule") || ""; } catch {}
+    try { capIn.value = localStorage.getItem("vk_capsule") || ""; } catch { }
     capIn.addEventListener("input", () => {
-      try { localStorage.setItem("vk_capsule", capIn.value); } catch {}
+      try { localStorage.setItem("vk_capsule", capIn.value); } catch { }
     });
     let lastTrackedNote = capIn.value.trim();
     capIn.addEventListener("change", () => {
@@ -6998,7 +7760,7 @@
       document.body.appendChild(ta);
       ta.select();
       let ok = false;
-      try { ok = document.execCommand("copy"); } catch {}
+      try { ok = document.execCommand("copy"); } catch { }
       document.body.removeChild(ta);
       return ok;
     }
@@ -7014,7 +7776,7 @@
       const claimed = PASSES.filter((_, idx) => {
         try { return localStorage.getItem(`vk_pass_${idx}`) === "1"; } catch { return false; }
       }).map((p) => p.title);
-      try { if (localStorage.getItem("vk_pass_secret") === "1") claimed.push("Новогоднее желание на 2027 (золотой билет)"); } catch {}
+      try { if (localStorage.getItem("vk_pass_secret") === "1") claimed.push("Новогоднее желание на 2027 (золотой билет)"); } catch { }
       if (claimed.length) {
         lines.push("", `Активированные билеты: ${claimed.join(", ")}`);
       }
@@ -7043,10 +7805,11 @@
     document.getElementById("replay-btn").addEventListener("click", () => {
       track("↺ Нажала «Пройти заново»", true);
       qi = 0; quizAnswers = [];
-      try { localStorage.removeItem("vk_quiz_answers"); } catch {}
+      try { localStorage.removeItem("vk_quiz_answers"); } catch { }
       renderQuiz(); go(0);
     });
-  })();
+    }) ();
   </script>
 </body>
+
 </html>
