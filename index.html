@@ -839,8 +839,32 @@
       color: #34d399;
     }
 
+    .t-unit--light {
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
     .t-unit--light strong {
       color: #f5c518;
+    }
+
+    .t-unit--light.is-danger {
+      cursor: pointer;
+      background: rgba(210, 31, 60, 0.22);
+      border-color: #fb7185;
+      box-shadow: 0 0 22px rgba(251, 113, 133, 0.45);
+      animation: pulse 0.55s ease-in-out infinite;
+    }
+
+    .t-unit--light.is-danger strong {
+      color: #fff;
+    }
+
+    .t-unit--light.is-saved {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: #34d399;
     }
 
     .t-unit--right {
@@ -2573,6 +2597,8 @@
         <div class="btn-row">
           <button class="action-btn action-btn--line hidden" id="bb-next" type="button" data-next="3">Ворваться в THE
             FINALS →</button>
+          <button class="action-btn action-btn--line hidden" id="bb-reset" type="button"
+            style="font-size:12px;padding:10px 14px;">Переварить по порядку ↺</button>
         </div>
       </div>
     </section>
@@ -2591,7 +2617,7 @@
             <strong>MEDIUM · HEAL BEAM</strong>
           </div>
           <div class="t-beam">HEALING</div>
-          <div class="t-unit t-unit--light t-unit--right">
+          <div class="t-unit t-unit--light t-unit--right" id="light-unit">
             <small>ЖЕНЯ // FRAGGER</small>
             <strong>LIGHT</strong>
           </div>
@@ -2619,6 +2645,8 @@
             забрать Cashout</button>
           <button class="action-btn action-btn--gold hidden" id="finals-next" type="button" data-next="4">К Cuphead
             →</button>
+          <button class="action-btn action-btn--line hidden" id="finals-retry" type="button"
+            style="font-size:12px;padding:10px 14px;">Повторить замес ↺</button>
         </div>
       </div>
     </section>
@@ -2843,48 +2871,80 @@
         { num: 79, mass: "∞", sym: "Us", name: "Наш общий вайб", pct: 33.1 }
       ];
 
-      const QUIZ = [
-        },
-    {
-      q: "Когда устроим закрытый вечер наших стихов и старых демок?",
-      opts: [
-        { label: "В самую тихую ночь вдвоём", reply: "Как обниматься без слов — будем слушать друг друга до утра." },
-        { label: "Скоро, но без критики!", reply: "Обещаю — для меня это самое тёплое доверие." }
-      ]
-    },
-    {
-      q: "Идём в наш первый целый 2027 год вместе?",
-      opts: [
-        { label: "Да, только вдвоём ♥", reply: "«Я знаю, что меня есть кому встречать в порту». Обнял крепко, минем песием." },
-        { label: "Подумаю", evasive: true, lines: ["Всё уже принято к сведению ♥", "Поздно — контракт 24.12 подписан!", "Билет на выход не продаётся"] }
-      ]
-    }
-      ];
+    const QUIZ = [
+      {
+        q: "ВиКуська, ты любишь меня?",
+        opts: [
+          { label: "Да", reply: "Самый правильный ответ года. Я тебя тоже очень сильно." },
+          { label: "Очень сильно", reply: "Всё, после этого можно даже не переживать ни о чём в 2027-м." },
+          { label: "Нет", evasive: true, lines: ["Мимо", "Кнопка «Нет» уехала обратно в «Барсик»", "Не сработает", "Эта кнопка вообще отключена"] }
+        ]
+      },
+      {
+        q: "Кто кого чаще спасает в THE FINALS?",
+        opts: [
+          { label: "Я тебя отхиливаю", reply: "Факт. Без твоего луча мой Лайт не дожил бы до финала 2026-го." },
+          { label: "Ты сам тащишь", reply: "Ценю веру в меня, но ты отлично знаешь, кто держит всю команду." },
+          { label: "Мы оба хороши", reply: "Идеальный дуэт — с тобой даже проигранная катка всё равно в кайф." }
+        ]
+      },
+      {
+        q: "Самый тёплый момент этого декабря?",
+        opts: [
+          { label: "Концерт Pyrokinesis", reply: "Тогда под «Днями ночами» я впервые понял, как сильно не хочу тебя отпускать." },
+          { label: "Вечер 24 декабря после Cuphead", reply: "Лучшее прохождение игры в моей жизни — с самым главным призом в конце." },
+          { label: "Наши переписки до ночи", reply: "Ради таких ночей вообще не жалко ни одного часа сна." }
+        ]
+      },
+      {
+        q: "Досмотрим финал «Во все тяжкие» в обнимку?",
+        opts: [
+          { label: "Конечно да", reply: "Зафиксировано в контракте. Плед и вкусняшки с меня." },
+          { label: "И сразу ещё что-нибудь включим", reply: "Договорились — список сериалов на 2027 уже открыт." },
+          { label: "Нет", evasive: true, lines: ["Уолтер Уайт против", "Финал смотрим только вдвоём", "99.1% химии не разрешают нажать"] }
+        ]
+      },
+      {
+        q: "Куда выбираемся в 2027-м в первую очередь?",
+        opts: [
+          { label: "Ночной Питер с термосом", reply: "Погнали — горячий чай, пустые улицы и мы вдвоём." },
+          { label: "Снова в «Барсик»", reply: "Отметим начало года там, где всё вообще завертелось." },
+          { label: "На новый концерт", reply: "Обязательно — и снова стоять рядом в самом центре зала." }
+        ]
+      },
+      {
+        q: "Будешь моей главной тиммейткой и в 2027 году?",
+        opts: [
+          { label: "Да, только вдвоём", reply: "Тогда нам точно не страшен ни один босс в 2027-м. Обнял крепко." },
+          { label: "Подумаю", evasive: true, lines: ["Договор от 24.12 уже подписан!", "Кнопка «Подумаю» сломалась", "Поздно — ты уже в команде"] }
+        ]
+      }
+    ];
 
     const PASSES = [
       {
         num: "2412-01",
-        tag: "NO.01 · ПРОГУЛКА ПО ПИТЕРУ",
-        title: "Зоологический, ЖД-музей и тёплый чай",
-        desc: "Выбираемся вдвоём в питерские музеи, где сто лет не были, а после гуляем, греемся в кофейне и никуда не торопимся."
+        tag: "NO.01 · БЕЗ ТАЙМЕРА",
+        title: "Вечер полного релакса и массажа",
+        desc: "Ты просто ложишься и отключаешь голову. Долгий массаж плеч и спины, любимый фильм на фоне и всё по первому взгляду."
       },
       {
         num: "2412-02",
-        tag: "NO.02 · ПУТЕШЕСТВИЕ",
-        title: "Нижний Новгород и поездка к Волге",
-        desc: "Наш первый совместный выезд: открытый музей паровозиков, виды над Волгой и Заволжье — увидишь места, откуда всё начиналось у меня."
+        tag: "NO.02 · ПОСЛЕ ПОЛУНОЧИ",
+        title: "Ночной Питер с термосом",
+        desc: "Вытаскиваю тебя гулять по тихим улицам — горячий чай, один плед и музыка в одном наушнике на двоих."
       },
       {
         num: "2412-03",
-        tag: "NO.03 · НОЧЬ БЕЗ БУДИЛЬНИКА",
-        title: "«Бумажный дом» после ББ или кооп до утра",
-        desc: "Один плед на двоих, шесть баночек чая и выбор вечера полностью за тобой: сериал до рассвета, Rogue Trader или закрытие самой сложной ачивки."
+        tag: "NO.03 · ДЖОКЕР",
+        title: "Любой твой каприз на день",
+        desc: "Один день в 2027-м без права спора: ты выбираешь маршрут, игру, сериал или правило — я просто соглашаюсь."
       },
       {
         num: "2412-04",
-        tag: "NO.04 · ЛИЧНЫЙ ВЕЧЕР",
-        title: "Стихи, любимые треки и тёплый вечер вдвоём",
-        desc: "Уютный вечер только для нас: включаем наши треки, читаем друг другу стихи, говорим о всём на свете и никуда не спешим."
+        tag: "NO.04 · РЕВАНШ",
+        title: "Караоке-дуэт мимо нот",
+        desc: "Возвращаемся в «Барсик» уже как пара, заказываем любимый трек и поём так, будто в зале только мы."
       }
     ];
 
@@ -3037,59 +3097,68 @@
         id: "barsik_coal", slot: "charm", icon: "🍸", rarity: "НЕОБЫЧНЫЙ",
         name: "Неон «Барсика»",
         desc: "Тёплый отблеск того самого караоке-бара, с которого всё началось.",
-        effectText: "+15 Харизма · +8 Удача",
-        bonus: { charisma: 15, luck: 8 }
+        hint: "Секрет консоли >_: открой терминал справа вверху и введи название первого бара (barsik).",
+        effectText: "+15 Харизма · +12 Удача · +8% скорости души в финальном боссе",
+        bonus: { charisma: 15, luck: 12 }
       },
       {
         id: "pyro_voice", slot: "aura", icon: "🎧", rarity: "РЕДКИЙ",
         name: "Частота 01:18",
-        desc: "Дроп «Днями ночами» прямо в сердце. Оставляет розовые искры за курсором.",
-        effectText: "+20 Харизма · +12 Синхрон · Розовый след курсора",
-        bonus: { charisma: 20, sync: 12 }
+        desc: "Финальный дроп «Днями ночами» прямо в сердце. Оставляет розовые искры за курсором.",
+        hint: "Веха 02: включи «Днями ночами» и дойди по треку до финального припева (02:29+).",
+        effectText: "+22 Харизма · +16 Синхрон · Розовый след курсора · +10% скорости души в финале",
+        bonus: { charisma: 22, sync: 16 }
       },
       {
         id: "blue_crystal", slot: "charm", icon: "💎", rarity: "РЕДКИЙ",
         name: "Синий кристалл 99.1%",
-        desc: "Лабораторный эталон Хайзенберга и наших переписок до глубокой ночи.",
-        effectText: "+18 Синхрон · +10 Харизма · Ледяное сияние фона",
-        bonus: { sync: 18, charisma: 10 }
+        desc: "Идеальный синтез Хайзенберга, собранный в точном порядке нашего декабря.",
+        hint: "Веха 03: собери элементы Breaking Bad строго по хронологии — Tg → Bb → Us.",
+        effectText: "+20 Синхрон · +12 Харизма · Ледяное сияние + зелёные сферы хилят +6 HP вместо +4",
+        bonus: { sync: 20, charisma: 12 }
       },
       {
         id: "heal_beam", slot: "weapon", icon: "💚", rarity: "ЭПИЧЕСКИЙ",
         name: "Healing Beam Mk.II",
-        desc: "Луч средней хиллерши, вытягивающий Лайта из любого Cashout-замеса.",
-        effectText: "+22 Сила хила · +1 HP в Cuphead · +2 к DREAM хилу",
-        bonus: { heal: 22 }
+        desc: "Молниеносный сейв Лайта под перекрёстным огнём на Cashout.",
+        hint: "Веха 04: во время Cashout поймай вспышку «ФОКУС ПО ЛАЙТУ» и нажми на карточку Жени.",
+        effectText: "+25 Сила хила · +1 HP в Cuphead · +3 HP к лечению DREAM в финале (+12)",
+        bonus: { heal: 25 }
       },
       {
         id: "cup_card", slot: "weapon", icon: "🃏", rarity: "ЭПИЧЕСКИЙ",
         name: "Золотая карта",
-        desc: "Трофей за контракт от 24.12.2026 и спасение в воздухе.",
-        effectText: "+15 Синхрон · +10 Харизма · +1 карта Ульты на старте Cuphead",
-        bonus: { sync: 15, charisma: 10 }
+        desc: "Мастерское прохождение Cuphead с парированием, воскрешением и Ультой.",
+        hint: "Веха 05: победи Босса 2026 честно (без iddqd) с ≥2 PARRY (сферы/призрак) и ≥1 Ультой (E).",
+        effectText: "+18 Синхрон · +12 Харизма · Старт с 2 картами Ульты и +15% урона в Cuphead",
+        bonus: { sync: 18, charisma: 12 }
       },
       {
         id: "poe_amulet", slot: "amulet", icon: "📿", rarity: "СЕКРЕТНЫЙ",
         name: "Амулет на 20 дивов (PoE)",
         desc: "«Я амулетик наконец докрафтил — не так как хотел, но на продажу не отдам, оставлю тебе ♥»",
-        effectText: "+25 Сила хила · +30 Удача · +15 Синхрон · +4 Max HP в финальном боссе",
-        bonus: { heal: 25, luck: 30, sync: 15 }
+        hint: "Секрет консоли >_: введи слово крафта из мира PoE (amulet / амулет).",
+        effectText: "+25 Сила хила · +30 Удача · +18 Синхрон · +4 Max HP (24 HP) в финальном боссе",
+        bonus: { heal: 25, luck: 30, sync: 18 }
       },
       {
         id: "neon_skull", slot: "charm", icon: "💀", rarity: "ОСОБЫЙ",
         name: "Неоновый череп 24.12",
-        desc: "Стильный космический черепок с блёстками в глазницах — всё, как ты любишь.",
-        effectText: "+25 Харизма · +25 Удача · Черепа-защитники в бою",
+        desc: "Трофей бесстрашной ловкости: космический череп покоряется тем, кто прошёл его залп без царапины.",
+        hint: "Финальный босс: переживи волну Космических Черепов-Бластеров без единого урона (NO-HIT).",
+        effectText: "+25 Харизма · +25 Удача · Черепа-защитники + −1 к входящему урону в финале",
         bonus: { charisma: 25, luck: 25 }
       },
       {
         id: "hopes_star", slot: "amulet", icon: "🌟", rarity: "ЛЕГЕНДАРНЫЙ",
         name: "Звезда Надёжд и Мечтаний",
         desc: "Высшая награда полуночи 2027: доказательство того, что ваши воспоминания сильнее времени.",
+        hint: "Финал 2027: победи Хроноса-2026 и спаси все 8 воспоминаний.",
         effectText: "+50 ко всем статам · Радужная аура и золотой профиль",
         bonus: { charisma: 50, heal: 50, luck: 50, sync: 50 }
       }
     ];
+    const RARITY_RANK = { "НЕОБЫЧНЫЙ": 1, "РЕДКИЙ": 2, "ЭПИЧЕСКИЙ": 3, "ОСОБЫЙ": 4, "СЕКРЕТНЫЙ": 5, "ЛЕГЕНДАРНЫЙ": 6 };
 
     const ACHIEVEMENTS = [
       { id: "first_yes", open: true, icon: "🥂", title: "Первый шаг в Питере", desc: "Согласиться на кальян в караоке-баре «Барсик» (Веха 01)." },
@@ -3102,9 +3171,9 @@
       { id: "stubborn_no", open: false, icon: "🏃", title: "Упорное «Нет»", desc: "Попытаться нажать на убегающую кнопку целых 10 раз" },
       { id: "angel_revive", open: false, icon: "😇", title: "Ангел-хранитель", desc: "Воскресить напарника в виде розового призрака в Cuphead (или быть спасённой)." },
       { id: "poe_crafter", open: false, icon: "📿", title: "Крафт века", desc: "Найти в консоли >_ секретный амулет, который Женя докрафтил 27 декабря (команда amulet)." },
-      { id: "skull_queen", open: false, icon: "💀", title: "Королева черепов", desc: "Пережить атаку Космических Черепов-Бластеров или ввести skull в консоли >_." },
-      { id: "secret_names", open: false, icon: "🔑", title: "Ключ от сердечка", desc: "Ввести одно из наших тайных слов в консоли >_ (love, vikuska, женя, 2412)." },
-      { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 6 воспоминаний в финальной битве!" }
+      { id: "skull_queen", open: false, icon: "💀", title: "Королева черепов", desc: "Пережить атаку Космических Черепов-Бластеров без урона" },
+      { id: "secret_names", open: false, icon: "🔑", title: "Ключ от сердечка", desc: "Ввести одно из наших тайных слов в консоли >_." },
+      { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 8 воспоминаний в финальной битве!" }
     ];
 
     const RPG = {
@@ -3158,7 +3227,9 @@
         const art = ARTIFACTS.find((a) => a.id === id);
         if (!art || this.hasItem(id)) return false;
         this.state.items.push(id);
-        if (autoEquip && !this.state.equipped[art.slot]) {
+        const curArt = ARTIFACTS.find((a) => a.id === this.state.equipped[art.slot]);
+        const better = !curArt || (RARITY_RANK[art.rarity] || 0) > (RARITY_RANK[curArt.rarity] || 0);
+        if (autoEquip && better) {
           this.state.equipped[art.slot] = id;
         }
         this.save();
@@ -3266,9 +3337,9 @@
                <div class="item-card__name">${art.icon} ${art.name}</div>
                <div class="item-card__desc">${art.desc}</div>
                <div class="item-card__bonus">${art.effectText}</div>`
-            : `<div class="item-card__top"><span>НЕ ОТКРЫТ</span><span>???</span></div>
-               <div class="item-card__name">🔒 Неизвестный артефакт</div>
-               <div class="item-card__desc">Проходи вехи, играй в Cuphead и загляни в консоль >_, чтобы найти этот предмет.</div>`;
+            : `<div class="item-card__top"><span>🔒 ${art.rarity}</span><span>КАК НАЙТИ</span></div>
+               <div class="item-card__name">${art.icon} Запечатанный артефакт</div>
+               <div class="item-card__desc">${art.hint}</div>`;
           card.addEventListener("click", () => this.toggleEquip(art.id));
           invEl.appendChild(card);
         });
@@ -3424,6 +3495,9 @@
           }
           this.note(chord[beat % chord.length] * 2, 0.34, "sine", 0.038, 1800);
           this.step += 1;
+          if (this.scene === 1 && this.step >= 20 && !RPG.hasItem("pyro_voice")) {
+            RPG.unlockArtifact("pyro_voice", true);
+          }
         }, 520);
       }
 
@@ -3476,7 +3550,12 @@
           else if (cur < 78) cueEl.textContent = "[ 00:34 · КУПЛЕТ · СВЕТ НА СЦЕНЕ ]";
           else if (cur < 123) cueEl.textContent = "[ 01:18 · ПРИПЕВ · «ДНЯМИ НОЧАМИ» ]";
           else if (cur < 148) cueEl.textContent = "[ 02:05 · КУПЛЕТ II ]";
-          else cueEl.textContent = "[ 02:29 · ФИНАЛЬНЫЙ ПРИПЕВ ]";
+          else {
+            cueEl.textContent = "[ 02:29 · ФИНАЛЬНЫЙ ПРИПЕВ ]";
+            if (!RPG.hasItem("pyro_voice")) {
+              RPG.unlockArtifact("pyro_voice", true);
+            }
+          }
         }
       }
 
@@ -3713,6 +3792,7 @@
       const enMapped = normalizeDevCmd(trimmed);
       const nativeRuMap = {
         "помощь": "help", "секреты": "secrets",
+        "барсик": "barsik", "кальян": "barsik",
         "любовь": "love", "амулет": "amulet", "череп": "skull", "черепа": "skull",
         "песием": "pesiem", "татарский": "tatar", "остров": "island", "единорог": "unicorn", "сон": "unicorn",
         "хил": "heal", "салют": "fireworks", "очистить": "clear"
@@ -3742,20 +3822,20 @@
         log("А красные хранители на картине всё это время берегли тебя с берега ✨", "dim");
         burst(innerWidth / 2, innerHeight / 2, ["#fbbf24", "#fde047", "#38bdf8", "#fff"], 36);
       } else if (cmd === "skull" || cmd === "skulls") {
-        RPG.unlockAchievement("skull_queen");
-        RPG.unlockArtifact("neon_skull", true);
         log("   .-\"\"\"\"-.", "acc");
-        log("  /  o  o  \\   <-- для ВиКуськи!", "acc");
+        log("  /  o  o  \\   <-- Неоновый череп 24.12", "acc");
         log("  |   /\\   |", "acc");
         log("   \\ ==== /", "acc");
+        log("hint: переживи волну Черепов-Бластеров у финального босса БЕЗ УРОНА (NO-HIT)!", "dim");
         burst(innerWidth / 2, innerHeight / 2, ["#ffffff", "#fb7185", "#a855f7", "#38bdf8"], 40);
-        toast("💀 Секретный череп-талисман разблокирован!");
+        toast("💀 Черепа ждут в финале: пройди их волну без урона!");
       } else if (cmd === "amulet" || cmd === "poe" || cmd === "craft") {
         RPG.unlockAchievement("poe_crafter");
         RPG.unlockArtifact("poe_amulet", true);
         openProfile("inv");
         fireworks(4);
-        log("item.crafted('Амулет крафта Жени (PoE)') → equipped [AMULET]", "acc");
+        log("✦ Orb of Alchemy + Divine Orb → T1 Max Life & +30 Luck!", "acc");
+        log("item.crafted('Амулет на 20 дивов (PoE)') → equipped [AMULET]", "acc");
       } else if (cmd === "profile" || cmd === "hero") {
         openProfile("hero");
         log("profile.open()", "acc");
@@ -3804,6 +3884,7 @@
         fireworks(4); audio.chime();
       } else if (cmd === "barsik") {
         go(0);
+        RPG.unlockArtifact("barsik_coal", true);
         burst(innerWidth / 2, innerHeight / 2, ["#f59e0b", "#fb7185", "#fff"], 30);
         log("SPb · Караоке-бар «Барсик» · кальян = true", "acc");
       } else if (cmd === "pyro" || cmd === "chorus") {
@@ -3811,15 +3892,16 @@
         log("audio.seek('01:18') // «Днями ночами» drop", "acc");
       } else if (cmd === "heisenberg" || cmd === "cook") {
         go(2);
-        document.querySelectorAll(".chem-card").forEach((b) => b.click());
-        log("Walter White: 'You're goddamn right. 99.1% PURE.'", "acc");
+        RPG.unlockAchievement("pure_alchemy");
+        burst(innerWidth / 2, innerHeight * 0.55, ["#38bdf8", "#10b981", "#fff"], 32);
+        log("Walter White: 'Порядок решает всё! Собери Tg → Bb → Us вручную для 💎'", "acc");
       } else if (cmd === "finals" || cmd === "heal") {
         log("SCOTTY: WHAT A HEAL BEAM SAVE BY ВИКУСЬКА!", "acc");
         toast("MED_HEAL → LIGHT HP: 100%");
         burst(innerWidth / 2, innerHeight / 2, ["#34d399", "#f5c518", "#fff"], 30);
       } else if (cmd === "iddqd" || cmd === "godmode") {
         cupGodMode = !cupGodMode;
-        if (cupGodMode) { cupP.hp = 99; cupP.maxHp = 99; cupP.ghost = false; addCupEnergy(5); }
+        if (cupGodMode) { cupCheated = true; cupP.hp = 99; cupP.maxHp = 99; cupP.ghost = false; addCupEnergy(5); }
         else { cupP.maxHp = 5; cupP.hp = Math.min(5, cupP.hp); }
         log(`cuphead.godmode = ${cupGodMode ? "ON (99 HP + FULL SUPER)" : "OFF"}`, "acc");
         toast(cupGodMode ? "IDDQD активирован: 99 HP + 5 карт!" : "Godmode выключен");
@@ -3885,7 +3967,6 @@
       audio.toggle(true);
       audio.chime();
       RPG.unlockAchievement("first_yes");
-      RPG.unlockArtifact("barsik_coal", true);
     });
 
     // ==================== ВЕХА 02 · PYROKINESIS ====================
@@ -3893,14 +3974,12 @@
       audio.toggle();
       if (audio.enabled) {
         RPG.unlockAchievement("concert_drop");
-        RPG.unlockArtifact("pyro_voice", true);
       }
       track(`🎸 Веха 02: «Днями ночами» → ${audio.enabled ? "Воспроизвести" : "Пауза"}`);
     });
     document.getElementById("pyro-chorus").addEventListener("click", () => {
       audio.seek(CHORUS_SEC);
       RPG.unlockAchievement("concert_drop");
-      RPG.unlockArtifact("pyro_voice", true);
       toast("Перемотано к припеву «Днями ночами»");
       track("🔥 Веха 02: нажала «К припеву 01:18»");
     });
@@ -3914,7 +3993,9 @@
 
     // ==================== ВЕХА 03 · BREAKING BAD ====================
     const bbEl = document.getElementById("bb-elements");
+    const bbResetBtn = document.getElementById("bb-reset");
     const picked = new Set();
+    let pickOrder = [];
     ELEMENTS.forEach((el) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "chem-card";
@@ -3922,6 +4003,7 @@
       b.addEventListener("click", () => {
         if (picked.has(el.sym)) return;
         picked.add(el.sym);
+        pickOrder.push(el.sym);
         b.classList.add("is-on");
         audio.chime();
         track(`⚗️ Веха 03: выбрала элемент ${el.sym} (${el.name})`);
@@ -3933,44 +4015,126 @@
         if (picked.size === ELEMENTS.length) {
           document.getElementById("bb-next").classList.remove("hidden");
           const f = document.getElementById("bb-formula");
-          f.textContent = "Tg + Bb + Us → 99.1% [PURE_DECEMBER_2026]";
+          const perfectOrder = pickOrder.join(",") === "Tg,Bb,Us";
+          if (perfectOrder) {
+            f.textContent = "Tg → Bb → Us · 99.1% [ИДЕАЛЬНАЯ ХРОНОЛОГИЯ!]";
+            bbResetBtn.classList.add("hidden");
+            RPG.unlockArtifact("blue_crystal", true);
+          } else {
+            f.textContent = `${pickOrder.join(" → ")} · 99.1% [Для артефакта 💎 нужен порядок Tg → Bb → Us]`;
+            if (!RPG.hasItem("blue_crystal")) bbResetBtn.classList.remove("hidden");
+          }
           f.classList.remove("hidden");
           burst(innerWidth / 2, innerHeight * 0.55, ["#38bdf8", "#10b981", "#fff"], 32);
-          toast("Чистота 99.1% — финал сериала ещё впереди");
-          track("💎 Веха 03: синтез завершён (99.1%)", true);
+          toast(perfectOrder ? "Идеальная чистота 99.1%!" : "Чистота 99.1% — можно идти дальше или переварить по порядку");
+          track(`💎 Веха 03: синтез завершён (${pickOrder.join("→")})`, true);
           RPG.unlockAchievement("pure_alchemy");
-          RPG.unlockArtifact("blue_crystal", true);
         }
       });
       bbEl.appendChild(b);
     });
+    bbResetBtn.addEventListener("click", () => {
+      picked.clear();
+      pickOrder = [];
+      bbEl.querySelectorAll(".chem-card").forEach((c) => c.classList.remove("is-on"));
+      document.getElementById("bb-purity").textContent = "0.0%";
+      document.getElementById("bb-fill").style.width = "0%";
+      document.getElementById("bb-formula").classList.add("hidden");
+      bbResetBtn.classList.add("hidden");
+      toast("Колба очищена: собирай строго Tg → Bb → Us!");
+    });
 
     // ==================== ВЕХА 04 · THE FINALS ====================
-    let cash = 0, cashT = null, cashDone = false;
+    let cash = 0, cashT = null, cashDone = false, lightAmbush = false, lightSaved = false, ambushTimer = null;
     const cBtn = document.getElementById("cashout-btn");
+    const lightUnit = document.getElementById("light-unit");
+    const lightSmall = lightUnit.querySelector("small");
+    const lightStrong = lightUnit.querySelector("strong");
+    const finalsRetry = document.getElementById("finals-retry");
+
+    const clearLightAmbush = () => {
+      clearTimeout(ambushTimer);
+      ambushTimer = null;
+      lightAmbush = false;
+      lightUnit.classList.remove("is-danger");
+      if (!lightSaved) {
+        lightSmall.textContent = "ЖЕНЯ // FRAGGER";
+        lightStrong.textContent = "LIGHT";
+      }
+    };
+
+    const triggerLightAmbush = () => {
+      if (lightAmbush || lightSaved || cashDone || RPG.hasItem("heal_beam")) return;
+      lightAmbush = true;
+      lightUnit.classList.add("is-danger");
+      lightSmall.textContent = "⚠ ФОКУС ПО ЛАЙТУ!";
+      lightStrong.textContent = "НАЖМИ НА КАРТОЧКУ!";
+      audio.note(520, 0.12, "triangle", 0.09, 2000);
+      ambushTimer = setTimeout(() => {
+        if (lightAmbush) {
+          clearLightAmbush();
+          toast("Не успела поймать фокус! Нажми «Повторить замес» после Cashout");
+        }
+      }, 3600);
+    };
+
+    lightUnit.addEventListener("click", () => {
+      if (!lightAmbush || lightSaved) return;
+      clearTimeout(ambushTimer);
+      ambushTimer = null;
+      lightAmbush = false;
+      lightSaved = true;
+      lightUnit.classList.remove("is-danger");
+      lightUnit.classList.add("is-saved");
+      lightSmall.textContent = "CLUTCH SAVE! ✓";
+      lightStrong.textContent = "ЛАЙТ СПАСЁН ♥";
+      const r = lightUnit.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, ["#34d399", "#fbbf24", "#fff"], 34);
+      audio.fanfare();
+      toast("★ CLUTCH SAVE! Луч удержан — артефакт твой!");
+      track("💚 Веха 04: поймала фокус на Лайте (Clutch Save!)", true);
+      RPG.unlockArtifact("heal_beam", true);
+      setCash(100);
+    });
+
     const setCash = (v) => {
       cash = Math.min(100, v);
       document.getElementById("cashout-pct").textContent = `${Math.round(cash)}%`;
       document.getElementById("cashout-fill").style.width = `${cash}%`;
+      if (cash >= 34 && cash < 92) triggerLightAmbush();
       if (cash >= 100 && !cashDone) {
         cashDone = true;
         clearInterval(cashT); cashT = null;
+        clearLightAmbush();
         cBtn.textContent = "CASHOUT COMPLETE ✓";
         cBtn.disabled = true;
         document.getElementById("finals-next").classList.remove("hidden");
+        finalsRetry.classList.toggle("hidden", RPG.hasItem("heal_beam"));
         audio.chime();
         burst(innerWidth / 2, innerHeight * 0.55, ["#f5c518", "#d21f3c", "#fff"], 40);
         toast("Сейф взят. Спасибо за хил, ВиКуська");
         track("💰 Веха 04: вылечила Лайта и забрала Cashout 100%", true);
         RPG.unlockAchievement("top_healer");
-        RPG.unlockArtifact("heal_beam", true);
       }
     };
+    finalsRetry.addEventListener("click", () => {
+      clearInterval(cashT); cashT = null;
+      clearLightAmbush();
+      cash = 0; cashDone = false; lightSaved = false;
+      lightUnit.classList.remove("is-danger", "is-saved");
+      lightSmall.textContent = "ЖЕНЯ // FRAGGER";
+      lightStrong.textContent = "LIGHT";
+      document.getElementById("cashout-pct").textContent = "0%";
+      document.getElementById("cashout-fill").style.width = "0%";
+      cBtn.textContent = "Удерживай: вылечить Лайта и забрать Cashout";
+      cBtn.disabled = false;
+      finalsRetry.classList.add("hidden");
+    });
     cBtn.addEventListener("pointerdown", () => {
       if (cashDone) return;
-      setCash(cash + 22);
+      setCash(cash + 18);
       if (cashT) clearInterval(cashT);
-      cashT = setInterval(() => setCash(cash + 4), 45);
+      cashT = setInterval(() => setCash(cash + 2.8), 45);
     });
     const stopCash = () => { if (cashT) { clearInterval(cashT); cashT = null; } };
     addEventListener("pointerup", stopCash);
@@ -3988,6 +4152,7 @@
 
     let cupState = "idle"; // idle | fight | dead | knockout
     let cupEnergy = 0, cupHitstop = 0, cupShake = 0, cupFlash = 0;
+    let cupParries = 0, cupUlts = 0, cupCheated = false;
     let cupShootT = 0, cupAttackT = 0.85, cupRainT = 1.8, cupBannerT = 0, cupBeamT = 0;
     let cupShots = [], cupHazards = [], cupGhosts = [], cupSparks = [], cupTelegraphs = [], cupPopups = [];
     const cupClouds = [
@@ -4082,6 +4247,7 @@
     function triggerSuper() {
       if (cupState !== "fight" || cupP.ghost || cupEnergy < 3) return;
       if (!cupGodMode) cupEnergy = Math.max(0, cupEnergy - 3);
+      cupUlts += 1;
       syncSuperBtn();
       cupBeamT = 0.65;
       cupHitstop = 0.11;
@@ -4102,7 +4268,8 @@
 
     function startCup() {
       cupState = "fight";
-      cupEnergy = cupGodMode ? 5 : (RPG.hasEquipped("cup_card") ? 1.0 : 0);
+      cupEnergy = cupGodMode ? 5 : (RPG.hasEquipped("cup_card") ? 2.0 : 0);
+      cupParries = 0; cupUlts = 0; cupCheated = cupGodMode;
       cupHitstop = 0; cupShake = 0; cupFlash = 0; cupBeamT = 0;
       cupBannerT = 1.5;
       cupShots = []; cupHazards = []; cupGhosts = []; cupSparks = []; cupTelegraphs = []; cupPopups = [];
@@ -4228,9 +4395,13 @@
       audio.chime();
       fireworks(3);
       toast("A KNOCKOUT! БОСС 2026 повержен. Контракт открыт!");
-      track(`🏆 Cuphead: ПОБЕДА (A KNOCKOUT! HP=${cupP.hp}, Женя=${cupBot.alive ? "жив" : "призрак/потерян"})`, true);
+      track(`🏆 Cuphead: ПОБЕДА (A KNOCKOUT! HP=${cupP.hp}, PARRY=${cupParries}, ULT=${cupUlts}, Женя=${cupBot.alive ? "жив" : "призрак/потерян"})`, true);
       RPG.unlockAchievement("cup_victory");
-      RPG.unlockArtifact("cup_card", true);
+      if (!cupCheated && cupParries >= 2 && cupUlts >= 1) {
+        RPG.unlockArtifact("cup_card", true);
+      } else if (!RPG.hasItem("cup_card")) {
+        toast("Победа! Для 🃏 Золотой карты нужно ≥2 PARRY и ≥1 УЛЬТУ (E) без iddqd", 3400);
+      }
     }
 
     function cupLoop(now) {
@@ -4334,7 +4505,8 @@
               cupShootT -= dt;
               if (cupShootT <= 0) {
                 cupShootT = 0.16;
-                cupShots.push({ x: cupP.x + 14, y: cupP.y - 20 + (Math.random() - 0.5) * 6, vx: 580, vy: 0, dmg: 0.9, col: "#38bdf8" });
+                const dmgMult = RPG.hasEquipped("cup_card") ? 1.15 : 1;
+                cupShots.push({ x: cupP.x + 14, y: cupP.y - 20 + (Math.random() - 0.5) * 6, vx: 580, vy: 0, dmg: 0.9 * dmgMult, col: "#38bdf8" });
               }
             } else if (!cupP.ghostLost) {
               // Настоящий призрак Cuphead плавно улетает вверх — бот бежит по платформам его спасать!
@@ -4402,7 +4574,8 @@
                 cupBot.shootT -= dt;
                 if (cupBot.shootT <= 0) {
                   cupBot.shootT = 0.24;
-                  cupShots.push({ x: cupBot.x + 14, y: cupBot.y - 18, vx: 520, vy: -8, dmg: 0.75, col: "#fbbf24" });
+                  const dmgMult = RPG.hasEquipped("cup_card") ? 1.15 : 1;
+                  cupShots.push({ x: cupBot.x + 14, y: cupBot.y - 18, vx: 520, vy: -8, dmg: 0.75 * dmgMult, col: "#fbbf24" });
                 }
               }
             } else if (!cupBot.ghostLost) {
@@ -4499,6 +4672,7 @@
               cupShake = 1.1;
               cupFlash = 1;
               addCupEnergy(1.0);
+              cupParries += 1;
               cupSpark(cupBot.x, cupBot.y, "#f472b6", 20);
               addCupPopup(cupBot.x, cupBot.y - 20, "REVIVED! +1♠", "#db2777");
               audio.chime();
@@ -4521,6 +4695,7 @@
               if (!cupP.ghost && hz.pink && cupP.parryT > 0 && dp < hz.r + 36) {
                 cupHazards.splice(i, 1);
                 addCupEnergy(1.0);
+                cupParries += 1;
                 cupP.vy = -410; cupP.onGround = false; cupP.parryT = 0;
                 cupHitstop = 0.07; cupShake = 0.85; cupFlash = 0.85;
                 cupSpark(hz.x, hz.y, "#f472b6", 14);
@@ -5441,6 +5616,19 @@
           synthNote(190, t + 0.12, 0.24, "sawtooth", 0.34, 1200, 0, 0, 0.45);
           proDrum("snare", t);
         },
+        blaster() {
+          if (!ensureCtx()) return;
+          const t = ctx.currentTime;
+          synthNote(118, t, 0.24, "sawtooth", 0.22, 1450, 0, 0, 0.18);
+          synthNote(84, t, 0.28, "triangle", 0.24, 700, 0, 0, 0.22);
+          synthNote(560, t, 0.11, "square", 0.08, 3000, 0, 0, 0.12);
+        },
+        saber() {
+          if (!ensureCtx()) return;
+          const t = ctx.currentTime;
+          synthNote(680, t, 0.08, "sawtooth", 0.16, 3600, -10, 0.3, 0.12);
+          synthNote(340, t + 0.04, 0.14, "triangle", 0.18, 2200, 12, -0.3, 0.14);
+        },
         refuse() {
           if (!ensureCtx()) return;
           [293.66, 440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.065, 0.65, 0.18, (i % 2 === 0 ? -0.3 : 0.3)));
@@ -5504,7 +5692,7 @@
           dur: 10.0,
           atkTaunt: "Ты не пройдёшь во вторую фазу!",
           bossLine: "* ХРОНОС-2026: «Последний рубеж! [shake]Попробуй доберись до второй половины боя![/shake]»",
-          saveBtn: "★ Вспомнить объятия%",
+          saveBtn: "★ Вспомнить объятия",
           saveLine: "* Тепло от объятий заполняет комнату — ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!!",
           bossReact: "ЭТО ТЕПЛО! ОНО РАЗГОНЯЕТ МОЮ БУРЮ!!!",
           reactMood: "shock"
@@ -5581,7 +5769,7 @@
       // phase: "dialogue" | "boss_atk" | "player_turn" | "refuse" | "saved_outro"
       let phase = "dialogue";
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
-      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0;
+      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false;
       let atkStep = 0, superFired = 0;
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false, bossStage = 1;
@@ -5791,9 +5979,12 @@
         bossMood = curStage() === 2 ? "angry" : "calm";
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
-        if (savedCount >= 5) {
-          RPG.unlockAchievement("skull_queen");
-          RPG.unlockArtifact("neon_skull", true);
+        if (savedCount >= 5 && !waveDamaged) {
+          const gotAch = RPG.unlockAchievement("skull_queen");
+          const gotArt = RPG.unlockArtifact("neon_skull", true);
+          if (gotAch || gotArt) {
+            track("💀🏆 Asriel: прошла волну Черепов-Бластеров БЕЗ УРОНА (NO-HIT)!", true);
+          }
         }
         syncHUD();
         say(customText || curPhase().bossLine);
@@ -5804,6 +5995,7 @@
         if (!active || phase === "saved_outro") return;
         const p = curPhase();
         transformActive = false;
+        waveDamaged = false;
         phase = "boss_atk";
         waveTimer = 0;
         waveDur = p.dur;
@@ -5843,6 +6035,7 @@
       function triggerRefuse() {
         invuln = 3.2;
         refuseElapsed = 0;
+        waveDamaged = false;
         shake = 1.8;
         phase = "refuse";
         clearBossBubble();
@@ -5884,7 +6077,9 @@
 
       function damagePlayer(amt) {
         if (invuln > 0 || phase !== "boss_atk") return false;
-        hp -= amt;
+        waveDamaged = true;
+        const finalDmg = RPG.hasEquipped("neon_skull") ? Math.max(1, amt - 1) : amt;
+        hp -= finalDmg;
         invuln = 1.05;
         shake = 1.2;
         if (hp <= 0) {
@@ -6629,12 +6824,13 @@
           soulCols.forEach((scol, si) => {
             const side = si < 3 ? -1 : 1;
             const slot = si % 3;
-            const sx = w / 2 + side * (spread * (0.64 + slot * 0.16)) + Math.sin(nowSec * 1.6 + si) * 8;
-            const sy = box.y + 18 + slot * 44 + Math.cos(nowSec * 2.1 + si * 1.3) * 10;
+            const sx = w / 2 + side * (spread * (0.64 + slot * 0.16)) + Math.sin(nowSec * 1.6 + si) * (s2 ? 12 : 8);
+            const sy = box.y + 18 + slot * 44 + Math.cos(nowSec * 2.1 + si * 1.3) * (s2 ? 12 + beatLevel * 8 : 9);
             c.save();
-            c.globalAlpha = s2 ? 0.52 : 0.25;
+            c.globalAlpha = s2 ? (0.55 + beatLevel * 0.25) : 0.25;
             c.fillStyle = scol;
             c.translate(sx, sy);
+            if (s2) c.scale(1.15 + beatLevel * 0.22, 1.15 + beatLevel * 0.22);
             c.beginPath();
             c.moveTo(0, 5);
             c.bezierCurveTo(-7, -1, -6.5, -7, -3, -7);
@@ -6954,8 +7150,9 @@
               if (kDown["KeyS"] || kDown["ArrowDown"]) my += 1;
               if (mx || my) {
                 const norm = mx && my ? 0.7071 : 1;
-                px += mx * norm * 226 * dt;
-                py += my * norm * 226 * dt;
+                const moveSpd = 226 * (1 + (RPG.hasEquipped("barsik_coal") ? 0.08 : 0) + (RPG.hasEquipped("pyro_voice") ? 0.10 : 0));
+                px += mx * norm * moveSpd * dt;
+                py += my * norm * moveSpd * dt;
               }
 
               if (savedCount === PHASES.length - 1) {
@@ -6977,7 +7174,8 @@
               c.fillStyle = "rgba(255,255,255,0.78)";
               c.font = "700 10.5px 'JetBrains Mono', monospace";
               c.textAlign = "center";
-              c.fillText(`АТАКА: ${p.atkName} · ${left}с`, w / 2, box.y - 10);
+              const noHitBadge = (savedCount >= 5 && !waveDamaged) ? " · 💀 NO-HIT" : "";
+              c.fillText(`АТАКА: ${p.atkName} · ${left}с${noHitBadge}`, w / 2, box.y - 10);
             } else if (phase === "player_turn") {
               c.fillStyle = "#facc15";
               c.font = "900 12px 'JetBrains Mono', monospace";
@@ -7027,7 +7225,7 @@
                   if (!sw.burstDone) {
                     sw.burstDone = true;
                     shake = Math.max(shake, 0.9);
-                    AsrielMusic.crack();
+                    AsrielMusic.saber();
                     const midX = rx + rw / 2, midY = ry + rh / 2;
                     for (let k = -2; k <= 2; k++) {
                       const a = (sw.half === "top" ? Math.PI * 0.5 : (sw.half === "bottom" ? -Math.PI * 0.5 : 0)) + k * 0.35;
@@ -7062,7 +7260,18 @@
                   c.fillStyle = Math.floor(sk.warn * 18) % 2 === 0 ? `hsla(${sk.hue}, 95%, 65%, 0.2)` : "rgba(255,255,255,0.1)";
                   if (sk.dir === "down") c.fillRect(sk.x - sk.w / 2, box.y, sk.w, box.h);
                   else c.fillRect(box.x, sk.y - sk.w / 2, box.w, sk.w);
+                  c.strokeStyle = `hsla(${sk.hue}, 95%, 78%, 0.65)`;
+                  c.lineWidth = 1.4;
+                  c.beginPath();
+                  if (sk.dir === "down") { c.moveTo(sk.x, box.y); c.lineTo(sk.x, box.y + box.h); }
+                  else { c.moveTo(box.x, sk.y); c.lineTo(box.x + box.w, sk.y); }
+                  c.stroke();
                 } else {
+                  if (!sk.firedSfx) {
+                    sk.firedSfx = true;
+                    AsrielMusic.blaster();
+                    shake = Math.max(shake, 0.45);
+                  }
                   sk.fire -= dt;
                   const beamAlpha = Math.min(1, sk.fire * 4);
                   c.fillStyle = `hsla(${sk.hue}, 95%, 72%, ${beamAlpha * 0.45})`;
@@ -7168,6 +7377,9 @@
                     else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
                   }
                   c.closePath(); c.fill();
+                  c.scale(0.46, 0.46);
+                  c.fillStyle = "#ffffff";
+                  c.fill();
                   c.restore();
                 } else if (b.saber) {
                   c.fillStyle = `hsl(${b.hue}, 95%, 65%)`;
@@ -7186,7 +7398,7 @@
                   bullets.splice(i, 1);
                   if (b.heal) {
                     const beforeH = hp;
-                    hp = Math.min(maxHp, hp + 4);
+                    hp = Math.min(maxHp, hp + (RPG.hasEquipped("blue_crystal") ? 6 : 4));
                     healGlowT = 0.8;
                     spawnShards(px, py, 6, true);
                     AsrielMusic.healStitch();
@@ -7345,6 +7557,7 @@
           bossStage = 1;
           beatLevel = 0;
           dropFlash = 0;
+          waveDamaged = false;
           flyBlend = 0;
           wasTrackDrop = false;
           trackClock = 0;
@@ -7382,7 +7595,7 @@
             AsrielMusic.start("phase1");
             clearBossBubble();
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-            enterDialogue("* ХРОНОС-2026 преграждает путь в 2027-й! Читай реплики, жми [ПРОБЕЛ] и держись до победы.", () => {
+            enterDialogue("* ХРОНОС-2026 преграждает путь в 2027-й! Покажи РЕШИМОСТЬ жми [ПРОБЕЛ] и держись до победы.", () => {
               startBossAttack();
             }, 300);
             lastT = performance.now();
