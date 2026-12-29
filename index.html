@@ -4014,6 +4014,7 @@
       let ctx = null, dryBus = null, revBus = null, echoBus = null, leadBus = null, timer = null;
       let playing = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
       let bgmEl = null, mediaFailed = false;
+      let bgmAnalyser = null, bgmSource = null, analyserFailed = false, freqBuf = null, prevBass = 0;
 
       const mHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -4487,8 +4488,26 @@
         }
       }
 
+      function attachAnalyser() {
+        if (bgmAnalyser || analyserFailed || !bgmEl || !ctx || location.protocol === "file:") return;
+        try {
+          bgmSource = ctx.createMediaElementSource(bgmEl);
+          bgmAnalyser = ctx.createAnalyser();
+          bgmAnalyser.fftSize = 128;
+          bgmAnalyser.smoothingTimeConstant = 0.68;
+          freqBuf = new Uint8Array(bgmAnalyser.frequencyBinCount);
+          bgmSource.connect(bgmAnalyser);
+          bgmAnalyser.connect(ctx.destination);
+        } catch {
+          analyserFailed = true;
+        }
+      }
+
       function ensureMedia() {
-        if (bgmEl || mediaFailed) return bgmEl;
+        if (bgmEl || mediaFailed) {
+          attachAnalyser();
+          return bgmEl;
+        }
         try {
           bgmEl = new Audio(BOSS_TRACK_URL);
           bgmEl.loop = true;
@@ -4502,6 +4521,7 @@
               timer = setInterval(pump, 18);
             }
           });
+          attachAnalyser();
         } catch {
           mediaFailed = true;
         }
@@ -4571,9 +4591,33 @@
         },
         resume() {
           ensureCtx();
+          attachAnalyser();
           if (playing && mode !== "his_theme" && !mediaFailed && bgmEl && bgmEl.paused) {
             syncMediaPlay();
           }
+        },
+        seek(sec) {
+          const el = ensureMedia();
+          if (el && !mediaFailed) {
+            try { el.currentTime = Math.max(0, sec); } catch {}
+          }
+        },
+        getPulse(nowSec, fallbackBpm = 172) {
+          if (playing && mode !== "his_theme" && bgmAnalyser && freqBuf && bgmEl && !bgmEl.paused) {
+            bgmAnalyser.getByteFrequencyData(freqBuf);
+            let lowSum = 0, totalSum = 0;
+            for (let i = 0; i < 6; i++) lowSum += freqBuf[i];
+            for (let i = 0; i < 18; i++) totalSum += freqBuf[i];
+            const bass = Math.min(1, lowSum / (6 * 225));
+            const energy = Math.min(1, totalSum / (18 * 195));
+            const jump = bass - prevBass;
+            prevBass = bass;
+            return { bass, energy, isDrop: jump > 0.13 && bass > 0.54 };
+          }
+          const beatPhase = (nowSec * fallbackBpm) / 60;
+          const frac = beatPhase - Math.floor(beatPhase);
+          const bass = Math.pow(Math.max(0, 1 - frac * 1.9), 2);
+          return { bass, energy: 0.32 + bass * 0.4, isDrop: false };
         },
         stop() {
           playing = false;
@@ -4760,6 +4804,7 @@
       let atkStep = 0, superFired = 0;
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false;
+      let beatLevel = 0, dropFlash = 0, firstDropSynced = false, stage2DropSynced = false;
       let dialogRevealList = [], typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
       let px = 0, py = 0;
       let bullets = [], beams = [], skullBlasters = [], saberSweeps = [], shards = [], stars = [];
@@ -4994,6 +5039,27 @@
         setBossBubble(p.atkTaunt, "attack", 2.6, p.stage === 2 ? 1.2 : 0.45);
         syncHUD();
         say(`* ${p.atkName} — [WASD / палец] уворачивайся от атаки!`);
+
+        // Синхронизация старта волн с реальными дропами в hopes_and_dreams.m4a!
+        if (savedCount === 0 && !firstDropSynced) {
+          firstDropSynced = true;
+          AsrielMusic.seek(19.55); // ровно за 0.45с до первого взрывного дропа на 00:20.0!
+          schedulePhase(() => {
+            if (active && phase === "boss_atk") {
+              dropFlash = Math.max(dropFlash, 0.95);
+              shake = Math.max(shake, 0.95);
+            }
+          }, 430);
+        } else if (savedCount === 4 && !stage2DropSynced) {
+          stage2DropSynced = true;
+          AsrielMusic.seek(145.0); // ровно за 0.50с до главного кульминационного дропа на 02:25.5!
+          schedulePhase(() => {
+            if (active && phase === "boss_atk") {
+              dropFlash = 1.25;
+              shake = Math.max(shake, 1.85);
+            }
+          }, 480);
+        }
       }
 
       function spawnShards(x, y, count = 7, gold = false) {
@@ -5124,13 +5190,14 @@
             }, 4000);
           });
         } else if (savedCount === 4) {
-          // После 4/8: пробуждение Стадии II + смена саунда на Hopes & Dreams!
+          // После 4/8: уходим в оркестровое затишье трека (02:15) перед главным дропом II стадии (02:25.5)!
           enterDialogue(p.saveLine, () => {
             transformActive = true;
             transformT = 0;
             shake = 2.4;
-            AsrielMusic.setPaused(true);
+            dropFlash = 0.85;
             AsrielMusic.shatter();
+            AsrielMusic.seek(135.2);
             track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (Hopes & Dreams)!", true);
             enterDialogue("* ХРОНОС-2026: «[shake]ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!![/shake]»", () => {
               transformActive = false;
@@ -5656,7 +5723,7 @@
           c.fillStyle = col;
           c.strokeStyle = col;
         }
-        const wingBeat = Math.sin(nowSec * (s2 ? 5.6 : 4.2)) * (s2 ? 0.16 : 0.12);
+        const wingBeat = Math.sin(nowSec * (s2 ? 5.6 : 4.2)) * (s2 ? 0.16 : 0.12) + beatLevel * (s2 ? 0.16 : 0.08);
         const featherCnt = s2 ? 7 : 4;
         [-1, 1].forEach((side) => {
           for (let f = 0; f < featherCnt; f++) {
@@ -5744,7 +5811,29 @@
         const cy = pos.y;
         const baseSc = Math.min(1.16, Math.max(0.68, w / 680), Math.max(0.58, (box.y - 72) / 145));
         const morphBoost = transformActive ? 1 + 0.28 * Math.sin(Math.min(Math.PI, transformT * 2.8)) : 1;
-        const sc = baseSc * (s2 ? 1.14 : 0.94) * morphBoost;
+        const beatBoost = 1 + beatLevel * (s2 ? 0.065 : 0.032) + dropFlash * 0.08;
+        const sc = baseSc * (s2 ? 1.14 : 0.94) * morphBoost * beatBoost;
+
+        // Аура-лучи позади босса под бит и дропы музыки!
+        if (phase !== "refuse" && (beatLevel > 0.35 || dropFlash > 0.06)) {
+          const rays = s2 ? 10 : 6;
+          const rayA = Math.min(0.42, beatLevel * 0.22 + dropFlash * 0.34);
+          c.save();
+          c.translate(cx, cy);
+          for (let r = 0; r < rays; r++) {
+            const ang = (Math.PI * 2 * r) / rays + nowSec * (s2 ? 0.45 : 0.22);
+            c.fillStyle = s2
+              ? `hsla(${(hueBase + r * 36) % 360}, 95%, 70%, ${rayA})`
+              : `rgba(251, 113, 133, ${rayA * 0.65})`;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(Math.cos(ang - 0.07) * (240 + dropFlash * 110), Math.sin(ang - 0.07) * (240 + dropFlash * 110));
+            c.lineTo(Math.cos(ang + 0.07) * (240 + dropFlash * 110), Math.sin(ang + 0.07) * (240 + dropFlash * 110));
+            c.closePath();
+            c.fill();
+          }
+          c.restore();
+        }
 
         // Волна трансформации при переходе во 2-ю стадию (вспышка + расширение крыльев!)
         if (transformActive) {
@@ -5989,37 +6078,50 @@
 
           // Фон: в Стадии I глубокий космический горизонт, в Стадии II — фирменная радужная мозаика Undertale!
           const s2Bg = curStage() === 2 || transformActive;
+          const pulse = AsrielMusic.getPulse(nowSec, s2Bg ? 172 : 156);
+          beatLevel = Math.max(beatLevel * 0.86, pulse.bass);
+          if (pulse.isDrop) dropFlash = Math.max(dropFlash, 0.38);
+          if (dropFlash > 0) dropFlash = Math.max(0, dropFlash - dt * 2.1);
+
           c.fillStyle = phase === "refuse" ? "#010103" : (s2Bg ? "#04020a" : "#050208");
           c.fillRect(0, 0, w, h);
 
           if (phase !== "refuse" && s2Bg) {
-            // Радужная волновая мозаика из ромбов позади босса (Undertale Hopes & Dreams / Angel of Death!)
+            // Радужная волновая мозаика из ромбов позади босса — пульсирует под дропы и бас!
             const tile = 68;
             const rows = Math.ceil((box.y + 40) / tile) + 1;
             const cols = Math.ceil(w / tile) + 2;
-            const shiftY = (nowSec * 18) % tile;
+            const shiftY = (nowSec * (18 + beatLevel * 22)) % tile;
+            const tileSpan = tile * (0.44 + beatLevel * 0.09 + dropFlash * 0.1);
             for (let r = -1; r < rows; r++) {
               for (let cl = -1; cl < cols; cl++) {
                 const tx = cl * tile + (r % 2) * (tile * 0.5);
                 const ty = r * tile + shiftY;
                 const hue = (nowSec * 52 + cl * 28 + r * 36) % 360;
-                const pulse = 0.09 + 0.07 * Math.sin(nowSec * 2.6 + cl * 0.7 - r * 0.5);
-                c.fillStyle = `hsla(${hue}, 82%, 52%, ${phase === "saved_outro" ? pulse * 0.45 : pulse})`;
+                const glow = 0.07 + 0.06 * Math.sin(nowSec * 2.6 + cl * 0.7 - r * 0.5) + beatLevel * 0.14 + dropFlash * 0.2;
+                c.fillStyle = `hsla(${hue}, 84%, 56%, ${phase === "saved_outro" ? glow * 0.45 : glow})`;
                 c.beginPath();
-                c.moveTo(tx, ty - tile * 0.48);
-                c.lineTo(tx + tile * 0.48, ty);
-                c.lineTo(tx, ty + tile * 0.48);
-                c.lineTo(tx - tile * 0.48, ty);
+                c.moveTo(tx, ty - tileSpan);
+                c.lineTo(tx + tileSpan, ty);
+                c.lineTo(tx, ty + tileSpan);
+                c.lineTo(tx - tileSpan, ty);
                 c.closePath();
                 c.fill();
               }
             }
           }
 
+          if (dropFlash > 0.05 && phase !== "refuse") {
+            c.fillStyle = s2Bg
+              ? `hsla(${(nowSec * 140) % 360}, 90%, 72%, ${Math.min(0.24, dropFlash * 0.18)})`
+              : `rgba(255, 255, 255, ${Math.min(0.18, dropFlash * 0.14)})`;
+            c.fillRect(0, 0, w, h);
+          }
+
           const gridStep = 44;
           const scroll = (nowSec * (s2Bg ? 36 : 18)) % gridStep;
           c.lineWidth = 1;
-          const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (s2Bg ? 0.14 : 0.14));
+          const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (0.11 + beatLevel * 0.12 + dropFlash * 0.14));
           for (let gx = -gridStep; gx < w + gridStep; gx += gridStep) {
             c.strokeStyle = s2Bg
               ? `hsla(${(nowSec * 65 + gx * 0.25) % 360}, 78%, 56%, ${gridAlpha})`
@@ -6033,11 +6135,12 @@
             c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke();
           }
 
+          const starBoost = 1 + beatLevel * 1.5 + dropFlash * 1.8;
           for (const st of stars) {
-            st.y += st.sp * dt;
+            st.y += st.sp * starBoost * dt;
             if (st.y > h) { st.y = -4; st.x = Math.random() * w; }
             c.fillStyle = s2Bg && phase !== "refuse"
-              ? `hsla(${(nowSec * 90 + st.x) % 360}, 90%, 75%, ${st.a * 0.8})`
+              ? `hsla(${(nowSec * 90 + st.x) % 360}, 90%, 75%, ${st.a * (0.75 + beatLevel * 0.25)})`
               : `rgba(255,255,255,${phase === "refuse" ? st.a * 0.2 : st.a})`;
             c.fillRect(st.x, st.y, st.s, st.s);
           }
@@ -6453,6 +6556,10 @@
           bossAnimT = 0;
           transformT = 0;
           transformActive = false;
+          beatLevel = 0;
+          dropFlash = 0;
+          firstDropSynced = false;
+          stage2DropSynced = false;
           onDialogueDone = null;
           typingDone = true;
           bullets = [];
