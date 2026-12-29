@@ -4822,7 +4822,7 @@
       let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0;
       let atkStep = 0, superFired = 0;
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
-      let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false;
+      let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false, bossStage = 1;
       let beatLevel = 0, dropFlash = 0, flyBlend = 0, wasTrackDrop = false, trackClock = 0;
       let mosaicY = 0, mosaicBeat = 0, mosaicWrapHue = 0, gridScroll = 0;
       let dialogRevealList = [], typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
@@ -4967,7 +4967,7 @@
       }
 
       function curStage() {
-        return savedCount < 4 ? 1 : 2;
+        return bossStage;
       }
 
       function curDreamAct() {
@@ -5189,8 +5189,9 @@
             }, 4000);
           });
         } else if (savedCount === 4) {
-          // После 4/8: пробуждение Стадии II — музыка продолжает играть без перемотки!
+          // После 4/8: пробуждение Стадии II начинается именно в момент реплики «ХВАТИТ!!»
           enterDialogue(p.saveLine, () => {
+            bossStage = 2;
             transformActive = true;
             transformT = 0;
             shake = 2.4;
@@ -6579,6 +6580,7 @@
           bossAnimT = 0;
           transformT = 0;
           transformActive = false;
+          bossStage = 1;
           beatLevel = 0;
           dropFlash = 0;
           flyBlend = 0;
