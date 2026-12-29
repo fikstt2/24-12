@@ -3114,7 +3114,7 @@
         name: "Синий кристалл 99.1%",
         desc: "Идеальный синтез Хайзенберга, собранный в точном порядке нашего декабря.",
         hint: "Веха 03: собери элементы Breaking Bad строго по хронологии — Tg → Bb → Us.",
-        effectText: "+20 Синхрон · +12 Харизма · Ледяное сияние + зелёные сферы хилят +6 HP вместо +4",
+        effectText: "+20 Синхрон · +12 Харизма · Ледяное сияние + +0.35с неуязвимости после удара в финале",
         bonus: { sync: 20, charisma: 12 }
       },
       {
@@ -5778,7 +5778,7 @@
       let dialogRevealList = [], typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
       let px = 0, py = 0;
       let bullets = [], beams = [], skullBlasters = [], saberSweeps = [], shards = [], stars = [];
-      let atkTimer = 0.5, waveTimer = 0, waveDur = 9.0, healSpawnT = 2.0;
+      let atkTimer = 0.5, waveTimer = 0, waveDur = 9.0;
       const box = { x: 0, y: 0, w: 340, h: 178 };
       const kDown = {};
       let ptrActive = false, lastPtrX = 0, lastPtrY = 0;
@@ -6002,7 +6002,6 @@
         atkTimer = 0.25;
         atkStep = 0;
         superFired = 0;
-        healSpawnT = 2.6;
         bullets = [];
         beams = [];
         skullBlasters = [];
@@ -6080,7 +6079,7 @@
         waveDamaged = true;
         const finalDmg = RPG.hasEquipped("neon_skull") ? Math.max(1, amt - 1) : amt;
         hp -= finalDmg;
-        invuln = 1.05;
+        invuln = RPG.hasEquipped("blue_crystal") ? 1.4 : 1.05;
         shake = 1.2;
         if (hp <= 0) {
           hp = 0;
@@ -6180,16 +6179,6 @@
 
       function spawnPattern(dt, nowSec) {
         atkTimer -= dt;
-        healSpawnT -= dt;
-        if (healSpawnT <= 0) {
-          healSpawnT = 2.9;
-          bullets.push({
-            x: box.x + 30 + Math.random() * (box.w - 60),
-            y: box.y - 16,
-            vx: 0, vy: 82, sway: 44, swayPhase: Math.random() * 6,
-            r: 7.5, heal: true
-          });
-        }
         if (atkTimer > 0) return;
 
         // ХОРЕОГРАФИЯ 8 РАЗНЫХ АТАК (4 НА СТАДИЮ I + 4 НА СТАДИЮ II)!
@@ -7361,11 +7350,7 @@
                   continue;
                 }
 
-                if (b.heal) {
-                  c.fillStyle = "#34d399";
-                  c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fill();
-                  c.strokeStyle = "#ecfdf5"; c.lineWidth = 1.4; c.stroke();
-                } else if (b.star) {
+                if (b.star) {
                   c.save();
                   c.translate(b.x, b.y);
                   c.rotate(nowSec * 6);
@@ -7397,16 +7382,7 @@
                 const distP = Math.hypot(b.x - px, b.y - py);
                 if (phase === "boss_atk" && distP < b.r + 6.5) {
                   bullets.splice(i, 1);
-                  if (b.heal) {
-                    const beforeH = hp;
-                    hp = Math.min(maxHp, hp + (RPG.hasEquipped("blue_crystal") ? 6 : 4));
-                    healGlowT = 0.8;
-                    spawnShards(px, py, 6, true);
-                    AsrielMusic.healStitch();
-                    if (hp > beforeH) syncHUD();
-                  } else {
-                    if (damagePlayer(4)) break;
-                  }
+                  if (damagePlayer(4)) break;
                 }
               }
             } finally { c.restore(); }
