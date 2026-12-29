@@ -4824,6 +4824,7 @@
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false;
       let beatLevel = 0, dropFlash = 0, flyBlend = 0, wasTrackDrop = false, trackClock = 0;
+      let mosaicY = 0, mosaicBeat = 0, mosaicWrapHue = 0, gridScroll = 0;
       let dialogRevealList = [], typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
       let px = 0, py = 0;
       let bullets = [], beams = [], skullBlasters = [], saberSweeps = [], shards = [], stars = [];
@@ -6096,27 +6097,32 @@
 
           const pulse = AsrielMusic.getPulse(nowSec, s2Bg ? 172 : 156);
           beatLevel = Math.max(beatLevel * 0.86, pulse.bass);
-          if (pulse.isDrop) dropFlash = Math.max(dropFlash, 0.38);
-          if (dropFlash > 0) dropFlash = Math.max(0, dropFlash - dt * 2.1);
+          mosaicBeat += (beatLevel - mosaicBeat) * Math.min(1, dt * 5.0);
+          if (pulse.isDrop) dropFlash = Math.max(dropFlash, 0.34);
+          if (dropFlash > 0) dropFlash = Math.max(0, dropFlash - dt * 1.9);
 
           c.fillStyle = phase === "refuse" ? "#010103" : (rainbowBg ? "#04020a" : "#050208");
           c.fillRect(0, 0, w, h);
 
           if (phase !== "refuse" && rainbowBg) {
-            // Радужная волновая мозаика из ромбов позади босса — зажигается на дропе трека и во II стадии!
+            // Радужная мозаика плавно стекает до самого низа экрана без рывков и перескоков!
             const mix = s2Bg ? 1 : flyBlend;
             const tile = 68;
-            const rows = Math.ceil((box.y + 40) / tile) + 1;
+            mosaicY += (28 + mosaicBeat * 12) * dt;
+            if (mosaicY >= tile * 2) {
+              mosaicY -= tile * 2;
+              mosaicWrapHue = (mosaicWrapHue - 72 + 360) % 360;
+            }
+            const rows = Math.ceil(h / tile) + 2;
             const cols = Math.ceil(w / tile) + 2;
-            const shiftY = (nowSec * (18 + beatLevel * 22)) % tile;
-            const tileSpan = tile * (0.44 + beatLevel * 0.09 + dropFlash * 0.1);
-            for (let r = -1; r < rows; r++) {
+            const tileSpan = tile * (0.43 + mosaicBeat * 0.055 + dropFlash * 0.05);
+            for (let r = -2; r < rows; r++) {
               for (let cl = -1; cl < cols; cl++) {
-                const tx = cl * tile + (r % 2) * (tile * 0.5);
-                const ty = r * tile + shiftY;
-                const hue = (nowSec * 52 + cl * 28 + r * 36) % 360;
-                const glow = (0.07 + 0.06 * Math.sin(nowSec * 2.6 + cl * 0.7 - r * 0.5) + beatLevel * 0.14 + dropFlash * 0.2) * mix;
-                c.fillStyle = `hsla(${hue}, 84%, 56%, ${phase === "saved_outro" ? glow * 0.45 : glow})`;
+                const tx = cl * tile + (Math.abs(r) % 2) * (tile * 0.5);
+                const ty = r * tile + mosaicY;
+                const hue = ((nowSec * 48 + cl * 28 + r * 36 + mosaicWrapHue) % 360 + 360) % 360;
+                const glow = (0.06 + 0.05 * Math.sin(nowSec * 2.2 + cl * 0.65 - (ty / tile) * 0.45) + mosaicBeat * 0.1 + dropFlash * 0.14) * mix;
+                c.fillStyle = `hsla(${hue}, 82%, 56%, ${phase === "saved_outro" ? glow * 0.45 : glow})`;
                 c.beginPath();
                 c.moveTo(tx, ty - tileSpan);
                 c.lineTo(tx + tileSpan, ty);
@@ -6136,16 +6142,16 @@
           }
 
           const gridStep = 44;
-          const scroll = (nowSec * (rainbowBg ? 36 : 18)) % gridStep;
+          gridScroll = (gridScroll + (rainbowBg ? 30 : 16) * dt) % gridStep;
           c.lineWidth = 1;
-          const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (0.11 + beatLevel * 0.12 + dropFlash * 0.14));
+          const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (0.11 + mosaicBeat * 0.1 + dropFlash * 0.12));
           for (let gx = -gridStep; gx < w + gridStep; gx += gridStep) {
             c.strokeStyle = rainbowBg
               ? `hsla(${(nowSec * 65 + gx * 0.25) % 360}, 78%, 56%, ${gridAlpha})`
               : `rgba(192, 60, 120, ${gridAlpha})`;
             c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + (gx - w / 2) * 0.25, h); c.stroke();
           }
-          for (let gy = scroll; gy < h; gy += gridStep) {
+          for (let gy = gridScroll; gy < h; gy += gridStep) {
             c.strokeStyle = rainbowBg
               ? `hsla(${(nowSec * 70 + gy * 0.4) % 360}, 82%, 60%, ${gridAlpha})`
               : `rgba(168, 42, 92, ${gridAlpha})`;
@@ -6578,6 +6584,10 @@
           flyBlend = 0;
           wasTrackDrop = false;
           trackClock = 0;
+          mosaicY = 0;
+          mosaicBeat = 0;
+          mosaicWrapHue = 0;
+          gridScroll = 0;
           onDialogueDone = null;
           typingDone = true;
           bullets = [];
