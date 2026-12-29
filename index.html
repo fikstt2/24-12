@@ -6494,26 +6494,33 @@
           atkTimer = 1.05;
           atkStep += 1;
         } else {
-          // 8/8 · HYPER GONER: всё расширяется на экран, а Хронос превращается в череп-пылесос в центре!
-          if (waveTimer >= waveDur - 0.9) {
+          // 8/8 · HYPER GONER: 360° кольца со всех 4 сторон с вращающимися коридорами для уворота!
+          if (waveTimer >= waveDur - 1.1) {
             atkTimer = 99;
             return;
           }
-          atkTimer = 0.24;
-          const yWave = box.y + box.h * (0.5 + 0.38 * Math.sin(nowSec * 2.6));
-          const hue = (nowSec * 190) % 360;
-          if (atkStep % 2 === 0) AsrielMusic.bullet();
-          bullets.push({
-            x: box.x - 16, y: yWave, vx: 120, vy: 0,
-            r: 8.5, star: true, vortex: true, spin: 1, hue, splitY: 0
-          });
-          bullets.push({
-            x: box.x + box.w + 16, y: box.y + box.h - (yWave - box.y), vx: -120, vy: 0,
-            r: 8.5, star: true, vortex: true, spin: -1, hue: (hue + 180) % 360, splitY: 0
-          });
-          if (atkStep % 8 === 4 && waveTimer > 1.4 && waveTimer < waveDur - 1.8) {
-            const leftFlank = atkStep % 16 === 4;
-            addSkull(leftFlank ? box.x + 56 : box.x + box.w - 56, box.y - 34, "down", (hue + 90) % 360, 32, 0.85);
+          atkTimer = 0.56;
+          const cxV = box.x + box.w * 0.5, cyV = box.y + box.h * 0.40 + 18;
+          const rxV = box.w * 0.5 + 14, ryV = box.h * 0.54 + 14;
+          const spinDir = waveTimer < 6.0 ? 1 : -1;
+          const totalSlots = 15;
+          const phaseRot = (atkStep * 0.24 * spinDir) + Math.PI * 0.5;
+          const baseHue = (nowSec * 175) % 360;
+          AsrielMusic.bullet();
+          for (let s = 0; s < totalSlots; s++) {
+            // 3 широких коридора для уворота по кругу (пропускаем слоты 3,4 в каждой пятёрке)
+            if (s % 5 >= 3) continue;
+            const ang = phaseRot + (Math.PI * 2 * s) / totalSlots;
+            const ox = Math.cos(ang) * rxV;
+            const oy = Math.sin(ang) * ryV;
+            const startDist = Math.hypot(ox, oy) || 1;
+            bullets.push({
+              x: cxV + ox, y: cyV + oy,
+              vx: 0, vy: 0,
+              homeSpd: Math.max(92, startDist / 1.85),
+              r: 8.0, star: true, vortex: true, spin: spinDir,
+              hue: (baseHue + s * 24) % 360, splitY: 0
+            });
           }
           atkStep += 1;
         }
@@ -7607,9 +7614,9 @@
                     bullets.splice(i, 1);
                     continue;
                   }
-                  const spV = 185 + Math.min(1, waveTimer / 2.5) * 70;
-                  b.vx = (dxV / distV) * spV - (dyV / distV) * (24 * (b.spin || 1));
-                  b.vy = (dyV / distV) * spV + (dxV / distV) * (24 * (b.spin || 1));
+                  const spV = b.homeSpd || (185 + Math.min(1, waveTimer / 2.5) * 70);
+                  b.vx = (dxV / distV) * spV - (dyV / distV) * (20 * (b.spin || 1));
+                  b.vy = (dyV / distV) * spV + (dxV / distV) * (20 * (b.spin || 1));
                 }
                 if (b.sway) {
                   b.swayPhase += dt * 4;
@@ -7655,7 +7662,7 @@
                   bullets.splice(i, 1);
                   continue;
                 }
-                const cullPad = b.megaStar ? 85 : 50;
+                const cullPad = b.vortex ? 260 : (b.megaStar ? 85 : 50);
                 if (b.x < box.x - cullPad || b.x > box.x + box.w + cullPad || b.y < box.y - cullPad || b.y > box.y + box.h + cullPad) {
                   bullets.splice(i, 1);
                   continue;
