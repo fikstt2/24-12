@@ -6499,17 +6499,17 @@
             atkTimer = 99;
             return;
           }
-          atkTimer = 0.56;
+          atkTimer = 0.48;
           const cxV = box.x + box.w * 0.5, cyV = box.y + box.h * 0.40 + 18;
           const rxV = box.w * 0.5 + 14, ryV = box.h * 0.54 + 14;
           const spinDir = waveTimer < 6.0 ? 1 : -1;
-          const totalSlots = 15;
-          const phaseRot = (atkStep * 0.24 * spinDir) + Math.PI * 0.5;
+          const totalSlots = 20;
+          const phaseRot = (atkStep * 0.27 * spinDir) + Math.PI * 0.5 + 0.28;
           const baseHue = (nowSec * 175) % 360;
           AsrielMusic.bullet();
           for (let s = 0; s < totalSlots; s++) {
-            // 3 широких коридора для уворота по кругу (пропускаем слоты 3,4 в каждой пятёрке)
-            if (s % 5 >= 3) continue;
+            // 4 чётких узких коридора по кругу (пропускаем 1 слот из 5: зазор ~36° вместо 72°)
+            if (s % 5 === 4) continue;
             const ang = phaseRot + (Math.PI * 2 * s) / totalSlots;
             const ox = Math.cos(ang) * rxV;
             const oy = Math.sin(ang) * ryV;
@@ -6517,9 +6517,9 @@
             bullets.push({
               x: cxV + ox, y: cyV + oy,
               vx: 0, vy: 0,
-              homeSpd: Math.max(92, startDist / 1.85),
+              homeSpd: Math.max(106, startDist / 1.58),
               r: 8.0, star: true, vortex: true, spin: spinDir,
-              hue: (baseHue + s * 24) % 360, splitY: 0
+              hue: (baseHue + s * 18) % 360, splitY: 0
             });
           }
           atkStep += 1;
