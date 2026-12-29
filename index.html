@@ -3276,7 +3276,8 @@
       { id: "poe_crafter", open: false, icon: "📿", title: "Крафт века", desc: "Найти в консоли >_ секретный амулет, который Женя докрафтил 27 декабря (команда amulet)." },
       { id: "skull_queen", open: false, icon: "💀", title: "Королева черепов", desc: "Пережить атаку Космических Черепов-Бластеров без урона" },
       { id: "secret_names", open: false, icon: "🔑", title: "Ключ от сердечка", desc: "Ввести одно из наших тайных слов в консоли >_." },
-      { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 8 воспоминаний в финальной битве!" }
+      { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 8 воспоминаний в финальной битве!" },
+      { id: "asriel_nodeath", open: false, icon: "🛡️", title: "Несгибаемое сердце", desc: "Одолеть Хроноса-2026 ни разу не упав до 0 HP (без раскола сердца)." }
     ];
 
     const RPG = {
@@ -6044,7 +6045,7 @@
       // phase: "dialogue" | "boss_atk" | "player_turn" | "refuse" | "saved_outro"
       let phase = "dialogue", selectedAct = 0;
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
-      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false, hyperBoxBlend = 0, introT = 0, introFlashDone = false;
+      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false, refusedThisRun = false, hyperBoxBlend = 0, introT = 0, introFlashDone = false;
       let atkStep = 0, superFired = 0;
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false, bossStage = 1;
@@ -6333,6 +6334,7 @@
         invuln = 3.2;
         refuseElapsed = 0;
         waveDamaged = false;
+        refusedThisRun = true;
         hyperBoxBlend = 0;
         shake = 1.8;
         phase = "refuse";
@@ -6439,6 +6441,10 @@
               curtainEl.classList.add("is-visible");
               launchGrandShow();
               RPG.unlockAchievement("asriel_2027");
+              if (!refusedThisRun) {
+                RPG.unlockAchievement("asriel_nodeath");
+                track("🛡️ Секретная ачивка: победила Хроноса-2026 без единой смерти!", true);
+              }
               RPG.unlockArtifact("hopes_star", true);
               track("🌈 ФИНАЛ ПОЛУНОЧИ: 2026 СПАСЁН! Получена «Звезда Надёжд и Мечтаний»!", true);
             }, 4000);
@@ -8072,6 +8078,7 @@
           beatLevel = 0;
           dropFlash = 0;
           waveDamaged = false;
+          refusedThisRun = false;
           hyperBoxBlend = 0;
           introT = 0;
           introFlashDone = false;
