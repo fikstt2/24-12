@@ -4539,6 +4539,12 @@
           synthNote(920, t, 0.055, "square", 0.12, 3400, -18, 0, 0.2);
           synthNote(610, t + 0.035, 0.07, "square", 0.11, 2800, 14, 0, 0.2);
         },
+        hit() {
+          if (!ensureCtx()) return;
+          const t = ctx.currentTime;
+          synthNote(175, t, 0.09, "sawtooth", 0.22, 950, 0, 0, 0.14);
+          synthNote(110, t + 0.03, 0.11, "square", 0.16, 650, 0, 0, 0.16);
+        },
         shatter() {
           if (!ensureCtx()) return;
           const t = ctx.currentTime;
@@ -4688,7 +4694,7 @@
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
       let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0;
       let atkStep = 0, superFired = 0;
-      let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0;
+      let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false;
       let dialogRevealList = [], typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
       let px = 0, py = 0;
@@ -4698,7 +4704,9 @@
       const kDown = {};
       let ptrActive = false, lastPtrX = 0, lastPtrY = 0;
 
-      function setBossBubble(text, mood = "attack", dur = 4.2, textShake = 0) {
+      function setBossBubble(text, mood = "attack", dur = 2.8, textShake = 0) {
+        clearTimeout(bubbleDelayTimer);
+        bubbleDelayTimer = null;
         bossBubbleText = text || "";
         bossBubbleTimer = dur;
         bossBubbleMax = dur;
@@ -4708,6 +4716,8 @@
       }
 
       function clearBossBubble() {
+        clearTimeout(bubbleDelayTimer);
+        bubbleDelayTimer = null;
         bossBubbleText = "";
         bossBubbleTimer = 0;
         bossBubbleMax = 0;
@@ -4823,6 +4833,7 @@
         }
         const cb = onDialogueDone;
         onDialogueDone = null;
+        clearBossBubble();
         if (cb) cb();
       }
 
@@ -4916,7 +4927,7 @@
         invuln = Math.max(invuln, 0.7);
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
-        setBossBubble(p.atkTaunt, "attack", Math.max(4.0, p.dur * 0.74), p.stage === 2 ? 1.25 : 0.45);
+        setBossBubble(p.atkTaunt, "attack", 2.6, p.stage === 2 ? 1.2 : 0.45);
         syncHUD();
         say(`* ${p.atkName} — [WASD / палец] уворачивайся от атаки!`);
       }
@@ -4943,6 +4954,7 @@
         refuseElapsed = 0;
         shake = 1.8;
         phase = "refuse";
+        clearBossBubble();
         bullets = [];
         beams = [];
         skullBlasters = [];
@@ -4960,10 +4972,10 @@
           shake = 2.0;
         }, 450);
 
-        // 1.35с — появляется надпись «Но сердце отказалось разбиваться», половинки вспыхивают золотом и стягиваются!
+        // 1.35с — появляется надпись «Но сердце ВиКуськи отказалось разбиваться», половинки вспыхивают золотом и стягиваются!
         schedulePhase(() => {
           AsrielMusic.refuse();
-          say("* Но сердце отказалось разбиваться.");
+          say("* Но сердце ВиКуськи отказалось разбиваться. ♥");
         }, 1350);
 
         // 2.55с — сердце соединилось целиком, можно читать и нажимать Пробел!
@@ -5024,12 +5036,14 @@
         AsrielMusic.saveBell();
         shake = 0.95;
         track(`★ Asriel SAVE #${savedCount}/${PHASES.length} (${p.key})`, true);
-        setBossBubble(p.bossReact || "Кх…", p.reactMood || "shock", 999, savedCount === PHASES.length ? 1.15 : 1.35);
+        clearBossBubble();
+        bossMood = p.reactMood || "shock";
+        bossAnimT = 1.0;
 
         if (savedCount >= PHASES.length) {
           enterDialogue(p.saveLine, () => {
             phase = "saved_outro";
-            setBossBubble("Берегите друг друга в 2027-м ♥", "smile", 999, 0);
+            setBossBubble("Берегите друг друга в 2027-м ♥", "smile", 3.6, 0);
             syncHUD();
             AsrielMusic.setMode("his_theme");
             say("* «Прости, что не хотел отпускать ваш декабрь… С Новым 2027 годом, ВиКуська и Женя ♥»");
@@ -5059,13 +5073,18 @@
               AsrielMusic.setMode("phase2");
               startBossAttack();
             }, 250);
-            setBossBubble("ХВАТИТ!! УЗРИ МОЮ ИСТИННУЮ ФОРМУ!!", "angry", 999, 1.85);
+            setBossBubble("ХВАТИТ!! УЗРИ МОЮ ИСТИННУЮ ФОРМУ!!", "angry", 3.4, 1.8);
           });
         } else {
           enterDialogue(p.saveLine, () => {
             startBossAttack();
           });
         }
+        bubbleDelayTimer = schedulePhase(() => {
+          if (phase === "dialogue") {
+            setBossBubble(p.bossReact || "Кх…", p.reactMood || "shock", 3.2, savedCount === PHASES.length ? 1.15 : 1.35);
+          }
+        }, 420);
       }
 
       function addSkull(x, y, dir, hue, w = 34, warn = 0.76) {
@@ -5299,7 +5318,7 @@
         const midY = Math.max(122, Math.min(box.y - 84, (availTop + box.y) * 0.46));
         const baseCx = (bubbleOpen && w < 560) ? Math.max(78, w * 0.29) : w / 2;
         if (!s2 || phase === "saved_outro") {
-          return { x: baseCx, y: midY + Math.sin(tSec * 2.2) * 5 };
+          return { x: baseCx + Math.sin(tSec * 1.4) * 10, y: midY + Math.sin(tSec * 2.8) * 7 };
         }
         const ampScale = transformActive ? Math.min(1, transformT * 0.9) : 1;
         const ampX = (w < 560 ? Math.min(28, w * 0.055) : Math.min(92, w * 0.145)) * ampScale;
@@ -5354,37 +5373,37 @@
         const recoil = bossAnimT > 0 && (bossMood === "shock" || bossMood === "angry");
 
         [-1, 1].forEach((side) => {
-          let hx = side * (s2 ? 48 : 38);
-          let hy = 16 + Math.sin(nowSec * 3.4 + side) * 3;
+          let hx = side * (s2 ? 48 : 40) + Math.cos(nowSec * 3.2 + side) * 4;
+          let hy = 12 + Math.sin(nowSec * 3.8 + side) * 7;
           if (phase === "saved_outro") {
             hx = side * 36;
-            hy = 26 + Math.sin(nowSec * 2 + side) * 2;
+            hy = 26 + Math.sin(nowSec * 2 + side) * 3;
           } else if (recoil) {
-            hx = side * (s2 ? 56 : 44);
-            hy = 4 - bossAnimT * 10;
+            hx = side * (s2 ? 56 : 46);
+            hy = 2 - bossAnimT * 10 + Math.sin(nowSec * 7 + side) * 4;
           } else if (transformActive) {
-            hx = side * (56 + Math.sin(transformT * 8) * 6);
-            hy = -16 - Math.sin(transformT * 5) * 6;
+            hx = side * (56 + Math.sin(transformT * 8) * 7);
+            hy = -16 - Math.sin(transformT * 5) * 7;
           } else if (isSaber) {
-            hx = side * (slashing ? 56 : 50);
-            hy = slashing ? 24 : 2 + Math.sin(nowSec * 7 + side) * 6;
+            hx = side * (slashing ? 58 : 50);
+            hy = slashing ? 24 : -2 + Math.sin(nowSec * 7 + side) * 8;
           } else if (isShock) {
             if (side > 0) {
               hx = 46;
-              hy = (lightningFire ? -34 : -24) + Math.sin(nowSec * 12) * 4;
+              hy = (lightningFire ? -34 : -22) + Math.sin(nowSec * 12) * 5;
             } else {
               hx = -42;
-              hy = 22;
+              hy = 18 + Math.cos(nowSec * 6) * 6;
             }
           } else if (isStars) {
-            hx = side * (52 + Math.sin(nowSec * 4.5 + side) * 7);
-            hy = -18 + Math.cos(nowSec * 4.5) * 6;
+            hx = side * (52 + Math.sin(nowSec * 4.5 + side) * 8);
+            hy = -18 + Math.cos(nowSec * 4.5) * 8;
           } else if (isSkulls) {
             hx = side * 56;
-            hy = 6 + Math.sin(nowSec * 6 + side * 2) * 5;
+            hy = 6 + Math.sin(nowSec * 6 + side * 2) * 8;
           } else if (atkPhase) {
-            hx = side * (46 + Math.sin(nowSec * 5 + side) * 6);
-            hy = 6 + Math.cos(nowSec * 5 + side) * 8;
+            hx = side * (48 + Math.sin(nowSec * 5.2 + side) * 8);
+            hy = 4 + Math.cos(nowSec * 5.2 + side) * 11;
           }
 
           // Рукав мантии от плеча к кисти
@@ -5480,13 +5499,14 @@
         const bh = Math.round(lines.length * lineH + padY * 2);
 
         const putLeft = bossX > w * 0.56 && w >= 560;
-        let bx = putLeft ? Math.round(bossX - 74 - bw) : Math.round(bossX + 74);
+        let bx = putLeft ? Math.round(bossX - 96 - bw) : Math.round(bossX + 96);
         bx = Math.max(12, Math.min(w - bw - 12, bx));
-        let by = Math.round(bossY - bh * 0.55 - 8);
+        let by = Math.round(bossY - bh * 0.65 - 12);
         by = Math.max(58, Math.min(Math.max(60, boxY - bh - 18), by));
 
-        const fadeA = bossBubbleMax > 100 ? 1 : Math.min(1, bossBubbleTimer * 3.5);
-        c.globalAlpha = fadeA;
+        const fadeIn = bossBubbleMax > 0 ? Math.min(1, (bossBubbleMax - bossBubbleTimer) * 7 + 0.2) : 1;
+        const fadeA = Math.min(fadeIn, bossBubbleTimer / 0.35, 1);
+        c.globalAlpha = Math.max(0, fadeA);
 
         // Хвостик пузыря к голове босса
         const tailOnLeft = bx + bw * 0.5 > bossX;
@@ -5630,8 +5650,8 @@
           c.restore();
         }
 
-        // Крылья: в Стадии I скромные багровые, в Стадии II гигантские крылья Бога Гиперсмерти!
-        const wingBeat = Math.sin(nowSec * (s2 ? 5.6 : 3.0)) * (s2 ? 0.16 : 0.07);
+        // Крылья: в Стадии I выразительные багровые, в Стадии II гигантские крылья Бога Гиперсмерти!
+        const wingBeat = Math.sin(nowSec * (s2 ? 5.8 : 4.2)) * (s2 ? 0.17 : 0.13);
         [-1, 1].forEach((side) => {
           const cnt = s2 ? 5 : 3;
           for (let f = 0; f < cnt; f++) {
@@ -5824,6 +5844,7 @@
           getBoxLayout(w, h);
 
           c.save();
+          try {
           if (shake > 0) {
             c.translate((Math.random() - 0.5) * shake * 10, (Math.random() - 0.5) * shake * 10);
             shake = Math.max(0, shake - dt * 5);
@@ -5859,9 +5880,9 @@
 
           if (bossAnimT > 0) bossAnimT = Math.max(0, bossAnimT - dt * 1.45);
           if (transformActive) transformT += dt;
-          if (bossBubbleTimer > 0 && bossBubbleMax < 100) {
+          if (bossBubbleTimer > 0) {
             bossBubbleTimer -= dt;
-            if (bossBubbleTimer <= 0) bossBubbleText = "";
+            if (bossBubbleTimer <= 0) clearBossBubble();
           }
           if (phase !== "refuse") drawAsrielBoss(c, w, h, nowSec);
 
@@ -5925,6 +5946,7 @@
 
           // Внутри коробки: мечи Chaos Saber, бластеры, молнии и пули
           c.save();
+          try {
           c.beginPath(); c.rect(box.x + 2, box.y + 2, box.w - 4, box.h - 4); c.clip();
 
           // Широкие рассечения Chaos Saber!
@@ -6091,7 +6113,7 @@
               }
             }
           }
-          c.restore();
+          } finally { c.restore(); }
 
           // Гигантский череп HYPER GONER на 8-й финальной волне прямо над верхней гранью коробки!
           if (phase === "boss_atk" && savedCount === PHASES.length - 1) {
@@ -6140,9 +6162,8 @@
           } else if (invuln <= 0 || Math.floor(invuln * 16) % 2 === 0) {
             drawHeart(c, px, py, 1.0, phase === "saved_outro" ? "#fde047" : "#ef4444", 0, healGlowT);
           }
-
-          c.restore();
-        } catch {}
+          } finally { c.restore(); }
+        } catch (err) { console.error("Asriel tick error:", err); }
         raf = requestAnimationFrame(tick);
       }
 
@@ -6246,7 +6267,8 @@
             px = box.x + box.w / 2;
             py = box.y + box.h / 2;
             AsrielMusic.start("phase1");
-            setBossBubble("В 2027-м времени больше не будет...", "calm", 999);
+            clearBossBubble();
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             enterDialogue("* ХРОНОС-2026 преграждает путь в 2027-й! Читай реплики, жми [ПРОБЕЛ] и держись до победы.", () => {
               startBossAttack();
             }, 300);
