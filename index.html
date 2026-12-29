@@ -4314,7 +4314,7 @@
       }
 
       function scheduleStep(s, t) {
-        const sLen = 60 / 172 / 4;
+        const sLen = 60 / (mode === "phase1" ? 156 : 172) / 4;
         if (mode === "his_theme") {
           const stepH = s % 128;
           const note = HIS_THEME.get(stepH);
@@ -4332,7 +4332,61 @@
           return;
         }
 
-        // Фаза 0: 4 такта вступления (steps 0..63) — FM-колокольчики + тёплые струнные + том-брейк!
+        // ========== СТАДИЯ 1: МРАЧНАЯ ДАВЯЩАЯ ТЕМА В ДУХЕ BURN IN DESPAIR / YOUR BEST NIGHTMARE (156 BPM, Dm) ==========
+        if (mode === "phase1") {
+          const P1_CHORDS = [
+            [50, 53, 57, 62], // Dm
+            [46, 50, 53, 58], // Bb
+            [43, 46, 50, 55], // Gm
+            [45, 49, 52, 57]  // A / A7
+          ];
+          const P1_ROOTS = [38, 34, 31, 33]; // D2, Bb1, G1, A1
+          const P1_LEAD = new Map([
+            [0,[62,6]], [6,[65,4]], [10,[64,3]], [13,[61,3]],
+            [16,[62,6]], [22,[69,4]], [26,[68,3]], [29,[65,3]],
+            [32,[64,5]], [37,[62,3]], [40,[65,4]], [44,[64,4]],
+            [48,[61,6]], [54,[57,4]], [58,[64,6]]
+          ]);
+          const idx = s % 64;
+          const bar = Math.floor(idx / 16);
+          const bStep = idx % 16;
+          const ch = P1_CHORDS[bar];
+          const root = P1_ROOTS[bar];
+
+          // Тяжёлый мрачный орган + тритоновая тревога в фоне
+          if (bStep === 0) {
+            if (bar === 0 || bar === 2) proDrum("crash", t);
+            warmStrings(ch, t, 1.55, 0.056);
+            fmBell(mHz(ch[0] + 12), t, 0.65, 0.13, -0.3);
+          }
+
+          // Пугающие нисходящие минорные арпеджио
+          const p1Seq = [3, 2, 1, 0, 1, 2, 3, 1];
+          const arpM = ch[p1Seq[bStep % 8]] + (bStep % 4 === 0 ? 12 : 0);
+          synthNote(mHz(arpM), t, sLen * 0.9, "sawtooth", 0.055, 1950, 0, Math.sin(s * 0.5) * 0.45, 0.4);
+
+          // Зловещий маршевый бас + пауэр-аккорды
+          if (idx % 2 === 0) fatBass(idx % 4 === 0 ? root : root + 12, t, sLen * 1.6);
+          if (bStep === 0 || bStep === 6 || bStep === 10) {
+            synthNote(mHz(root + 12), t, sLen * 1.5, "sawtooth", 0.11, 1250, -5, -0.25, 0.18);
+          }
+
+          // Тёмный низкий синт-лид
+          const ln1 = P1_LEAD.get(idx);
+          if (ln1) heroGuitar(ln1[0], t, ln1[1] * sLen * 0.95, ln1[0] - 12);
+
+          // Индустриальный тяжёлый бит
+          if (bar === 3 && bStep >= 12) {
+            proDrum("tom", t, 160 - (bStep - 12) * 20);
+          } else {
+            if (bStep === 0 || bStep === 3 || bStep === 8 || bStep === 11) proDrum("kick", t);
+            if (bStep === 4 || bStep === 12) proDrum("snare", t);
+            if (idx % 2 === 0) proDrum("hat", t);
+          }
+          return;
+        }
+
+        // ========== СТАДИЯ 2: ЯРКИЙ HOPES & DREAMS / SAVE THE WORLD (172 BPM, F#m / A + +2st Бридж) ==========
         if (s < 64) {
           const bar = Math.floor(s / 16);
           const bStep = s % 16;
@@ -4352,31 +4406,27 @@
           return;
         }
 
-        // Секции циклом: A (8 тактов) -> B Climax (8 тактов) -> C Модуляция +2 полутона в B major / G#m (8 тактов)!
         const ds = s - 64;
-        const secNum = Math.floor(ds / 128) % 3; // 0 = A, 1 = B (Save the World), 2 = C (+2 полутона!)
+        const secNum = Math.floor(ds / 128) % 3;
         const idx = ds % 128;
         const bar = Math.floor(idx / 16);
         const bStep = idx % 16;
-        const shift = secNum === 2 ? 2 : 0; // та самая эпическая модуляция вверх!
-        const halfBreak = secNum === 2 && bar < 2; // 2 такта возвышения перед взрывом на новой высоте!
+        const shift = secNum === 2 ? 2 : 0;
+        const halfBreak = secNum === 2 && bar < 2;
 
         const ch = CHORDS[bar % CHORDS.length].map((n) => n + shift);
         const root = ROOTS[bar % ROOTS.length] + shift;
 
-        // 1) Стерео-струнные пэды + крэш
         if (bStep === 0) {
           if (bar === 0 || (secNum === 2 && bar === 2) || bar === 4) proDrum("crash", t);
           warmStrings(ch, t, 1.05, halfBreak ? 0.056 : 0.04);
         }
 
-        // 2) Двухоктавный стерео-арпеджиатор Undertale (1-2-3-4-3-2)
         const arpSeq = [0, 1, 2, 3, 2, 1, 2, 3];
         const arpM = ch[arpSeq[bStep % 8]] + (bStep >= 8 ? 12 : 0);
         const arpPan = Math.sin(s * 0.42) * 0.52;
         synthNote(mHz(arpM), t, sLen * 0.95, "triangle", 0.088, 3600, 0, arpPan, 0.35);
 
-        // 3) Рок-чёс + бас (во время 2-тактового бриджа в Секции C звучат звонкие колокола!)
         if (!halfBreak) {
           if (bStep === 0 || bStep === 3 || bStep === 6 || bStep === 8 || bStep === 11 || bStep === 14) {
             synthNote(mHz(root + 12), t, sLen * 1.45, "sawtooth", 0.09, 1750, -3, -0.32, 0.12);
@@ -4387,7 +4437,6 @@
           fmBell(mHz(ch[0] + 12), t, 0.36, 0.12, arpPan);
         }
 
-        // 4) Главная сольная гитара + гармония (в B и C — с вторым верхним голосом!)
         const leadMap = secNum === 0 ? LEAD_A : LEAD_B;
         const ln = leadMap.get(idx);
         if (ln) {
@@ -4400,7 +4449,6 @@
           }
         }
 
-        // 5) Живые барабаны и том-переходы в конце 8-го такта
         if (halfBreak) {
           if (bar === 1 && bStep >= 12) {
             proDrum("tom", t, 220 - (bStep - 12) * 30);
@@ -4417,7 +4465,7 @@
 
       function pump() {
         if (!playing || !ctx) return;
-        const stepDur = mode === "his_theme" ? 0.132 : 60 / 172 / 4;
+        const stepDur = mode === "his_theme" ? 0.132 : (60 / (mode === "phase1" ? 156 : 172) / 4);
         while (nextTime < ctx.currentTime + 0.12) {
           scheduleStep(step, nextTime);
           nextTime += stepDur;
@@ -4426,7 +4474,7 @@
       }
 
       return {
-        start(startMode = "battle") {
+        start(startMode = "phase1") {
           mode = startMode;
           prevLeadMidi = null;
           ensureCtx();
@@ -4440,8 +4488,19 @@
         setMode(nextMode) {
           mode = nextMode;
           prevLeadMidi = null;
-          if (ctx) nextTime = ctx.currentTime + 0.04;
+          if (ctx) {
+            playing = true;
+            nextTime = ctx.currentTime + 0.05;
+            clearInterval(timer);
+            timer = setInterval(pump, 18);
+          }
           step = 0;
+        },
+        setPaused(p) {
+          playing = !p;
+          if (playing && ctx) {
+            nextTime = ctx.currentTime + 0.05;
+          }
         },
         resume() { ensureCtx(); },
         stop() {
@@ -4457,13 +4516,27 @@
           if (!ensureCtx()) return;
           [587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.05, 0.45, 0.15, (i - 1.5) * 0.25));
         },
-        hit() {
+        healStitch() {
           if (!ensureCtx()) return;
-          synthNote(125, ctx.currentTime, 0.16, "sawtooth", 0.22, 650, 0, 0, 0.15);
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.04, 0.35, 0.14, 0));
+        },
+        crack() {
+          if (!ensureCtx()) return;
+          const t = ctx.currentTime;
+          synthNote(160, t, 0.14, "sawtooth", 0.28, 950, 0, 0, 0.18);
+          synthNote(920, t, 0.055, "square", 0.12, 3400, -18, 0, 0.2);
+          synthNote(610, t + 0.035, 0.07, "square", 0.11, 2800, 14, 0, 0.2);
+        },
+        shatter() {
+          if (!ensureCtx()) return;
+          const t = ctx.currentTime;
+          synthNote(340, t, 0.14, "sawtooth", 0.32, 1800, 0, 0, 0.35);
+          synthNote(190, t + 0.12, 0.24, "sawtooth", 0.34, 1200, 0, 0, 0.45);
+          proDrum("snare", t);
         },
         refuse() {
           if (!ensureCtx()) return;
-          [220, 330, 440, 659.25, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.07, 0.55, 0.16, 0));
+          [293.66, 440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.065, 0.65, 0.18, (i % 2 === 0 ? -0.3 : 0.3)));
         }
       };
     })();
@@ -4480,75 +4553,88 @@
       const dreamBtn = document.getElementById("ut-dream-btn");
 
       const PHASES = [
+        // СТАДИЯ 1 (Мрачная, тяжёлая, 156 BPM)
         {
+          stage: 1,
           key: "БАРСИК",
-          atkName: "★ STAR BLAZING ★",
-          dur: 6.0,
-          bossLine: "* ХРОНОС-2026: «Одно слово в шуме караоке-бара ничего не значит! Я сотру этот вечер!»",
-          saveBtn: "★ Вспомнить «Барсик»",
-          saveLine: "* Ты возвращаешься в тот первый разговор — неон, смех и внезапное «да» пробивают первую броню года!"
+          atkName: "☠ ТЕНЬ БАРСИКА ☠",
+          dur: 6.2,
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I]: «Один случайный вечер среди шума — ничто перед холодом года. Не смеши меня.»",
+          saveBtn: "★ Напомнить про «Барсик»",
+          saveLine: "* Ты возвращаешь первую искру «Барсика». Чёрная броня времени даёт первую трещину!"
         },
         {
-          key: "PYROKINESIS",
-          atkName: "⚡ SHOCKER BREAKER II ⚡",
-          dur: 6.3,
-          bossLine: "* ХРОНОС-2026: «Вокруг штормит, а впереди зима — посмотрим, удержит ли тебя музыка!»",
-          saveBtn: "★ Подпеть «Днями ночами»",
-          saveLine: "* Строчки Pyrokinesis вспыхивают ярче молний — в центре зала больше не холодно."
-        },
-        {
-          key: "ОБЩАЯ КАРТИНА",
-          atkName: "⚔ CHAOS SABER ⚔",
+          stage: 1,
+          key: "ШТОРМ ДЕКАБРЯ",
+          atkName: "⚡ УДАР ТОКА ⚡",
           dur: 6.4,
-          bossLine: "* ХРОНОС-2026: «Бессонные ночи и чужие сомнения разрежут всё, что вы успели собрать!»",
-          saveBtn: "★ Сложить картину 99.1%",
-          saveLine: "* Как на холсте из твоего сна: нужные краски сами ложатся на место — сомнения рассыпаются!"
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I]: «Вокруг штормит, доверие шатается. Никто не удержит тебя под этим дождём!»",
+          saveBtn: "★ Включить «Днями ночами»",
+          saveLine: "* В темноте зала загораются софиты. От хороших людей не убегают — буря отступает на шаг!"
         },
         {
-          key: "КООП 24.12",
-          atkName: "🌀 HYPER COSMOS 🌀",
-          dur: 6.6,
-          bossLine: "* ХРОНОС-2026: «Один медик в хаосе арены? Смешно — само время не отхилить!»",
-          saveBtn: "★ Выхилить Лайта",
-          saveLine: "* Вольный торговец задаёт ритм, Лайт влетает в замес, а твой луч вытягивает весь рейд!"
+          stage: 1,
+          key: "ОБЩАЯ КАРТИНА",
+          atkName: "⚔ КЛИНКИ СОМНЕНИЙ ⚔",
+          dur: 6.5,
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I]: «Последний удар! Сомнения разрежут всё, что вы успели нарисовать!»",
+          saveBtn: "★ Дорисовать картину 99.1%",
+          saveLine: "* Краски сами сходятся на холсте — НО ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!"
+        },
+        // СТАДИЯ 2 (Взрыв Hopes & Dreams, 172 BPM, Радужный космос + Черепа)
+        {
+          stage: 2,
+          key: "ВОЛЬНЫЙ ТОРГОВЕЦ",
+          atkName: "★ STAR BLAZING · HYPER ★",
+          dur: 6.7,
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II]: «Думаешь, всё позади?! Теперь я обрушу на вас весь этот космос!!»",
+          saveBtn: "★ Позвать Сенешаля и Лайта",
+          saveLine: "* Вольный торговец командует пати — луч хила пробивает космос насквозь!"
         },
         {
-          key: "ЧЕРЕПА & CUPHEAD",
-          atkName: "💀 SKULL BLASTERS 💀",
-          dur: 6.8,
-          bossLine: "* ХРОНОС-2026 призывает КОСМИЧЕСКИЕ ЧЕРЕПА! «Увернись от этого… (Постой, они ей вообще нравятся?!)»",
+          stage: 2,
+          key: "ЧЕРЕПА & 24.12",
+          atkName: "💀 КОСМИЧЕСКИЕ ЧЕРЕПА 💀",
+          dur: 7.0,
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II]: «УЗРИ ЧЕРЕПА ВЕЧНОСТИ! …Постой, почему она даже не боится, а любуется ими?!»",
           saveBtn: "★ Спаррировать 24.12",
-          saveLine: "* Черепа расступаются с поклоном, золотой свет вспыхивает — ваш контракт 24.12 сияет ярче солнца!"
+          saveLine: "* Черепа расступаются, призрак пойман — внутри тебя горит золотой огонь из сна!"
         },
         {
+          stage: 2,
           key: "2027 ВДВОЁМ",
-          atkName: "💀🌈 FINAL HYPER SKULL RAINBOW 🌈💀",
-          dur: 7.2,
-          bossLine: "* ХРОНОС-2026 (тихо): «Постой… вы правда больше не боитесь идти в новый год вместе?..»",
-          saveBtn: "★ Шагнуть в 2027 вдвоём",
-          saveLine: "* «Мин сине яратам». Вы протягиваете друг другу руки — и звёзды расступаются прямо в 00:00:00!"
+          atkName: "💀🌈 ФИНАЛ ГИПЕРСМЕРТИ 🌈💀",
+          dur: 7.3,
+          bossLine: "* ХРОНОС-2026 (голос дрожит): «Даже после всего шторма… вы правда держите друг друга так крепко?..»",
+          saveBtn: "★ Шагнуть в 2027 вдвоём ♥",
+          saveLine: "* «Мин сине яратам, минем песием». Вы за руку переступаете порог прямо в 00:00:00!"
         }
       ];
 
-      const DREAM_ACTS = [
-        { btn: "♥ Укрыться от шторма", line: "* Ты выдыхаешь и вспоминаешь, что рядом наконец есть спокойный берег." },
-        { btn: "♥ Сжать ладонь", line: "* «Твои руки теперь мои». В груди сразу становится теплее и тише!" },
-        { btn: "♥ Поймать золотой свет", line: "* Как в сне про единорога — внутри загорается твоя собственная золотая сила." },
-        { btn: "♥ Приручить черепа 💀", line: "* Один из космических черепов уважительно подмигивает тебе неоновым глазом!" },
-        { btn: "♥ Включить «Точки опор»", line: "* Знаешь наверняка: тебя есть кому встречать в порту, что бы ни случилось." },
-        { btn: "♥ Обняться без слов", line: "* Ветер утихает. От хороших людей правда не убегают — за них держатся." },
-        { btn: "♥ Скинуть все маски", line: "* Не нужно казаться железной 24/7. Силы возвращаются!" },
-        { btn: "♥ Шепнуть «минем песием»", line: "* В ответ звучит тихое «Я никуда пропадать не собираюсь». Решимость 100%!" }
+      // Разные реплики и действия на хиле ОТДЕЛЬНО для Стадии 1 и Стадии 2!
+      const DREAM_STAGE1 = [
+        { btn: "♥ Переждать бурю", line: "* Ты прячешься на тихом берегу — рядом стабильный остров, куда не бьёт гроза." },
+        { btn: "♥ Стиснуть зубы", line: "* Даже в темноте ты не одна. Холод отступает, дыхание выравнивается!" },
+        { btn: "♥ Удержать нить 24.12", line: "* Ты вспоминаешь: «Я никуда пропадать не собираюсь». Сердце бьётся ровнее!" },
+        { btn: "♥ Собрать осколки", line: "* Трещинки на душе вспыхивают тёплым светом и сшиваются обратно." },
+        { btn: "♥ Выдохнуть и не сдаться", line: "* Не нужно быть сильной в одиночку — впереди уже виден рассвет!" }
+      ];
+      const DREAM_STAGE2 = [
+        { btn: "♥ Приручить черепа 💀", line: "* Космические черепа уважительно салютуют тебе неоновыми глазницами!" },
+        { btn: "♥ Поймать золотой огонь", line: "* Как в сне о золотом единороге — энергия заливает всё вокруг теплом." },
+        { btn: "♥ Услышать «Точки опор»", line: "* В груди звучит уверенное: «Меня есть кому встречать в порту ♥»." },
+        { btn: "♥ Сжать руку Жени", line: "* «Твои руки теперь мои». Вольный торговец и Сенешаль непобедимы!" },
+        { btn: "♥ Сказать «минем песием»", line: "* Радуга вокруг становится ещё ярче. Решимость на пределе 100%!" }
       ];
 
       let active = false, raf = 0, lastT = 0, typeTimer = null;
       let phaseTimers = [];
-      // phase: "boss_atk" | "player_turn" | "transition" | "refuse" | "saved_outro"
+      // phase: "boss_atk" | "player_turn" | "transition" | "refuse" | "transform" | "saved_outro"
       let phase = "boss_atk";
-      let savedCount = 0, dreamStep = 0;
-      let hp = 20, maxHp = 20, invuln = 0, refuseT = 0, shake = 0;
+      let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
+      let hp = 20, maxHp = 20, invuln = 0, crackT = 0, healGlowT = 0, refuseElapsed = 0, shake = 0;
       let px = 0, py = 0;
-      let bullets = [], beams = [], skullBlasters = [], stars = [];
+      let bullets = [], beams = [], skullBlasters = [], shards = [], stars = [];
       let atkTimer = 0.5, waveTimer = 0, waveDur = 6.0, healSpawnT = 2.0;
       const box = { x: 0, y: 0, w: 340, h: 178 };
       const kDown = {};
@@ -4580,10 +4666,19 @@
         }, 19);
       }
 
+      function curStage() {
+        return savedCount < 3 ? 1 : 2;
+      }
+
+      function curDreamAct() {
+        if (curStage() === 1) return DREAM_STAGE1[dreamStep1 % DREAM_STAGE1.length];
+        return DREAM_STAGE2[dreamStep2 % DREAM_STAGE2.length];
+      }
+
       function syncHUD() {
         hpFillEl.style.width = `${Math.max(0, Math.min(100, (hp / maxHp) * 100))}%`;
         hpTextEl.textContent = `${Math.max(0, Math.round(hp))} / ${maxHp}`;
-        savedTextEl.textContent = `SAVED: ${savedCount} / ${PHASES.length}`;
+        savedTextEl.textContent = `СТАДИЯ ${curStage()}/2 · SAVED ${savedCount}/${PHASES.length}`;
         const p = curPhase();
         const isPlayer = phase === "player_turn";
 
@@ -4596,13 +4691,15 @@
           saveBtn.textContent = "★ 2027 СПАСЁН!";
           dreamBtn.textContent = "♥ С НОВЫМ ГОДОМ!";
         } else if (isPlayer) {
-          const curDream = DREAM_ACTS[dreamStep % DREAM_ACTS.length];
           saveBtn.textContent = p.saveBtn;
-          dreamBtn.textContent = curDream.btn;
+          dreamBtn.textContent = curDreamAct().btn;
         } else if (phase === "boss_atk") {
           const left = Math.max(0, waveDur - waveTimer).toFixed(1);
           saveBtn.textContent = `⏳ АТАКА БОССА (${left}с)`;
           dreamBtn.textContent = "⚡ УКЛОНЯЙСЯ (WASD / ПАЛЕЦ)";
+        } else if (phase === "transform") {
+          saveBtn.textContent = "⚠️ ПРОБУЖДЕНИЕ…";
+          dreamBtn.textContent = "⚠️ СТАДИЯ II…";
         } else {
           saveBtn.textContent = "★ …";
           dreamBtn.textContent = "♥ …";
@@ -4655,36 +4752,74 @@
         say(`* ${p.atkName} — уворачивайся! После волны будет твой ход.`);
       }
 
+      function spawnShards(x, y, count = 7, gold = false) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+          const sp = 45 + Math.random() * 85;
+          shards.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 25,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 9,
+            s: 2.5 + Math.random() * 3,
+            life: 0.75 + Math.random() * 0.35,
+            col: gold ? "#fde047" : (i % 2 === 0 ? "#ef4444" : "#ffffff")
+          });
+        }
+      }
+
       function triggerRefuse() {
-        hp = maxHp;
-        invuln = 2.2;
-        refuseT = 1.9;
-        shake = 1.8;
+        invuln = 3.0;
+        crackT = 0;
+        refuseElapsed = 0;
+        shake = 2.0;
         phase = "refuse";
         bullets = [];
         beams = [];
         skullBlasters = [];
-        AsrielMusic.refuse();
-        say("* Но сердце ВиКуськи отказалось разбиваться!  [DETERMINATION ♥]");
-        track("💔→💛 Asriel Boss: 0 HP, но сердце ОТКАЗАЛОСЬ разбиваться! Восстановлено.", true);
+        AsrielMusic.setPaused(true);
+        AsrielMusic.shatter();
+        spawnShards(px, py, 14, false);
+        say("* …");
+        track("💔→💛 Asriel Драма 0 HP: сердце РАСКОЛОЛОСЬ на половинки!", true);
         syncHUD();
+
+        // 0.85с — момент надписи «Но сердце отказалось разбиваться» + половинки начинают стягиваться золотом!
         schedulePhase(() => {
-          refuseT = 0;
-          enterPlayerTurn("* Твоё сердце выстояло! Выбирай действие, ВиКуська:");
-        }, 1900);
+          AsrielMusic.refuse();
+          say("* Но сердце отказалось разбиваться.  [DETERMINATION ♥]");
+        }, 850);
+
+        // 2.15с — половинки срастаются золотой вспышкой!
+        schedulePhase(() => {
+          hp = maxHp;
+          healGlowT = 1.0;
+          spawnShards(px, py, 12, true);
+          syncHUD();
+          track("✨ Asriel: сердце СКЛЕИЛОСЬ обратно золотым швом!", true);
+        }, 2100);
+
+        // 2.8с — возвращается музыка и открывается ход Вики!
+        schedulePhase(() => {
+          AsrielMusic.setPaused(false);
+          enterPlayerTurn("* Сердце склеилось золотым светом! Выбирай действие, ВиКуська:");
+        }, 2800);
       }
 
       function damagePlayer(amt) {
-        if (invuln > 0 || refuseT > 0 || phase !== "boss_atk") return false;
+        if (invuln > 0 || phase !== "boss_atk") return false;
         hp -= amt;
         invuln = 1.05;
-        shake = 1.3;
-        AsrielMusic.hit();
+        crackT = 1.35;
+        shake = 1.45;
+        spawnShards(px, py, 6, false);
         if (hp <= 0) {
           hp = 0;
           triggerRefuse();
           return true;
         }
+        AsrielMusic.crack();
         syncHUD();
         return false;
       }
@@ -4692,17 +4827,21 @@
       function triggerDream() {
         AsrielMusic.resume();
         if (phase !== "player_turn") return;
-        const dAct = DREAM_ACTS[dreamStep % DREAM_ACTS.length];
-        dreamStep += 1;
+        const dAct = curDreamAct();
+        if (curStage() === 1) dreamStep1 += 1;
+        else dreamStep2 += 1;
         phase = "transition";
         const healAmt = RPG.hasEquipped("heal_beam") ? 12 : 9;
         const beforeHp = hp;
         hp = Math.min(maxHp, hp + healAmt);
         const gained = hp - beforeHp;
-        AsrielMusic.saveBell();
+        crackT = 0;
+        healGlowT = 1.1;
+        AsrielMusic.healStitch();
+        spawnShards(px, py, 10, true);
         syncHUD();
-        say(`${dAct.line} (${gained > 0 ? `+${gained} HP` : "HP полный · решимость +100%!"})`);
-        track(`💚 Asriel Хил/Акт: «${dAct.btn}» (${gained > 0 ? `+${gained}` : "max"} HP → ${hp}/${maxHp})`, true);
+        say(`${dAct.line} (${gained > 0 ? `+${gained} HP, трещины затянулись` : "HP макс · решимость +100%!"})`);
+        track(`💚 Asriel Стадия ${curStage()} Хил: «${dAct.btn}» (${gained > 0 ? `+${gained}` : "max"} HP → ${hp}/${maxHp})`, true);
         schedulePhase(() => startBossAttack(), 2100);
       }
 
@@ -4713,7 +4852,7 @@
         phase = "transition";
         savedCount += 1;
         AsrielMusic.saveBell();
-        shake = 0.8;
+        shake = 0.85;
         syncHUD();
         say(p.saveLine);
         track(`★ Asriel SAVE #${savedCount}/6 (${p.key})`, true);
@@ -4736,8 +4875,23 @@
             RPG.unlockArtifact("hopes_star", true);
             track("🌈 ФИНАЛ ПОЛУНОЧИ: 2026 СПАСЁН! Получена «Звезда Надёжд и Мечтаний»!", true);
           }, 4600);
+        } else if (savedCount === 3) {
+          // ПЕРЕХОД ВО ВТОРУЮ СТАДИЮ! Смена музыки на Hopes & Dreams + трансформация босса!
+          schedulePhase(() => {
+            phase = "transform";
+            shake = 2.2;
+            AsrielMusic.setPaused(true);
+            AsrielMusic.shatter();
+            syncHUD();
+            say("* ХРОНОС-2026: «ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!!»");
+            track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (Hopes & Dreams)!", true);
+          }, 2100);
+          schedulePhase(() => {
+            AsrielMusic.setMode("phase2");
+            startBossAttack();
+          }, 4600);
         } else {
-          schedulePhase(() => startBossAttack(), 2400);
+          schedulePhase(() => startBossAttack(), 2350);
         }
       }
 
@@ -4831,10 +4985,33 @@
         }
       }
 
-      function drawHeart(c, x, y, sc = 1, col = "#ef4444", cracked = false) {
+      function drawHeartCrackLines(c, intensity = 1) {
+        c.strokeStyle = "#ffffff";
+        c.lineWidth = intensity > 0.7 ? 2.1 : 1.4;
+        c.beginPath();
+        c.moveTo(-1, -7);
+        c.lineTo(2, -3);
+        c.lineTo(-2, 0.5);
+        c.lineTo(1.5, 4);
+        c.stroke();
+        if (intensity > 0.75) {
+          c.strokeStyle = "#fde047";
+          c.lineWidth = 1.1;
+          c.beginPath();
+          c.moveTo(2, -3); c.lineTo(5.5, -5.5);
+          c.moveTo(-2, 0.5); c.lineTo(-5.5, -1);
+          c.stroke();
+        }
+      }
+
+      function drawHeart(c, x, y, sc = 1, col = "#ef4444", crackAmt = 0, healGlow = 0) {
         c.save();
         c.translate(x, y);
         c.scale(sc, sc);
+        if (healGlow > 0) {
+          c.fillStyle = `rgba(253, 224, 71, ${healGlow * 0.45})`;
+          c.beginPath(); c.arc(0, -2, 16 + (1 - healGlow) * 14, 0, Math.PI * 2); c.fill();
+        }
         c.fillStyle = col;
         c.beginPath();
         c.moveTo(0, 6);
@@ -4843,12 +5020,56 @@
         c.bezierCurveTo(0, -8.5, 1.5, -11, 4.5, -11);
         c.bezierCurveTo(10, -11, 11, -2, 0, 6);
         c.fill();
-        if (cracked) {
-          c.strokeStyle = "#fff";
-          c.lineWidth = 1.6;
-          c.beginPath(); c.moveTo(-2, -9); c.lineTo(1, -4); c.lineTo(-1, 2); c.stroke();
+        if (crackAmt > 0.05) {
+          drawHeartCrackLines(c, crackAmt);
         }
         c.restore();
+      }
+
+      function drawSplitHeart(c, x, y, elapsed) {
+        // 0..0.9: разъезжается; 0.9..2.1: светится и стягивается; 2.1..2.8: сшито золотом!
+        let sep = 0, rot = 0, col = "#ef4444", seamGlow = 0;
+        if (elapsed < 0.9) {
+          const k = Math.min(1, elapsed / 0.45);
+          sep = k * 14;
+          rot = k * 0.34;
+        } else if (elapsed < 2.15) {
+          const k = (elapsed - 0.9) / 1.25;
+          sep = (1 - k * k) * 14;
+          rot = (1 - k * k) * 0.34;
+          col = k > 0.35 ? "#fde047" : "#ef4444";
+          seamGlow = k;
+        } else {
+          col = "#fde047";
+          seamGlow = 1;
+        }
+
+        if (seamGlow > 0) {
+          c.save();
+          c.strokeStyle = `rgba(253, 224, 71, ${seamGlow * 0.85})`;
+          c.lineWidth = 2.5;
+          c.beginPath(); c.arc(x, y - 2, 16 + (1 - seamGlow) * 28, 0, Math.PI * 2); c.stroke();
+          c.restore();
+        }
+
+        // Левая и правая половинки сердца!
+        [[-1, sep, -rot], [1, sep, rot]].forEach(([side, gap, ang]) => {
+          c.save();
+          c.translate(x + side * gap, y);
+          c.rotate(ang);
+          c.beginPath();
+          c.rect(side < 0 ? -18 : 0, -18, 18, 36);
+          c.clip();
+          c.fillStyle = col;
+          c.beginPath();
+          c.moveTo(0, 6);
+          c.bezierCurveTo(-11, -2, -10, -11, -4.5, -11);
+          c.bezierCurveTo(-1.5, -11, 0, -8.5, 0, -6.5);
+          c.bezierCurveTo(0, -8.5, 1.5, -11, 4.5, -11);
+          c.bezierCurveTo(10, -11, 11, -2, 0, 6);
+          c.fill();
+          c.restore();
+        });
       }
 
       function drawAsrielBoss(c, w, h, nowSec) {
@@ -4856,23 +5077,23 @@
         const cy = Math.max(118, Math.min(box.y - 78, box.y * 0.45)) + Math.sin(nowSec * 2.4) * 7;
         const sc = Math.min(1.18, Math.max(0.7, w / 680));
         const hueBase = (nowSec * 75) % 360;
+        const s2 = curStage() === 2 || phase === "transform";
 
-        // Вдохновение Omega Flowey на широких экранах: два CRT-монитора по бокам!
         if (w >= 760) {
           [-1, 1].forEach((side) => {
             const mx = cx + side * Math.min(280, w * 0.34);
             const my = box.y + box.h * 0.45;
             c.save();
             c.translate(mx, my);
-            c.strokeStyle = "rgba(255,255,255,0.28)";
-            c.fillStyle = "rgba(14,16,28,0.85)";
+            c.strokeStyle = s2 ? "rgba(255,255,255,0.34)" : "rgba(239,68,68,0.42)";
+            c.fillStyle = s2 ? "rgba(14,16,28,0.85)" : "rgba(20,6,10,0.88)";
             c.lineWidth = 2;
             c.fillRect(-52, -38, 104, 76);
             c.strokeRect(-52, -38, 104, 76);
-            c.fillStyle = phase === "saved_outro" ? "#6ee7b7" : `hsl(${(hueBase + (side > 0 ? 180 : 0)) % 360}, 90%, 68%)`;
-            c.font = "700 11px 'JetBrains Mono', monospace";
+            c.fillStyle = phase === "saved_outro" ? "#6ee7b7" : (s2 ? `hsl(${(hueBase + (side > 0 ? 180 : 0)) % 360}, 90%, 68%)` : "#fb7185");
+            c.font = "700 10.5px 'JetBrains Mono', monospace";
             c.textAlign = "center";
-            c.fillText(phase === "saved_outro" ? "♥ 2027 ♥" : (side < 0 ? "YEAR: 2026" : "24.12 → ∞"), 0, -6);
+            c.fillText(phase === "saved_outro" ? "♥ 2027 ♥" : (s2 ? (side < 0 ? "STAGE II" : "HOPES") : (side < 0 ? "STAGE I" : "DESPAIR")), 0, -6);
             c.fillStyle = "rgba(255,255,255,0.75)";
             c.fillText(phase === "saved_outro" ? "SAVED!" : `${savedCount}/6 MEM`, 0, 14);
             c.restore();
@@ -4881,14 +5102,14 @@
 
         c.save();
         c.translate(cx, cy);
-        c.scale(sc, sc);
+        c.scale(sc * (s2 ? 1.06 : 0.94), sc * (s2 ? 1.06 : 0.94));
 
-        // Призрачный радужный шлейф за боссом (фирменный стиль Азриэля Дриммура!)
+        // Призрачный шлейф: в Стадии 1 багрово-сизый, в Стадии 2 радужный!
         for (let g = 3; g >= 1; g--) {
           c.save();
           c.translate(-Math.sin(nowSec * 3.2 - g * 0.4) * g * 7, g * 4);
           c.globalAlpha = 0.16 / g;
-          c.fillStyle = `hsl(${(hueBase + g * 55) % 360}, 95%, 65%)`;
+          c.fillStyle = s2 ? `hsl(${(hueBase + g * 55) % 360}, 95%, 65%)` : "#dc2626";
           [-1, 1].forEach((side) => {
             c.beginPath();
             c.moveTo(side * 24, -10);
@@ -4899,20 +5120,23 @@
           c.restore();
         }
 
-        // Огромные призматические крылья Бога Гиперсмерти
-        const wingBeat = Math.sin(nowSec * 4.5) * 0.12;
+        // Крылья: в Стадии 1 тёмно-багровые, в Стадии 2 яркие призматические!
+        const wingBeat = Math.sin(nowSec * (s2 ? 5.2 : 3.2)) * (s2 ? 0.14 : 0.08);
         [-1, 1].forEach((side) => {
-          for (let f = 0; f < 4; f++) {
+          const cnt = s2 ? 4 : 3;
+          for (let f = 0; f < cnt; f++) {
             c.save();
             c.translate(side * 22, -6 + f * 8);
             c.rotate(side * (-0.32 + f * 0.22 + wingBeat));
             c.fillStyle = phase === "saved_outro"
               ? `rgba(253, 224, 71, ${0.7 - f * 0.12})`
-              : `hsla(${(hueBase + f * 52) % 360}, 92%, 66%, ${0.85 - f * 0.12})`;
+              : (s2
+                ? `hsla(${(hueBase + f * 52) % 360}, 92%, 66%, ${0.88 - f * 0.12})`
+                : `rgba(${130 - f * 25}, 24, ${48 + f * 14}, ${0.75 - f * 0.12})`);
             c.beginPath();
             c.moveTo(0, 0);
-            c.quadraticCurveTo(side * 68, -24, side * 116, 4);
-            c.quadraticCurveTo(side * 58, 16, 0, 12);
+            c.quadraticCurveTo(side * (s2 ? 72 : 52), -24, side * (s2 ? 120 : 88), 4);
+            c.quadraticCurveTo(side * 54, 16, 0, 12);
             c.closePath();
             c.fill();
             c.restore();
@@ -5059,29 +5283,39 @@
             shake = Math.max(0, shake - dt * 5);
           }
 
-          // Космический радужный фон
-          c.fillStyle = "#040308";
+          // Фон: в Стадии 1 мрачный тёмно-багровый, в Стадии 2 — радужный космос Hopes & Dreams!
+          const s2Bg = curStage() === 2 || phase === "transform";
+          c.fillStyle = phase === "refuse" ? "#010103" : (s2Bg ? "#040308" : "#070306");
           c.fillRect(0, 0, w, h);
           const gridStep = 44;
-          const scroll = (nowSec * 36) % gridStep;
+          const scroll = (nowSec * (s2Bg ? 36 : 18)) % gridStep;
           c.lineWidth = 1;
+          const gridAlpha = phase === "refuse" ? 0.03 : (phase === "saved_outro" ? 0.08 : (s2Bg ? 0.16 : 0.12));
           for (let gx = -gridStep; gx < w + gridStep; gx += gridStep) {
-            c.strokeStyle = `hsla(${(nowSec * 65 + gx * 0.25) % 360}, 75%, 52%, ${phase === "saved_outro" ? 0.08 : 0.16})`;
+            c.strokeStyle = s2Bg
+              ? `hsla(${(nowSec * 65 + gx * 0.25) % 360}, 75%, 52%, ${gridAlpha})`
+              : `rgba(220, 38, 38, ${gridAlpha})`;
             c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + (gx - w / 2) * 0.25, h); c.stroke();
           }
           for (let gy = scroll; gy < h; gy += gridStep) {
-            c.strokeStyle = `hsla(${(nowSec * 70 + gy * 0.4) % 360}, 80%, 58%, ${phase === "saved_outro" ? 0.08 : 0.14})`;
+            c.strokeStyle = s2Bg
+              ? `hsla(${(nowSec * 70 + gy * 0.4) % 360}, 80%, 58%, ${gridAlpha})`
+              : `rgba(185, 28, 28, ${gridAlpha})`;
             c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke();
           }
 
           for (const st of stars) {
             st.y += st.sp * dt;
             if (st.y > h) { st.y = -4; st.x = Math.random() * w; }
-            c.fillStyle = `rgba(255,255,255,${st.a})`;
+            c.fillStyle = `rgba(255,255,255,${phase === "refuse" ? st.a * 0.2 : st.a})`;
             c.fillRect(st.x, st.y, st.s, st.s);
           }
 
-          drawAsrielBoss(c, w, h, nowSec);
+          if (phase !== "refuse") drawAsrielBoss(c, w, h, nowSec);
+
+          if (crackT > 0) crackT = Math.max(0, crackT - dt);
+          if (healGlowT > 0) healGlowT = Math.max(0, healGlowT - dt * 1.4);
+          if (phase === "refuse") refuseElapsed += dt;
 
           if (phase === "boss_atk") {
             if (invuln > 0) invuln = Math.max(0, invuln - dt);
@@ -5242,9 +5476,13 @@
             if (phase === "boss_atk" && Math.hypot(b.x - px, b.y - py) < b.r + 6.5) {
               bullets.splice(i, 1);
               if (b.heal) {
+                const beforeH = hp;
                 hp = Math.min(maxHp, hp + 4);
-                AsrielMusic.saveBell();
-                syncHUD();
+                crackT = 0;
+                healGlowT = 0.8;
+                spawnShards(px, py, 6, true);
+                AsrielMusic.healStitch();
+                if (hp > beforeH) syncHUD();
               } else {
                 if (damagePlayer(4)) break;
               }
@@ -5252,16 +5490,35 @@
           }
           c.restore();
 
+          // Осколки сердца / золотые искры при ударе, склейке и расколе
+          for (let i = shards.length - 1; i >= 0; i--) {
+            const sh = shards[i];
+            sh.x += sh.vx * dt;
+            sh.y += sh.vy * dt;
+            sh.vy += 170 * dt;
+            sh.rot += sh.vr * dt;
+            sh.life -= dt;
+            if (sh.life <= 0) { shards.splice(i, 1); continue; }
+            c.save();
+            c.translate(sh.x, sh.y);
+            c.rotate(sh.rot);
+            c.globalAlpha = Math.max(0, sh.life);
+            c.fillStyle = sh.col;
+            c.fillRect(-sh.s * 0.5, -sh.s * 0.5, sh.s, sh.s);
+            c.restore();
+          }
+
           // Сами Черепа-Бластеры рисуются ПОВЕРХ кромки коробки!
           for (const sk of skullBlasters) {
             drawSkullGun(c, sk, sk.hue, sk.warn > 0 ? 0.25 : 1);
           }
 
-          // Душа ВиКуськи (Красное сердце!)
+          // Душа ВиКуськи: трещины от урона / золотое сшивание / полный раскол и склейка на 0 HP!
           if (phase === "refuse") {
-            drawHeart(c, px, py, 1.25 + Math.sin(nowSec * 25) * 0.15, "#facc15", refuseT > 1.1);
+            drawSplitHeart(c, px, py, refuseElapsed);
           } else if (invuln <= 0 || Math.floor(invuln * 16) % 2 === 0) {
-            drawHeart(c, px, py, 1.0, phase === "saved_outro" ? "#fde047" : "#ef4444", false);
+            const scarAmt = Math.max(crackT > 0 ? 1 : 0, hp <= maxHp * 0.45 ? 0.65 : (hp < maxHp * 0.75 ? 0.3 : 0));
+            drawHeart(c, px, py, crackT > 0.8 ? 1.15 : 1.0, phase === "saved_outro" ? "#fde047" : "#ef4444", scarAmt, healGlowT);
           }
 
           c.restore();
@@ -5312,12 +5569,16 @@
           clearPhaseTimers();
           audio.pauseForBoss();
           savedCount = 0;
-          dreamStep = 0;
+          dreamStep1 = 0;
+          dreamStep2 = 0;
           invuln = 0.8;
-          refuseT = 0;
+          crackT = 0;
+          healGlowT = 0;
+          refuseElapsed = 0;
           bullets = [];
           beams = [];
           skullBlasters = [];
+          shards = [];
           maxHp = RPG.hasEquipped("poe_amulet") ? 24 : 20;
           hp = maxHp;
           stars = Array.from({ length: 55 }, () => ({
@@ -5338,11 +5599,11 @@
             getBoxLayout(innerWidth, innerHeight);
             px = box.x + box.w / 2;
             py = box.y + box.h / 2;
-            AsrielMusic.start("battle");
+            AsrielMusic.start("phase1");
             startBossAttack();
             lastT = performance.now();
             raf = requestAnimationFrame(tick);
-            track("⚔️ Запустился пошаговый босс ASRIEL-2026 (Hopes & Dreams)", true);
+            track("⚔️ Запустился 2-стадийный босс ASRIEL-2026 (Стадия I: Despair)", true);
           }, 950);
         },
         stop() {
