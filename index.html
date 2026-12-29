@@ -4537,6 +4537,12 @@
         refuse() {
           if (!ensureCtx()) return;
           [293.66, 440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.065, 0.65, 0.18, (i % 2 === 0 ? -0.3 : 0.3)));
+        },
+        dash() {
+          if (!ensureCtx()) return;
+          const t = ctx.currentTime;
+          synthNote(520, t, 0.075, "triangle", 0.14, 3400, 0, 0, 0.2);
+          synthNote(780, t + 0.025, 0.065, "sine", 0.1, 4200, 0, 0, 0.25);
         }
       };
     })();
@@ -4553,61 +4559,79 @@
       const dreamBtn = document.getElementById("ut-dream-btn");
 
       const PHASES = [
-        // СТАДИЯ 1 (Мрачная, тяжёлая, 156 BPM)
+        // ===== СТАДИЯ I (4 волны, 156 BPM, мрачная атмосфера давления и сомнений) =====
         {
           stage: 1,
           key: "БАРСИК",
-          atkName: "☠ ТЕНЬ БАРСИКА ☠",
-          dur: 6.2,
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I]: «Один случайный вечер среди шума — ничто перед холодом года. Не смеши меня.»",
+          atkName: "☠ ОГНЕННЫЕ КОЛЬЦА БАРСИКА ☠",
+          dur: 9.0,
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 1/4]: «Случайный вечер в толпе ничего не значит. Я сотру его до тла!»",
           saveBtn: "★ Напомнить про «Барсик»",
-          saveLine: "* Ты возвращаешь первую искру «Барсика». Чёрная броня времени даёт первую трещину!"
+          saveLine: "* Первая искра и неон караоке-бара разрезают холод — время делает шаг назад!"
         },
         {
           stage: 1,
           key: "ШТОРМ ДЕКАБРЯ",
-          atkName: "⚡ УДАР ТОКА ⚡",
-          dur: 6.4,
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I]: «Вокруг штормит, доверие шатается. Никто не удержит тебя под этим дождём!»",
+          atkName: "⚡ SHOCKER BREAKER II ⚡",
+          dur: 9.5,
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 2/4]: «Разряды бьют со всех сторон! Никто не удержит тебя под такой грозой!»",
           saveBtn: "★ Включить «Днями ночами»",
-          saveLine: "* В темноте зала загораются софиты. От хороших людей не убегают — буря отступает на шаг!"
+          saveLine: "* В наушниках вспыхивает живой звук концерта — сквозь дождь уже виден свет сцены!"
+        },
+        {
+          stage: 1,
+          key: "КЛИНКИ СОМНЕНИЙ",
+          atkName: "⚔ CHAOS SABER SWEEPS ⚔",
+          dur: 9.5,
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 3/4]: «Бессонные ночи и чужие тени разрубят ваш декабрь на куски!»",
+          saveBtn: "★ Укрыться на стабильном острове",
+          saveLine: "* От хороших людей не убегают — за них держатся! Клинки теряют остроту."
         },
         {
           stage: 1,
           key: "ОБЩАЯ КАРТИНА",
-          atkName: "⚔ КЛИНКИ СОМНЕНИЙ ⚔",
-          dur: 6.5,
-          bossLine: "* ХРОНОС-2026 [СТАДИЯ I]: «Последний удар! Сомнения разрежут всё, что вы успели нарисовать!»",
+          atkName: "🌀 ВИХРЬ ДЕКАБРЯ 🌀",
+          dur: 10.0,
+          bossLine: "* ХРОНОС-2026 [СТАДИЯ I · 4/4]: «Последний рубеж! Попробуй доберись до второй половины боя!»",
           saveBtn: "★ Дорисовать картину 99.1%",
-          saveLine: "* Краски сами сходятся на холсте — НО ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!"
+          saveLine: "* Краски сами сходятся на холсте — ТЕНЬ ВРЕМЕНИ СРЫВАЕТ МАСКУ И ПРОБУЖДАЕТ ИСТИННУЮ ФОРМУ!!"
         },
-        // СТАДИЯ 2 (Взрыв Hopes & Dreams, 172 BPM, Радужный космос + Черепа)
+        // ===== СТАДИЯ II (4 волны, 172 BPM Hopes & Dreams, космос и черепа) =====
         {
           stage: 2,
           key: "ВОЛЬНЫЙ ТОРГОВЕЦ",
-          atkName: "★ STAR BLAZING · HYPER ★",
-          dur: 6.7,
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II]: «Думаешь, всё позади?! Теперь я обрушу на вас весь этот космос!!»",
+          atkName: "★ STAR BLAZING · SUPERNOVA ★",
+          dur: 10.0,
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 1/4]: «Думала, самое сложное позади?! УЗРИ ЖЕ ЗВЕЗДОПАД ВРЕМЕНИ!»",
           saveBtn: "★ Позвать Сенешаля и Лайта",
-          saveLine: "* Вольный торговец командует пати — луч хила пробивает космос насквозь!"
+          saveLine: "* Вольный торговец задаёт ритм, Лайт влетает с даггером, а твой луч держит всю команду!"
         },
         {
           stage: 2,
-          key: "ЧЕРЕПА & 24.12",
-          atkName: "💀 КОСМИЧЕСКИЕ ЧЕРЕПА 💀",
-          dur: 7.0,
-          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II]: «УЗРИ ЧЕРЕПА ВЕЧНОСТИ! …Постой, почему она даже не боится, а любуется ими?!»",
-          saveBtn: "★ Спаррировать 24.12",
-          saveLine: "* Черепа расступаются, призрак пойман — внутри тебя горит золотой огонь из сна!"
+          key: "ЧЕРЕПА БЛАСТЕРЫ",
+          atkName: "💀 ХОР КОСМИЧЕСКИХ ЧЕРЕПОВ 💀",
+          dur: 10.0,
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 2/4]: «ЧЕЛЮСТИ ВЕЧНОСТИ! …Постой, почему ей они вообще нравятся?!»",
+          saveBtn: "★ Призвать «Точки опор»",
+          saveLine: "* Космические черепа отступают с поклоном — старые точки опор стоят нерушимо!"
+        },
+        {
+          stage: 2,
+          key: "ЗОЛОТОЙ ОГОНЬ",
+          atkName: "💀⚔ ЗАЛП ЧЕРЕПОВ И САБЕЛЬ ⚔💀",
+          dur: 10.2,
+          bossLine: "* БОГ ГИПЕРСМЕРТИ [СТАДИЯ II · 3/4]: «КЛИНКИ И ЧЕРЕПА ВМЕСТЕ! Жми рывок [ПРОБЕЛ] или не устоишь!»",
+          saveBtn: "★ Спаррировать контракт 24.12",
+          saveLine: "* Прыжок, золотая вспышка PARRY — и внутри тебя разгорается тот самый золотой свет из сна!"
         },
         {
           stage: 2,
           key: "2027 ВДВОЁМ",
-          atkName: "💀🌈 ФИНАЛ ГИПЕРСМЕРТИ 🌈💀",
-          dur: 7.3,
-          bossLine: "* ХРОНОС-2026 (голос дрожит): «Даже после всего шторма… вы правда держите друг друга так крепко?..»",
+          atkName: "💀🌈 HYPER GONER SKULL 🌈💀",
+          dur: 11.0,
+          bossLine: "* ХРОНОС-2026 (голос дрожит): «Последний вдох уходящего года… Вы правда заберёте друг друга в 2027-й?..»",
           saveBtn: "★ Шагнуть в 2027 вдвоём ♥",
-          saveLine: "* «Мин сине яратам, минем песием». Вы за руку переступаете порог прямо в 00:00:00!"
+          saveLine: "* «Мин сине яратам, минем песием». Ваши ладони сцепляются прямо на границе 00:00:00!"
         }
       ];
 
@@ -4633,10 +4657,12 @@
       let phase = "dialogue";
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
       let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0;
+      let dashT = 0, dashCd = 0, dashVx = 0, dashVy = 0, lastDirX = 1, lastDirY = 0;
+      let grazeCount = 0, atkStep = 0, superFired = 0;
       let fullDialogText = "", typingDone = true, onDialogueDone = null, dlgReadyAt = 0;
       let px = 0, py = 0;
-      let bullets = [], beams = [], skullBlasters = [], shards = [], stars = [];
-      let atkTimer = 0.5, waveTimer = 0, waveDur = 6.0, healSpawnT = 2.0;
+      let bullets = [], beams = [], skullBlasters = [], saberSweeps = [], dashTrail = [], grazePopups = [], shards = [], stars = [];
+      let atkTimer = 0.5, waveTimer = 0, waveDur = 9.0, healSpawnT = 2.0;
       const box = { x: 0, y: 0, w: 340, h: 178 };
       const kDown = {};
       let ptrActive = false, lastPtrX = 0, lastPtrY = 0;
@@ -4684,6 +4710,8 @@
         bullets = [];
         beams = [];
         skullBlasters = [];
+        saberSweeps = [];
+        dashTrail = [];
         onDialogueDone = nextFn || null;
         dlgReadyAt = performance.now() + lockMs;
         syncHUD();
@@ -4703,7 +4731,7 @@
       }
 
       function curStage() {
-        return savedCount < 3 ? 1 : 2;
+        return savedCount < 4 ? 1 : 2;
       }
 
       function curDreamAct() {
@@ -4720,9 +4748,9 @@
         const isDlg = phase === "dialogue";
 
         saveBtn.disabled = !isPlayer && !isDlg;
-        dreamBtn.disabled = !isPlayer && !isDlg;
+        dreamBtn.disabled = !isPlayer && !isDlg && phase !== "boss_atk";
         saveBtn.classList.toggle("is-ready", isPlayer || isDlg);
-        dreamBtn.classList.toggle("is-ready", isPlayer);
+        dreamBtn.classList.toggle("is-ready", isPlayer || (phase === "boss_atk" && dashCd <= 0));
 
         if (phase === "saved_outro") {
           saveBtn.textContent = "★ 2027 СПАСЁН!";
@@ -4735,8 +4763,8 @@
           dreamBtn.textContent = curDreamAct().btn;
         } else if (phase === "boss_atk") {
           const left = Math.max(0, waveDur - waveTimer).toFixed(1);
-          saveBtn.textContent = `⏳ АТАКА БОССА (${left}с)`;
-          dreamBtn.textContent = "⚡ УКЛОНЯЙСЯ (WASD / ПАЛЕЦ)";
+          saveBtn.textContent = `⏳ ВОЛНА (${left}с) · GRAZE ${grazeCount}/6`;
+          dreamBtn.textContent = dashCd > 0 ? `⚡ DASH (${dashCd.toFixed(1)}с)` : "⚡ DASH [ПРОБЕЛ / SHIFT]";
         } else if (phase === "transform") {
           saveBtn.textContent = "⚠️ ПРОБУЖДЕНИЕ…";
           dreamBtn.textContent = "⚠️ СТАДИЯ II…";
@@ -4762,16 +4790,18 @@
         bullets = [];
         beams = [];
         skullBlasters = [];
+        saberSweeps = [];
+        dashTrail = [];
         invuln = 0;
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
-        if (savedCount >= 4) {
+        if (savedCount >= 5) {
           RPG.unlockAchievement("skull_queen");
           RPG.unlockArtifact("neon_skull", true);
         }
         syncHUD();
         say(customText || curPhase().bossLine);
-        track(`⏳ Asriel Ход Вики (фаза ${savedCount + 1}/6 · HP=${hp}/${maxHp})`);
+        track(`⏳ Asriel Ход Вики (фаза ${savedCount + 1}/${PHASES.length} · HP=${hp}/${maxHp})`);
       }
 
       function startBossAttack() {
@@ -4780,16 +4810,55 @@
         phase = "boss_atk";
         waveTimer = 0;
         waveDur = p.dur;
-        atkTimer = 0.42;
-        healSpawnT = 2.2;
+        atkTimer = 0.25;
+        atkStep = 0;
+        superFired = 0;
+        healSpawnT = 2.6;
+        dashT = 0;
+        dashCd = 0;
         bullets = [];
         beams = [];
         skullBlasters = [];
+        saberSweeps = [];
+        dashTrail = [];
         invuln = Math.max(invuln, 0.7);
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
         syncHUD();
-        say(`* ${p.atkName} — уворачивайся! После волны будет твой ход.`);
+        say(`* ${p.atkName} — [WASD/палец] уворот · [Пробел/Shift] быстрый DASH!`);
+      }
+
+      function triggerDash() {
+        if (phase !== "boss_atk" || dashCd > 0) return;
+        let dx = 0, dy = 0;
+        if (kDown["KeyA"] || kDown["ArrowLeft"]) dx -= 1;
+        if (kDown["KeyD"] || kDown["ArrowRight"]) dx += 1;
+        if (kDown["KeyW"] || kDown["ArrowUp"]) dy -= 1;
+        if (kDown["KeyS"] || kDown["ArrowDown"]) dy += 1;
+        if (!dx && !dy) { dx = lastDirX || 1; dy = lastDirY || 0; }
+        const norm = Math.hypot(dx, dy) || 1;
+        dashVx = (dx / norm) * 530;
+        dashVy = (dy / norm) * 530;
+        dashT = 0.14;
+        dashCd = 0.85;
+        invuln = Math.max(invuln, 0.24);
+        AsrielMusic.dash();
+        syncHUD();
+      }
+
+      function addGraze(x, y) {
+        grazeCount += 1;
+        grazePopups.push({ x, y: y - 12, life: 0.55, text: "GRAZE!" });
+        if (grazeCount >= 6) {
+          grazeCount = 0;
+          const before = hp;
+          hp = Math.min(maxHp, hp + 2);
+          healGlowT = 0.85;
+          spawnShards(px, py, 6, true);
+          AsrielMusic.healStitch();
+          grazePopups.push({ x: px, y: py - 24, life: 0.9, text: hp > before ? "+2 HP!" : "MAX HP!" });
+        }
+        syncHUD();
       }
 
       function spawnShards(x, y, count = 7, gold = false) {
@@ -4817,6 +4886,8 @@
         bullets = [];
         beams = [];
         skullBlasters = [];
+        saberSweeps = [];
+        dashTrail = [];
         AsrielMusic.setPaused(true);
         AsrielMusic.crack();
         say("* …");
@@ -4910,8 +4981,8 @@
               track("🌈 ФИНАЛ ПОЛУНОЧИ: 2026 СПАСЁН! Получена «Звезда Надёжд и Мечтаний»!", true);
             }, 4000);
           });
-        } else if (savedCount === 3) {
-          // Сперва читаем реплику 3/6 -> Пробел -> Трансформация Стадии II -> Пробел -> Hopes & Dreams + Бой!
+        } else if (savedCount === 4) {
+          // После 4/8: пробуждение Стадии II + смена саунда на Hopes & Dreams!
           enterDialogue(p.saveLine, () => {
             phase = "transform";
             shake = 2.2;
@@ -4930,93 +5001,136 @@
         }
       }
 
-      function spawnSkullBlaster(nowSec) {
-        const fromLeft = Math.random() < 0.5;
-        const isTop = Math.random() < 0.35;
-        if (isTop) {
-          const sx = box.x + 36 + Math.random() * (box.w - 72);
-          skullBlasters.push({
-            x: sx, y: box.y - 34, dir: "down",
-            warn: 0.72, fire: 0.32, hitDone: false,
-            hue: (nowSec * 140) % 360, w: 36
-          });
-        } else {
-          const sy = box.y + 30 + Math.random() * (box.h - 60);
-          skullBlasters.push({
-            x: fromLeft ? box.x - 36 : box.x + box.w + 36, y: sy,
-            dir: fromLeft ? "right" : "left",
-            warn: 0.74, fire: 0.32, hitDone: false,
-            hue: (nowSec * 140) % 360, w: 34
-          });
-        }
+      function addSkull(x, y, dir, hue, w = 34, warn = 0.76) {
+        skullBlasters.push({ x, y, dir, warn, fire: 0.3, hitDone: false, hue, w });
       }
 
       function spawnPattern(dt, nowSec) {
         atkTimer -= dt;
         healSpawnT -= dt;
         if (healSpawnT <= 0) {
-          healSpawnT = 2.6;
+          healSpawnT = 2.9;
           bullets.push({
-            x: box.x + 28 + Math.random() * (box.w - 56),
+            x: box.x + 30 + Math.random() * (box.w - 60),
             y: box.y - 16,
-            vx: (Math.random() - 0.5) * 35,
-            vy: 86 + Math.random() * 24,
+            vx: 0, vy: 82, sway: 44, swayPhase: Math.random() * 6,
             r: 7.5, heal: true
           });
         }
         if (atkTimer > 0) return;
 
-        // Паттерны четко привязаны к фазе (0..5)!
+        // ХОРЕОГРАФИЯ 8 РАЗНЫХ АТАК (4 НА СТАДИЮ I + 4 НА СТАДИЮ II)!
         if (savedCount === 0) {
-          atkTimer = 0.52;
-          bullets.push({
-            x: box.x + 22 + Math.random() * (box.w - 44), y: box.y - 32,
-            vx: (Math.random() - 0.5) * 65, vy: 150, r: 11, star: true,
-            hue: (nowSec * 140) % 360, splitY: box.y + 42 + Math.random() * (box.h - 70)
-          });
+          // 1/8 · Тень Барсика: поочередные прицельные 7-лучевые веера (слева -> центр -> справа)
+          atkTimer = 0.88;
+          const spots = [0.2, 0.5, 0.8];
+          const originX = box.x + box.w * spots[atkStep % 3];
+          const originY = box.y - 18;
+          const baseAng = Math.atan2(py - originY, px - originX);
+          const hue = atkStep % 2 === 0 ? 350 : 28;
+          for (let k = -3; k <= 3; k++) {
+            const ang = baseAng + k * 0.24;
+            bullets.push({ x: originX, y: originY, vx: Math.cos(ang) * 148, vy: Math.sin(ang) * 148, r: k === 0 ? 8.5 : 6.5, hue });
+          }
+          atkStep += 1;
         } else if (savedCount === 1) {
-          atkTimer = 0.78;
-          const cols = 5, lane = Math.floor(Math.random() * cols), cw = box.w / cols;
-          beams.push({ x: box.x + lane * cw, w: cw, warn: 0.62, fire: 0.28, hitDone: false });
+          // 2/8 · Shocker Breaker II: шахматные разряды -> сканирующая волна слева направо и обратно!
+          const cols = 5, cw = box.w / cols;
+          if (atkStep === 0) {
+            [0, 2, 4].forEach((c) => beams.push({ x: box.x + c * cw, w: cw, warn: 0.72, fire: 0.28, hitDone: false }));
+            atkTimer = 0.95;
+          } else if (atkStep === 1) {
+            [1, 3].forEach((c) => beams.push({ x: box.x + c * cw, w: cw, warn: 0.68, fire: 0.28, hitDone: false }));
+            atkTimer = 0.95;
+          } else if (atkStep === 2) {
+            [0, 4].forEach((c) => beams.push({ x: box.x + c * cw, w: cw, warn: 0.66, fire: 0.28, hitDone: false }));
+            atkTimer = 0.9;
+          } else {
+            const rev = Math.floor((atkStep - 3) / cols) % 2 === 1;
+            const c = rev ? (cols - 1 - ((atkStep - 3) % cols)) : ((atkStep - 3) % cols);
+            beams.push({ x: box.x + c * cw, w: cw, warn: 0.54, fire: 0.24, hitDone: false });
+            atkTimer = 0.25;
+          }
+          atkStep += 1;
         } else if (savedCount === 2) {
-          atkTimer = 0.54;
-          const fromLeft = Math.random() < 0.5;
-          const yBand = box.y + 20 + Math.floor(Math.random() * 4) * ((box.h - 40) / 3.2);
-          bullets.push({
-            x: fromLeft ? box.x - 24 : box.x + box.w + 24, y: yBand,
-            vx: (fromLeft ? 1 : -1) * 215, vy: (Math.random() - 0.5) * 22,
-            r: 9.5, saber: true, hue: fromLeft ? 345 : 42
-          });
+          // 3/8 · Chaos Saber Sweeps: огромные взмахи верх / низ / центр с разлётом искр
+          const m = atkStep % 3;
+          saberSweeps.push({ half: m === 0 ? "top" : (m === 1 ? "bottom" : "center_v"), warn: 0.68, fire: 0.26, hitDone: false, hue: m === 0 ? 348 : (m === 1 ? 38 : 280) });
+          atkTimer = 1.02;
+          atkStep += 1;
         } else if (savedCount === 3) {
-          atkTimer = 0.2;
-          const ang = Math.PI * 0.5 + Math.sin(nowSec * 3.3) * 0.95;
-          bullets.push({
-            x: box.x + box.w / 2, y: box.y - 12,
-            vx: Math.cos(ang) * 150, vy: Math.sin(ang) * 150,
-            r: 7.5, hue: (nowSec * 190) % 360
-          });
+          // 4/8 · Вихрь Декабря: 3-лучевая вращающаяся галактика + прицельный боковой выстрел!
+          atkTimer = 0.34;
+          const cx = box.x + box.w / 2, cy = box.y - 12;
+          for (let arm = 0; arm < 3; arm++) {
+            const a = nowSec * 1.9 + (arm * Math.PI * 2) / 3;
+            if (Math.sin(a) > 0.08) {
+              bullets.push({ x: cx, y: cy, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, r: 7.5, hue: 345 });
+            }
+          }
+          if (atkStep % 4 === 2) {
+            const fromL = atkStep % 8 === 2;
+            const ang = Math.atan2(py - (box.y + box.h / 2), px - (fromL ? box.x - 10 : box.x + box.w + 10));
+            bullets.push({ x: fromL ? box.x - 10 : box.x + box.w + 10, y: box.y + box.h / 2, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 9, saber: true, hue: 15 });
+          }
+          atkStep += 1;
         } else if (savedCount === 4) {
-          // ФАЗА ЧЕРЕПОВ! Черепа-Бластеры + редкие звёзды!
-          atkTimer = 0.82;
-          spawnSkullBlaster(nowSec);
-          if (Math.random() < 0.45) {
+          // 5/8 · Стадия II Star Blazing: звездопад + 2 гигантских Супер-Звезды с 12-лучевым салютом!
+          if ((superFired === 0 && waveTimer >= 3.2) || (superFired === 1 && waveTimer >= 6.8)) {
+            superFired += 1;
+            atkTimer = 1.35;
             bullets.push({
-              x: box.x + 24 + Math.random() * (box.w - 48), y: box.y - 24,
-              vx: (Math.random() - 0.5) * 50, vy: 135, r: 9.5, star: true, hue: (nowSec * 160) % 360, splitY: 0
+              x: box.x + box.w * (superFired === 1 ? 0.38 : 0.62), y: box.y - 36,
+              vx: 0, vy: 122, r: 19, star: true, superStar: true,
+              hue: 50, splitY: box.y + box.h * 0.48
             });
+            return;
           }
+          atkTimer = 0.48;
+          const sx = box.x + 28 + Math.random() * (box.w - 56);
+          bullets.push({
+            x: sx, y: box.y - 30, vx: (box.x + box.w / 2 - sx) * 0.45, vy: 158,
+            r: 11.5, star: true, hue: (nowSec * 150) % 360, splitY: box.y + 42 + Math.random() * (box.h - 80)
+          });
+          atkStep += 1;
+        } else if (savedCount === 5) {
+          // 6/8 · Хор Черепов-Бластеров: Ворота -> Перекрёсток -> Волна-лесенка сверху + снайпер сбоку!
+          const hue = (nowSec * 140) % 360;
+          if (atkStep === 0 || atkStep === 6) {
+            addSkull(box.x - 36, box.y + 26, "right", hue, 34, 0.78);
+            addSkull(box.x + box.w + 36, box.y + box.h - 26, "left", (hue + 60) % 360, 34, 0.78);
+            atkTimer = 1.15;
+          } else if (atkStep === 1 || atkStep === 7) {
+            addSkull(box.x + 44, box.y - 34, "down", (hue + 120) % 360, 38, 0.78);
+            addSkull(box.x + box.w - 44, box.y - 34, "down", (hue + 180) % 360, 38, 0.78);
+            atkTimer = 1.15;
+          } else {
+            const slot = (atkStep - 2) % 4;
+            const sx = box.x + 38 + slot * ((box.w - 76) / 3);
+            addSkull(sx, box.y - 34, "down", (hue + slot * 45) % 360, 34, 0.66);
+            if (atkStep % 2 === 1) addSkull(box.x - 36, py, "right", (hue + 210) % 360, 30, 0.76);
+            atkTimer = 0.44;
+          }
+          atkStep += 1;
+        } else if (savedCount === 6) {
+          // 7/8 · Золотой огонь: одновременные Chaos Saber (верх/низ) + Череп-Бластер по флангам!
+          const hue = (nowSec * 150) % 360;
+          const m = atkStep % 2;
+          saberSweeps.push({ half: m === 0 ? "top" : "bottom", warn: 0.74, fire: 0.25, hitDone: false, hue: m === 0 ? 345 : 42 });
+          const bx = box.x + (atkStep % 4 < 2 ? box.w * 0.28 : box.w * 0.72);
+          addSkull(bx, box.y - 34, "down", hue, 36, 0.8);
+          atkTimer = 1.05;
+          atkStep += 1;
         } else {
-          // ФИНАЛ 5: Черепа-Бластеры + Звёздная спираль!
-          atkTimer = 0.58;
-          if (Math.random() < 0.55) spawnSkullBlaster(nowSec);
-          else {
-            const ang = Math.PI * 0.5 + Math.sin(nowSec * 3.6) * 0.9;
-            bullets.push({
-              x: box.x + box.w / 2, y: box.y - 14,
-              vx: Math.cos(ang) * 160, vy: Math.sin(ang) * 160,
-              r: 9, star: true, hue: (nowSec * 200) % 360, splitY: 0
-            });
+          // 8/8 · HYPER GONER SKULL: симметричные синусоидные радужные потоки + фланговые черепа!
+          atkTimer = 0.28;
+          const yWave = box.y + box.h * 0.52 + Math.sin(nowSec * 3.5) * (box.h * 0.34);
+          bullets.push({ x: box.x - 14, y: yWave, vx: 170, vy: Math.cos(nowSec * 3.5) * 35, r: 8, star: true, hue: (nowSec * 180) % 360, splitY: 0 });
+          bullets.push({ x: box.x + box.w + 14, y: box.y + box.h - (yWave - box.y), vx: -170, vy: -Math.cos(nowSec * 3.5) * 35, r: 8, star: true, hue: (nowSec * 180 + 180) % 360, splitY: 0 });
+          if (atkStep % 4 === 2) {
+            addSkull(box.x + (atkStep % 8 === 2 ? 48 : box.w - 48), box.y - 34, "down", (nowSec * 140) % 360, 34, 0.78);
           }
+          atkStep += 1;
         }
       }
 
@@ -5136,7 +5250,7 @@
             c.textAlign = "center";
             c.fillText(phase === "saved_outro" ? "♥ 2027 ♥" : (s2 ? (side < 0 ? "STAGE II" : "HOPES") : (side < 0 ? "STAGE I" : "DESPAIR")), 0, -6);
             c.fillStyle = "rgba(255,255,255,0.75)";
-            c.fillText(phase === "saved_outro" ? "SAVED!" : `${savedCount}/6 MEM`, 0, 14);
+            c.fillText(phase === "saved_outro" ? "SAVED!" : `${savedCount}/${PHASES.length} MEM`, 0, 14);
             c.restore();
           });
         }
@@ -5248,7 +5362,7 @@
           c.fillText("ХРОНОС-2026 · БОГ ГИПЕРСМЕРТИ", 0, -68);
         }
         // Два стильных космических черепа-стража по бокам плеч (любимая эстетика ВиКуськи!)
-        const skullActive = savedCount >= 4 || RPG.hasEquipped("neon_skull");
+        const skullActive = savedCount >= 5 || RPG.hasEquipped("neon_skull");
         [-1, 1].forEach((side) => {
           c.save();
           c.translate(side * 68, -14 + Math.sin(nowSec * 3.5 + side) * 5);
@@ -5359,18 +5473,31 @@
 
           if (phase === "boss_atk") {
             if (invuln > 0) invuln = Math.max(0, invuln - dt);
+            if (dashCd > 0) dashCd = Math.max(0, dashCd - dt);
             waveTimer += dt;
             if (Math.floor(waveTimer * 5) !== Math.floor((waveTimer - dt) * 5)) syncHUD();
 
-            let mx = 0, my = 0;
-            if (kDown["KeyA"] || kDown["ArrowLeft"]) mx -= 1;
-            if (kDown["KeyD"] || kDown["ArrowRight"]) mx += 1;
-            if (kDown["KeyW"] || kDown["ArrowUp"]) my -= 1;
-            if (kDown["KeyS"] || kDown["ArrowDown"]) my += 1;
-            if (mx || my) {
-              const norm = mx && my ? 0.7071 : 1;
-              px += mx * norm * 215 * dt;
-              py += my * norm * 215 * dt;
+            if (dashT > 0) {
+              dashT -= dt;
+              px += dashVx * dt;
+              py += dashVy * dt;
+              dashTrail.push({ x: px, y: py, life: 0.25 });
+            } else {
+              let mx = 0, my = 0;
+              if (kDown["KeyA"] || kDown["ArrowLeft"]) mx -= 1;
+              if (kDown["KeyD"] || kDown["ArrowRight"]) mx += 1;
+              if (kDown["KeyW"] || kDown["ArrowUp"]) my -= 1;
+              if (kDown["KeyS"] || kDown["ArrowDown"]) my += 1;
+              if (mx || my) {
+                lastDirX = mx; lastDirY = my;
+                const norm = mx && my ? 0.7071 : 1;
+                px += mx * norm * 222 * dt;
+                py += my * norm * 222 * dt;
+              }
+            }
+
+            if (savedCount === PHASES.length - 1) {
+              py -= 42 * dt; // лёгкое притяжение вверх в вихре Hyper Goner Skull!
             }
             px = Math.max(box.x + 12, Math.min(box.x + box.w - 12, px));
             py = Math.max(box.y + 12, Math.min(box.y + box.h - 12, py));
@@ -5408,9 +5535,46 @@
           c.fillRect(box.x, box.y, box.w, box.h);
           c.strokeRect(box.x, box.y, box.w, box.h);
 
-          // Внутри коробки: молнии и пули (только на фазе атаки!)
+          // Внутри коробки: мечи Chaos Saber, бластеры, молнии и пули
           c.save();
           c.beginPath(); c.rect(box.x + 2, box.y + 2, box.w - 4, box.h - 4); c.clip();
+
+          // Широкие рассечения Chaos Saber!
+          for (let i = saberSweeps.length - 1; i >= 0; i--) {
+            const sw = saberSweeps[i];
+            const rx = sw.half === "center_v" ? box.x + box.w * 0.34 : box.x;
+            const ry = sw.half === "bottom" ? box.y + box.h * 0.52 : box.y;
+            const rw = sw.half === "center_v" ? box.w * 0.32 : box.w;
+            const rh = sw.half === "center_v" ? box.h : box.h * 0.48;
+            if (sw.warn > 0) {
+              sw.warn -= dt;
+              c.fillStyle = Math.floor(sw.warn * 18) % 2 === 0 ? `hsla(${sw.hue}, 95%, 60%, 0.22)` : "rgba(255,255,255,0.08)";
+              c.fillRect(rx, ry, rw, rh);
+              c.strokeStyle = `hsla(${sw.hue}, 95%, 68%, 0.8)`;
+              c.lineWidth = 2;
+              c.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+            } else {
+              if (!sw.burstDone) {
+                sw.burstDone = true;
+                shake = Math.max(shake, 0.9);
+                AsrielMusic.crack();
+                const midX = rx + rw / 2, midY = ry + rh / 2;
+                for (let k = -2; k <= 2; k++) {
+                  const a = (sw.half === "top" ? Math.PI * 0.5 : (sw.half === "bottom" ? -Math.PI * 0.5 : 0)) + k * 0.35;
+                  bullets.push({ x: midX, y: midY, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 6.5, hue: sw.hue });
+                }
+              }
+              sw.fire -= dt;
+              const alpha = Math.min(1, sw.fire * 4.5);
+              c.fillStyle = `rgba(255,255,255,${alpha * 0.9})`;
+              c.fillRect(rx, ry, rw, rh);
+              if (!sw.hitDone && px > rx + 4 && px < rx + rw - 4 && py > ry + 4 && py < ry + rh - 4) {
+                sw.hitDone = true;
+                if (damagePlayer(4)) break;
+              }
+              if (sw.fire <= 0) saberSweeps.splice(i, 1);
+            }
+          }
 
           // Лазеры от Черепов-Бластеров внутри арены
           for (let i = skullBlasters.length - 1; i >= 0; i--) {
@@ -5472,13 +5636,19 @@
           for (let i = bullets.length - 1; i >= 0; i--) {
             const b = bullets[i];
             if (!b) continue;
+            if (b.sway) {
+              b.swayPhase += dt * 4;
+              b.x += Math.cos(b.swayPhase) * b.sway * dt;
+            }
             b.x += b.vx * dt;
             b.y += b.vy * dt;
             if (b.star && b.splitY && b.y >= b.splitY) {
               b.splitY = 0;
-              for (let k = 0; k < 5; k++) {
-                const a = (Math.PI * 2 * k) / 5 + nowSec;
-                bullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 115, vy: Math.sin(a) * 115, r: 5.5, hue: b.hue });
+              const rays = b.superStar ? 12 : 6;
+              for (let k = 0; k < rays; k++) {
+                const a = (Math.PI * 2 * k) / rays + nowSec * 0.5;
+                const sp = b.superStar ? 132 : 112;
+                bullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: b.superStar ? 6.5 : 5.5, hue: (b.hue + k * 25) % 360 });
               }
               bullets.splice(i, 1);
               continue;
@@ -5518,7 +5688,8 @@
               c.beginPath(); c.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); c.fill();
             }
 
-            if (phase === "boss_atk" && Math.hypot(b.x - px, b.y - py) < b.r + 6.5) {
+            const distP = Math.hypot(b.x - px, b.y - py);
+            if (phase === "boss_atk" && distP < b.r + 6.5) {
               bullets.splice(i, 1);
               if (b.heal) {
                 const beforeH = hp;
@@ -5530,9 +5701,52 @@
               } else {
                 if (damagePlayer(4)) break;
               }
+            } else if (phase === "boss_atk" && !b.heal && !b.grazed && distP < b.r + 19) {
+              b.grazed = true;
+              addGraze(px, py);
             }
           }
           c.restore();
+
+          // Гигантский череп HYPER GONER на 8-й финальной волне прямо над верхней гранью коробки!
+          if (phase === "boss_atk" && savedCount === PHASES.length - 1) {
+            const gx = box.x + box.w / 2, gy = box.y - 26;
+            const jaw = 8 + Math.sin(nowSec * 9) * 5;
+            c.save();
+            c.translate(gx, gy);
+            c.fillStyle = "rgba(248, 250, 252, 0.94)";
+            c.strokeStyle = "#09090b";
+            c.lineWidth = 2.6;
+            c.beginPath(); c.ellipse(0, -6, 30, 20, 0, Math.PI, 0); c.lineTo(26, 4); c.lineTo(-26, 4); c.closePath(); c.fill(); c.stroke();
+            c.fillRect(-16, 4 + jaw, 32, 8); c.strokeRect(-16, 4 + jaw, 32, 8);
+            c.fillStyle = "#09090b";
+            c.beginPath(); c.arc(-11, -7, 5.5, 0, Math.PI * 2); c.arc(11, -7, 5.5, 0, Math.PI * 2); c.fill();
+            c.fillStyle = `hsl(${(nowSec * 200) % 360}, 95%, 65%)`;
+            c.beginPath(); c.arc(-11, -7, 2.6, 0, Math.PI * 2); c.arc(11, -7, 2.6, 0, Math.PI * 2); c.fill();
+            c.restore();
+          }
+
+          // Шлейф DASH и всплывающие GRAZE!
+          for (let i = dashTrail.length - 1; i >= 0; i--) {
+            const dtItem = dashTrail[i];
+            dtItem.life -= dt;
+            if (dtItem.life <= 0) { dashTrail.splice(i, 1); continue; }
+            c.globalAlpha = dtItem.life * 2.2;
+            drawHeart(c, dtItem.x, dtItem.y, 0.85, "#fde047", 0, 0);
+            c.globalAlpha = 1;
+          }
+          for (let i = grazePopups.length - 1; i >= 0; i--) {
+            const gp = grazePopups[i];
+            gp.y -= 28 * dt;
+            gp.life -= dt;
+            if (gp.life <= 0) { grazePopups.splice(i, 1); continue; }
+            c.globalAlpha = Math.min(1, gp.life * 2);
+            c.fillStyle = gp.text.includes("HP") ? "#34d399" : "#fde047";
+            c.font = "900 10px 'JetBrains Mono', monospace";
+            c.textAlign = "center";
+            c.fillText(gp.text, gp.x, gp.y);
+            c.globalAlpha = 1;
+          }
 
           // Осколки сердца / золотые искры при ударе, склейке и расколе
           for (let i = shards.length - 1; i >= 0; i--) {
@@ -5575,6 +5789,7 @@
       });
       dreamBtn.addEventListener("click", () => {
         if (phase === "dialogue") advanceDialogue();
+        else if (phase === "boss_atk") triggerDash();
         else triggerDream();
       });
       dialogEl.addEventListener("click", () => {
@@ -5589,6 +5804,8 @@
         if (!e.repeat) {
           if (phase === "dialogue" && ["Space", "Enter", "KeyE", "KeyZ"].includes(e.code)) {
             advanceDialogue();
+          } else if (phase === "boss_atk" && ["Space", "ShiftLeft", "ShiftRight"].includes(e.code)) {
+            triggerDash();
           } else if (phase === "player_turn") {
             if (["Space", "KeyE", "KeyZ", "Enter", "Digit1"].includes(e.code)) performSave();
             if (["KeyQ", "KeyX", "ShiftLeft", "ShiftRight", "Digit2"].includes(e.code)) triggerDream();
@@ -5631,6 +5848,11 @@
           savedCount = 0;
           dreamStep1 = 0;
           dreamStep2 = 0;
+          grazeCount = 0;
+          atkStep = 0;
+          superFired = 0;
+          dashT = 0;
+          dashCd = 0;
           invuln = 0.8;
           healGlowT = 0;
           refuseElapsed = 0;
@@ -5639,6 +5861,9 @@
           bullets = [];
           beams = [];
           skullBlasters = [];
+          saberSweeps = [];
+          dashTrail = [];
+          grazePopups = [];
           shards = [];
           maxHp = RPG.hasEquipped("poe_amulet") ? 24 : 20;
           hp = maxHp;
