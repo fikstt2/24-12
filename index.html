@@ -2184,9 +2184,7 @@
 
     .ut-btn:hover:not(:disabled),
     .ut-btn.is-ready {
-      border-color: #facc15;
-      color: #facc15;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+      border-color: rgba(255, 255, 255, 0.72);
     }
 
     .ut-btn:disabled {
@@ -2204,9 +2202,18 @@
       color: #6ee7b7;
     }
 
-    .ut-btn--save.is-ready {
-      background: rgba(250, 204, 21, 0.14);
+    .ut-btn.is-selected {
+      border-color: #facc15 !important;
+      color: #facc15 !important;
+      background: rgba(250, 204, 21, 0.16);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.42);
       animation: utPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .ut-btn.is-selected::before {
+      content: "♥ ";
+      color: #ef4444;
+      text-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
     }
 
     @keyframes utPulse {
@@ -2471,8 +2478,8 @@
         <button class="ut-btn ut-btn--save" id="ut-save-btn" type="button" disabled>⏳ ХОД БОССА…</button>
         <button class="ut-btn ut-btn--dream" id="ut-dream-btn" type="button" disabled>♥ ACT / ХИЛ</button>
       </div>
-      <div class="ut-controls-note">Уворот: WASD / ↑↓←→ / палец · На твоём ходу: клик по кнопке или [Пробел / E] и [Q /
-        Shift]</div>
+      <div class="ut-controls-note">Уворот: WASD / ↑↓←→ / палец · На твоём ходу: [A / D] выбрать действие · [Пробел /
+        клик] подтвердить</div>
     </div>
   </section>
 
@@ -4950,6 +4957,7 @@
       const BOSS_TRACK_URL = "hopes_and_dreams.m4a";
       const SFX_FILES = {
         txtasr: "sfx/ut_txtasr.wav",
+        select: "sfx/ut_select.wav",
         save: "sfx/ut_save.wav",
         heal: "sfx/ut_heal.wav",
         hurt: "sfx/ut_hurt.wav",
@@ -5617,6 +5625,12 @@
             synthNote(pitch + Math.random() * 55, ctx.currentTime, 0.042, "square", 0.06, 2200, 0, 0, 0.08);
           });
         },
+        select() {
+          playSfx("select", { vol: 0.6, cdMs: 35 }, () => {
+            if (!ensureCtx()) return;
+            synthNote(680, ctx.currentTime, 0.045, "square", 0.07, 2600, 0, 0, 0.05);
+          });
+        },
         saveBell() {
           playSfx("save", { vol: 0.72, cdMs: 120 }, () => {
             if (!ensureCtx()) return;
@@ -5904,7 +5918,7 @@
       let active = false, raf = 0, lastT = 0, typeTimer = null;
       let phaseTimers = [];
       // phase: "dialogue" | "boss_atk" | "player_turn" | "refuse" | "saved_outro"
-      let phase = "dialogue";
+      let phase = "dialogue", selectedAct = 0;
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
       let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false;
       let atkStep = 0, superFired = 0;
@@ -6074,6 +6088,8 @@
         dreamBtn.disabled = !isPlayer && !isDlg;
         saveBtn.classList.toggle("is-ready", isPlayer || isDlg);
         dreamBtn.classList.toggle("is-ready", isPlayer);
+        saveBtn.classList.toggle("is-selected", isPlayer && selectedAct === 0);
+        dreamBtn.classList.toggle("is-selected", isPlayer && selectedAct === 1);
 
         if (phase === "saved_outro") {
           saveBtn.textContent = "★ 2027 СПАСЁН!";
@@ -6107,6 +6123,7 @@
       function enterPlayerTurn(customText) {
         if (!active || phase === "saved_outro") return;
         phase = "player_turn";
+        selectedAct = 0;
         bullets = [];
         beams = [];
         skullBlasters = [];
@@ -7315,7 +7332,7 @@
               c.fillStyle = "#facc15";
               c.font = "900 12px 'JetBrains Mono', monospace";
               c.textAlign = "center";
-              c.fillText("★ ТВОЙ ХОД! ВЫБЕРИ [ ★ SAVE ] ИЛИ [ ♥ ХИЛ ] ВНИЗУ ★", w / 2, box.y - 10);
+              c.fillText("★ ТВОЙ ХОД! [ A / D ] ВЫБРАТЬ · [ ПРОБЕЛ ] ПОДТВЕРДИТЬ ★", w / 2, box.y - 10);
             } else if (phase === "dialogue") {
               c.fillStyle = Math.floor(nowSec * 3) % 2 === 0 ? "#fde047" : "rgba(255,255,255,0.72)";
               c.font = "700 11px 'JetBrains Mono', monospace";
@@ -7609,6 +7626,12 @@
         raf = requestAnimationFrame(tick);
       }
 
+      saveBtn.addEventListener("mouseenter", () => {
+        if (phase === "player_turn" && selectedAct !== 0) { selectedAct = 0; AsrielMusic.select(); syncHUD(); }
+      });
+      dreamBtn.addEventListener("mouseenter", () => {
+        if (phase === "player_turn" && selectedAct !== 1) { selectedAct = 1; AsrielMusic.select(); syncHUD(); }
+      });
       saveBtn.addEventListener("click", () => {
         if (phase === "dialogue") advanceDialogue();
         else performSave();
@@ -7630,8 +7653,21 @@
           if (phase === "dialogue" && ["Space", "Enter", "KeyE", "KeyZ"].includes(e.code)) {
             advanceDialogue();
           } else if (phase === "player_turn") {
-            if (["Space", "KeyE", "KeyZ", "Enter", "Digit1"].includes(e.code)) performSave();
-            if (["KeyQ", "KeyX", "ShiftLeft", "ShiftRight", "Digit2"].includes(e.code)) triggerDream();
+            if (["KeyA", "ArrowLeft", "KeyD", "ArrowRight"].includes(e.code)) {
+              const next = (e.code === "KeyA" || e.code === "ArrowLeft") ? 0 : 1;
+              if (next !== selectedAct) {
+                selectedAct = next;
+                AsrielMusic.select();
+                syncHUD();
+              }
+            } else if (["Space", "Enter", "KeyE", "KeyZ"].includes(e.code)) {
+              if (selectedAct === 0) performSave();
+              else triggerDream();
+            } else if (e.code === "Digit1") {
+              performSave();
+            } else if (["KeyQ", "KeyX", "ShiftLeft", "ShiftRight", "Digit2"].includes(e.code)) {
+              triggerDream();
+            }
           }
         }
       });
