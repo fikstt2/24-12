@@ -4957,6 +4957,7 @@
       const BOSS_TRACK_URL = "hopes_and_dreams.m4a";
       const SFX_FILES = {
         txtasr: "sfx/ut_txtasr.wav",
+        txtasr2: "sfx/ut_txtasr2.wav",
         select: "sfx/ut_select.wav",
         save: "sfx/ut_save.wav",
         heal: "sfx/ut_heal.wav",
@@ -5619,10 +5620,12 @@
             try { bgmEl.currentTime = 0; } catch { }
           }
         },
-        blip(pitch = 480) {
-          playSfx("txtasr", { vol: 0.44, rate: 0.96 + Math.random() * 0.08, cdMs: 34 }, () => {
+        blip(omega = true, rateBase = 1.0) {
+          const key = omega ? "txtasr2" : "txtasr";
+          playSfx(key, { vol: omega ? 0.56 : 0.44, rate: rateBase * (0.97 + Math.random() * 0.06), cdMs: 36 }, () => {
             if (!ensureCtx()) return;
-            synthNote(pitch + Math.random() * 55, ctx.currentTime, 0.042, "square", 0.06, 2200, 0, 0, 0.08);
+            const f = (omega ? 235 : 480) + Math.random() * (omega ? 28 : 55);
+            synthNote(f, ctx.currentTime, 0.048, omega ? "sawtooth" : "square", 0.07, omega ? 1800 : 2200, 0, 0, 0.08);
           });
         },
         select() {
@@ -6026,7 +6029,7 @@
           const item = dialogRevealList[idx];
           if (item) item.el.style.display = item.disp;
           idx += 1;
-          if (idx % 2 === 1 && idx < 26) AsrielMusic.blip(490);
+          if (idx % 2 === 1 && idx < 26) AsrielMusic.blip(phase !== "saved_outro", curStage() === 2 ? 0.93 : 1.0);
           if (idx >= dialogRevealList.length) {
             clearInterval(typeTimer);
             typingDone = true;
