@@ -5114,8 +5114,8 @@
           spawnShards(px, py, 10, true);
           AsrielMusic.setPaused(false);
           track("✨ Asriel: сердце соединилось заново!", true);
-          enterDialogue("* Сердце соединилось обратно! Жми [ПРОБЕЛ / ТАП], чтобы продолжить.", () => {
-            enterPlayerTurn();
+          enterDialogue("* Сердце соединилось обратно! Волна начинается заново — жми [ПРОБЕЛ / ТАП].", () => {
+            startBossAttack();
           }, 150);
         }, 2550);
       }
