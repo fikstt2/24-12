@@ -5900,9 +5900,9 @@
         {
           stage: 2,
           key: "2027 ВДВОЁМ",
-          atkName: "💀🌈 HYPER GONER SKULL 🌈💀",
-          dur: 11.0,
-          atkTaunt: "ПОСЛЕДНИЙ ВИХРЬ УХОДЯЩЕГО ГОДА!!",
+          atkName: "💀🌈 HYPER GONER 🌈💀",
+          dur: 12.2,
+          atkTaunt: "Я ПОГЛОЩУ ЭТОТ ГОД ЦЕЛИКОМ!!",
           bossLine: "* ХРОНОС-2026: «[shake]Последний вдох уходящего года… Вы правда заберёте друг друга в 2027-й?..[/shake]»",
           saveBtn: "★ Шагнуть в 2027 вдвоём ♥",
           saveLine: "* «Я тебя очень сильно люблю!». Ваши ладони сцепляются прямо на границе 00:00:00!",
@@ -5932,7 +5932,7 @@
       // phase: "dialogue" | "boss_atk" | "player_turn" | "refuse" | "saved_outro"
       let phase = "dialogue", selectedAct = 0;
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
-      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false;
+      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false, hyperBoxBlend = 0;
       let atkStep = 0, superFired = 0;
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false, bossStage = 1;
@@ -6125,10 +6125,25 @@
         const uiReserve = Math.min(240, Math.max(194, h * 0.34));
         const bw = Math.min(356, w - 30);
         const bh = Math.min(182, Math.max(134, h * 0.26));
-        box.w = bw;
-        box.h = bh;
-        box.x = Math.round((w - bw) / 2);
-        box.y = Math.round(Math.max(166, h - uiReserve - bh - 12));
+        const bx = (w - bw) / 2;
+        const by = Math.max(166, h - uiReserve - bh - 12);
+
+        if (hyperBoxBlend <= 0.005) {
+          box.w = bw;
+          box.h = bh;
+          box.x = Math.round(bx);
+          box.y = Math.round(by);
+          return;
+        }
+        const t = hyperBoxBlend * hyperBoxBlend * (3 - 2 * hyperBoxBlend);
+        const hw = Math.min(w - 24, 920);
+        const hy = 56;
+        const hh = Math.max(220, h - uiReserve - hy - 14);
+        const hx = (w - hw) / 2;
+        box.w = Math.round(bw + (hw - bw) * t);
+        box.h = Math.round(bh + (hh - bh) * t);
+        box.x = Math.round(bx + (hx - bx) * t);
+        box.y = Math.round(by + (hy - by) * t);
       }
 
       function enterPlayerTurn(customText) {
@@ -6172,10 +6187,15 @@
         skullBlasters = [];
         saberSweeps = [];
         invuln = Math.max(invuln, 0.7);
+        const isHyper = savedCount === PHASES.length - 1;
         px = box.x + box.w / 2;
-        py = box.y + box.h / 2;
-        setBossBubble(p.atkTaunt, "attack", 4.4, p.stage === 2 ? 0.55 : 0);
-        if (savedCount === PHASES.length - 1) AsrielMusic.hyperGoner();
+        py = isHyper ? (box.y + box.h * 0.8) : (box.y + box.h / 2);
+        setBossBubble(p.atkTaunt, "attack", isHyper ? 2.6 : 4.4, p.stage === 2 ? 0.55 : 0);
+        if (isHyper) {
+          dropFlash = 0.75;
+          shake = 1.45;
+          AsrielMusic.hyperGoner();
+        }
         syncHUD();
         say(`* ${p.atkName} — [WASD / ↑↓←→] уворачивайся от атаки!`);
       }
@@ -6201,6 +6221,7 @@
         invuln = 3.2;
         refuseElapsed = 0;
         waveDamaged = false;
+        hyperBoxBlend = 0;
         shake = 1.8;
         phase = "refuse";
         clearBossBubble();
@@ -6473,13 +6494,26 @@
           atkTimer = 1.05;
           atkStep += 1;
         } else {
-          // 8/8 · HYPER GONER SKULL: симметричные синусоидные радужные потоки + фланговые черепа!
-          atkTimer = 0.28;
-          const yWave = box.y + box.h * 0.52 + Math.sin(nowSec * 3.5) * (box.h * 0.34);
-          bullets.push({ x: box.x - 14, y: yWave, vx: 170, vy: Math.cos(nowSec * 3.5) * 35, r: 8, star: true, hue: (nowSec * 180) % 360, splitY: 0 });
-          bullets.push({ x: box.x + box.w + 14, y: box.y + box.h - (yWave - box.y), vx: -170, vy: -Math.cos(nowSec * 3.5) * 35, r: 8, star: true, hue: (nowSec * 180 + 180) % 360, splitY: 0 });
-          if (atkStep % 4 === 2) {
-            addSkull(box.x + (atkStep % 8 === 2 ? 48 : box.w - 48), box.y - 34, "down", (nowSec * 140) % 360, 34, 0.78);
+          // 8/8 · HYPER GONER: всё расширяется на экран, а Хронос превращается в череп-пылесос в центре!
+          if (waveTimer >= waveDur - 0.9) {
+            atkTimer = 99;
+            return;
+          }
+          atkTimer = 0.24;
+          const yWave = box.y + box.h * (0.5 + 0.38 * Math.sin(nowSec * 2.6));
+          const hue = (nowSec * 190) % 360;
+          if (atkStep % 2 === 0) AsrielMusic.bullet();
+          bullets.push({
+            x: box.x - 16, y: yWave, vx: 120, vy: 0,
+            r: 8.5, star: true, vortex: true, spin: 1, hue, splitY: 0
+          });
+          bullets.push({
+            x: box.x + box.w + 16, y: box.y + box.h - (yWave - box.y), vx: -120, vy: 0,
+            r: 8.5, star: true, vortex: true, spin: -1, hue: (hue + 180) % 360, splitY: 0
+          });
+          if (atkStep % 8 === 4 && waveTimer > 1.4 && waveTimer < waveDur - 1.8) {
+            const leftFlank = atkStep % 16 === 4;
+            addSkull(leftFlank ? box.x + 56 : box.x + box.w - 56, box.y - 34, "down", (hue + 90) % 360, 32, 0.85);
           }
           atkStep += 1;
         }
@@ -6942,18 +6976,24 @@
       }
 
       function drawAsrielBoss(c, w, h, nowSec) {
+        if (hyperBoxBlend > 0.72) return;
         const hueBase = (nowSec * 75) % 360;
         const s2 = curStage() === 2 || transformActive;
         const rainbowActive = s2 || flyBlend > 0.15;
         const bubbleOpen = Boolean(bossBubbleText);
         const pos = bossFlightPos(nowSec, w, h, flyBlend, bubbleOpen);
         const jitterX = (bossAnimT > 0 && (bossMood === "shock" || bossMood === "angry")) ? Math.sin(nowSec * 58) * bossAnimT * 4.5 : 0;
-        const cx = pos.x + jitterX;
-        const cy = pos.y;
+        const morphT = hyperBoxBlend;
+        const gxCenter = box.x + box.w / 2;
+        const gyCenter = box.y + box.h * 0.40;
+        const cx = (pos.x + jitterX) + (gxCenter - (pos.x + jitterX)) * morphT;
+        const cy = pos.y + (gyCenter - pos.y) * morphT;
         const baseSc = Math.min(1.16, Math.max(0.68, w / 680), Math.max(0.58, (box.y - 72) / 145));
         const morphBoost = transformActive ? 1 + 0.28 * Math.sin(Math.min(Math.PI, transformT * 2.8)) : 1;
         const beatBoost = 1 + beatLevel * (rainbowActive ? 0.065 : 0.032) + dropFlash * 0.08;
-        const sc = baseSc * (s2 ? 1.14 : 0.94) * morphBoost * beatBoost;
+        const sc = baseSc * (s2 ? 1.14 : 0.94) * morphBoost * beatBoost * Math.max(0.25, 1 - morphT * 0.65);
+        c.save();
+        if (morphT > 0.02) c.globalAlpha = Math.max(0, 1 - morphT * 1.45);
 
         // Аура-лучи позади босса во время дропов и во II стадии!
         if (phase !== "refuse" && (rainbowActive || beatLevel > 0.35 || dropFlash > 0.06)) {
@@ -7159,7 +7199,8 @@
         c.restore();
 
         // Облако реплик босса рядом/над его головой!
-        drawBossSpeechBubble(c, w, cx, cy, box.y, nowSec);
+        if (hyperBoxBlend < 0.45) drawBossSpeechBubble(c, w, cx, cy, box.y, nowSec);
+        c.restore();
       }
 
       function drawSkullGun(c, sk, hue, jawOpen) {
@@ -7210,6 +7251,8 @@
           }
           const c = cvs.getContext("2d");
           c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const wantHyperBox = phase === "boss_atk" && savedCount === PHASES.length - 1;
+          hyperBoxBlend = wantHyperBox ? Math.min(1, hyperBoxBlend + dt * 1.35) : Math.max(0, hyperBoxBlend - dt * 1.9);
           getBoxLayout(w, h);
 
           c.save();
@@ -7296,9 +7339,24 @@
             }
 
             const starBoost = 1 + beatLevel * 1.5 + dropFlash * 1.8;
+            const starSinkX = box.x + box.w * 0.5;
+            const starSinkY = box.y + box.h * 0.40;
             for (const st of stars) {
-              st.y += st.sp * starBoost * dt;
-              if (st.y > h) { st.y = -4; st.x = Math.random() * w; }
+              if (hyperBoxBlend > 0.08) {
+                const dxS = starSinkX - st.x, dyS = starSinkY - st.y;
+                const dS = Math.hypot(dxS, dyS) || 1;
+                const pullS = (135 + beatLevel * 85) * hyperBoxBlend * dt;
+                st.x += (dxS / dS) * pullS;
+                st.y += (dyS / dS) * pullS;
+                if (dS < 28) {
+                  const edge = Math.floor(Math.random() * 4);
+                  st.x = edge === 0 ? 0 : (edge === 1 ? w : Math.random() * w);
+                  st.y = edge === 2 ? 0 : (edge === 3 ? h : Math.random() * h);
+                }
+              } else {
+                st.y += st.sp * starBoost * dt;
+                if (st.y > h) { st.y = -4; st.x = Math.random() * w; }
+              }
               c.fillStyle = rainbowBg && phase !== "refuse"
                 ? `hsla(${(nowSec * 90 + st.x) % 360}, 90%, 75%, ${st.a * (0.75 + beatLevel * 0.25)})`
                 : `rgba(255,255,255,${phase === "refuse" ? st.a * 0.2 : st.a})`;
@@ -7334,7 +7392,26 @@
               }
 
               if (savedCount === PHASES.length - 1) {
-                py -= 42 * dt; // лёгкое притяжение вверх в вихре Hyper Goner Skull!
+                const gx = box.x + box.w * 0.5, mouthY = box.y + box.h * 0.40 + 18;
+                const dxM = gx - px, dyM = mouthY - py;
+                const dM = Math.hypot(dxM, dyM) || 1;
+                const suction = 104 * Math.min(1, waveTimer / 1.6) * hyperBoxBlend;
+                px += (dxM / dM) * suction * dt;
+                py += (dyM / dM) * suction * dt;
+                if (dM < 34 && invuln <= 0) {
+                  const died = damagePlayer(4);
+                  if (!died) {
+                    py = Math.min(box.y + box.h - 16, mouthY + 56);
+                  }
+                }
+                if (waveTimer >= waveDur - 0.5 && !superFired) {
+                  superFired = 1;
+                  bullets = [];
+                  skullBlasters = [];
+                  dropFlash = 1.0;
+                  shake = 2.0;
+                  AsrielMusic.megaBoom();
+                }
               }
               px = Math.max(box.x + 12, Math.min(box.x + box.w - 12, px));
               py = Math.max(box.y + 12, Math.min(box.y + box.h - 12, py));
@@ -7521,6 +7598,19 @@
               for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
                 if (!b) continue;
+                if (b.vortex) {
+                  const vxT = box.x + box.w * 0.5, vyT = box.y + box.h * 0.40 + 18;
+                  const dxV = vxT - b.x, dyV = vyT - b.y;
+                  const distV = Math.hypot(dxV, dyV) || 1;
+                  if (distV < 30) {
+                    shards.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40, rot: 0, vr: 5, s: 3.5, life: 0.28, col: `hsl(${b.hue}, 95%, 72%)` });
+                    bullets.splice(i, 1);
+                    continue;
+                  }
+                  const spV = 185 + Math.min(1, waveTimer / 2.5) * 70;
+                  b.vx = (dxV / distV) * spV - (dyV / distV) * (24 * (b.spin || 1));
+                  b.vy = (dyV / distV) * spV + (dxV / distV) * (24 * (b.spin || 1));
+                }
                 if (b.sway) {
                   b.swayPhase += dt * 4;
                   b.x += Math.cos(b.swayPhase) * b.sway * dt;
@@ -7630,40 +7720,77 @@
               }
             } finally { c.restore(); }
 
-            // Колоссальный вихревой череп HYPER GONER на 8-й финальной волне прямо над коробкой!
-            if (phase === "boss_atk" && savedCount === PHASES.length - 1) {
-              const gx = box.x + box.w / 2, gy = box.y - 34;
-              const jaw = 10 + Math.sin(nowSec * 10) * 6;
+            // Колоссальный HYPER GONER в центре расширенной на весь экран арены (сам Хронос становится этим черепом!)
+            if (hyperBoxBlend > 0.04) {
+              const gx = box.x + box.w * 0.5, gy = box.y + box.h * 0.40;
+              const hyperSc = Math.min(2.65, Math.max(1.45, Math.min(box.w / 290, box.h / 138))) * (0.4 + 0.6 * hyperBoxBlend);
+              const jaw = 14 + Math.sin(nowSec * 12) * 8;
               c.save();
+              c.globalAlpha = Math.min(1, hyperBoxBlend * 1.3);
               c.translate(gx, gy);
-              // Спиральные потоки энергии, затягиваемые в пасть Hyper Goner
-              for (let k = 0; k < 5; k++) {
-                const p = ((nowSec * 1.4 + k * 0.2) % 1);
-                const ang = k * 1.25 + nowSec * 3;
-                const dist = (1 - p) * 95;
-                c.fillStyle = `hsla(${(nowSec * 180 + k * 60) % 360}, 95%, 68%, ${p * 0.7})`;
+
+              // Радужные кольца воронки пространства-времени и всасываемые потоки
+              for (let ring = 0; ring < 3; ring++) {
+                const rp = ((nowSec * 0.9 + ring * 0.33) % 1);
+                const radX = (1 - rp) * Math.max(box.w * 0.48, 220);
+                const radY = (1 - rp) * Math.max(box.h * 0.52, 130);
+                c.strokeStyle = `hsla(${(nowSec * 200 + ring * 110) % 360}, 96%, 68%, ${rp * 0.35 * hyperBoxBlend})`;
+                c.lineWidth = 2.4;
+                c.setLineDash([12, 10]);
                 c.beginPath();
-                c.arc(Math.cos(ang) * dist, 14 + Math.sin(ang) * dist * 0.45, 3 + (1 - p) * 4, 0, Math.PI * 2);
+                c.ellipse(0, 12, Math.max(18, radX), Math.max(12, radY), 0, 0, Math.PI * 2);
+                c.stroke();
+              }
+              c.setLineDash([]);
+
+              for (let k = 0; k < 14; k++) {
+                const p = ((nowSec * 1.55 + k * 0.071) % 1);
+                const ang = k * 0.45 + nowSec * 2.8;
+                const dist = (1 - p) * Math.max(box.w * 0.46, 200);
+                c.fillStyle = `hsla(${(nowSec * 210 + k * 28) % 360}, 95%, 70%, ${p * 0.78})`;
+                c.beginPath();
+                c.arc(Math.cos(ang) * dist, 16 + Math.sin(ang) * dist * 0.5, 2.5 + (1 - p) * 4.5, 0, Math.PI * 2);
                 c.fill();
               }
-              c.scale(1.42, 1.42);
-              c.fillStyle = "rgba(248, 250, 252, 0.96)";
+
+              c.scale(hyperSc, hyperSc);
+              // Засасывающая чёрная пасть-бездна позади челюсти
+              c.fillStyle = "#040208";
+              c.beginPath();
+              c.ellipse(0, 9 + jaw * 0.35, 21, 10 + jaw * 0.45, 0, 0, Math.PI * 2);
+              c.fill();
+
+              c.fillStyle = "rgba(248, 250, 252, 0.98)";
               c.strokeStyle = "#09090b";
               c.lineWidth = 2.4;
-              // Длинные рога черепа Hyper Goner
+              // Огромные королевские рога черепа Hyper Goner
               [-1, 1].forEach((side) => {
                 c.beginPath();
                 c.moveTo(side * 20, -14);
-                c.quadraticCurveTo(side * 42, -30, side * 50, -10);
-                c.quadraticCurveTo(side * 34, -8, side * 24, -4);
+                c.quadraticCurveTo(side * 46, -36, side * 56, -12);
+                c.quadraticCurveTo(side * 38, -8, side * 24, -3);
                 c.closePath(); c.fill(); c.stroke();
               });
-              c.beginPath(); c.ellipse(0, -6, 32, 22, 0, Math.PI, 0); c.lineTo(28, 5); c.lineTo(-28, 5); c.closePath(); c.fill(); c.stroke();
-              c.fillRect(-18, 5 + jaw * 0.7, 36, 9); c.strokeRect(-18, 5 + jaw * 0.7, 36, 9);
+              // Верхняя часть черепа и зубы
+              c.beginPath();
+              c.ellipse(0, -6, 33, 23, 0, Math.PI, 0);
+              c.lineTo(29, 6);
+              c.lineTo(19, 10); c.lineTo(13, 5);
+              c.lineTo(6, 10); c.lineTo(0, 5);
+              c.lineTo(-6, 10); c.lineTo(-13, 5);
+              c.lineTo(-19, 10); c.lineTo(-29, 6);
+              c.closePath();
+              c.fill(); c.stroke();
+
+              // Мощная нижняя челюсть (широко открывается при втягивании!)
+              c.fillRect(-19, 6 + jaw * 0.8, 38, 10);
+              c.strokeRect(-19, 6 + jaw * 0.8, 38, 10);
+
+              // Пылающие радужные глазницы с крестом-вспышкой
               c.fillStyle = "#09090b";
-              c.beginPath(); c.arc(-11, -7, 6, 0, Math.PI * 2); c.arc(11, -7, 6, 0, Math.PI * 2); c.fill();
-              c.fillStyle = `hsl(${(nowSec * 220) % 360}, 98%, 68%)`;
-              c.beginPath(); c.arc(-11, -7, 3, 0, Math.PI * 2); c.arc(11, -7, 3, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(-11.5, -7, 6.5, 0, Math.PI * 2); c.arc(11.5, -7, 6.5, 0, Math.PI * 2); c.fill();
+              c.fillStyle = `hsl(${(nowSec * 260) % 360}, 98%, 70%)`;
+              c.beginPath(); c.arc(-11.5, -7, 3.3, 0, Math.PI * 2); c.arc(11.5, -7, 3.3, 0, Math.PI * 2); c.fill();
               c.restore();
             }
 
@@ -7777,6 +7904,7 @@
           beatLevel = 0;
           dropFlash = 0;
           waveDamaged = false;
+          hyperBoxBlend = 0;
           flyBlend = 0;
           wasTrackDrop = false;
           trackClock = 0;
