@@ -2038,18 +2038,109 @@
     }
 
     /* ==================== ПОЛНОЭКРАННЫЙ БОСС АЗРИЭЛЬ-2026 (UNDERTALE) ==================== */
-    .is-breaking .wrap>* {
-      transition: transform 1.25s cubic-bezier(0.55, 0.05, 0.75, 0.2), opacity 1.1s ease;
+    @keyframes pageGlitch {
+      0% { transform: translate(0, 0) skewX(0deg); filter: none; }
+      18% { transform: translate(-7px, 2px) skewX(3.5deg); filter: hue-rotate(35deg) contrast(1.4); }
+      36% { transform: translate(8px, -3px) skewX(-4deg); filter: saturate(2.2) brightness(1.2); }
+      54% { transform: translate(-5px, -2px) skewX(2.5deg); filter: invert(0.08) contrast(1.5); }
+      72% { transform: translate(6px, 3px) skewX(-3deg); filter: hue-rotate(-40deg) saturate(1.9); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: none; }
     }
 
-    .is-breaking .wrap>*:nth-child(odd) {
-      transform: translateY(115vh) rotate(-14deg);
+    body.is-glitching:not(.is-breaking-ui) .scene.is-active .wrap,
+    body.is-glitching:not(.is-breaking-ui) .rail,
+    body.is-glitching:not(.is-breaking-ui) .top-hud {
+      animation: pageGlitch 0.16s steps(2, end) infinite;
+    }
+
+    .is-breaking .wrap>*,
+    .is-breaking .clocks>*,
+    .is-breaking .passes>*,
+    .is-breaking .chapters-grid>*,
+    .is-breaking .archive-row>*,
+    body.is-glitching.is-breaking-ui .rail,
+    body.is-glitching.is-breaking-ui .top-hud {
+      transition: transform 0.95s cubic-bezier(0.55, 0.04, 0.78, 0.18), opacity 0.8s ease;
+    }
+
+    .is-breaking .wrap>*:nth-child(odd),
+    .is-breaking .clocks>*:nth-child(odd),
+    .is-breaking .passes>*:nth-child(odd),
+    .is-breaking .chapters-grid>*:nth-child(odd) {
+      transform: translate3d(-90px, 120vh, 0) rotate(-32deg) scale(0.84);
       opacity: 0;
     }
 
-    .is-breaking .wrap>*:nth-child(even) {
-      transform: translateY(120vh) rotate(17deg);
+    .is-breaking .wrap>*:nth-child(even),
+    .is-breaking .clocks>*:nth-child(even),
+    .is-breaking .passes>*:nth-child(even),
+    .is-breaking .chapters-grid>*:nth-child(even) {
+      transform: translate3d(105px, 125vh, 0) rotate(36deg) scale(0.8);
       opacity: 0;
+    }
+
+    .is-breaking .wrap>*:nth-child(2) { transition-delay: 0.04s; }
+    .is-breaking .wrap>*:nth-child(3) { transition-delay: 0.09s; }
+    .is-breaking .wrap>*:nth-child(4) { transition-delay: 0.14s; }
+    .is-breaking .wrap>*:nth-child(5n+1) { transition-delay: 0.18s; }
+
+    body.is-breaking-ui .rail,
+    body.is-breaking-ui .top-hud {
+      transform: translate3d(0, -140px, 0) rotate(-6deg);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.55, 0.04, 0.78, 0.18), opacity 0.65s ease;
+    }
+
+    .ut-encounter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 2px,
+          transparent 2px,
+          transparent 6px
+        );
+    }
+
+    @keyframes utEncounterSeq {
+      0% { opacity: 0.9; background-color: rgba(255, 255, 255, 0.18); }
+      18% { opacity: 0.95; background-color: rgba(0, 0, 0, 0.72); }
+      34% { opacity: 1; background-color: rgba(255, 255, 255, 0.32); }
+      52% { opacity: 1; background-color: rgba(0, 0, 0, 0.88); }
+      82% { opacity: 1; background-color: rgba(255, 255, 255, 0.88); }
+      100% { opacity: 1; background-color: rgba(0, 0, 0, 0.98); }
+    }
+
+    .ut-encounter-overlay.is-active {
+      visibility: visible;
+      animation: utEncounterSeq 1.05s steps(4, end) forwards;
+    }
+
+    .ut-encounter-bang {
+      padding: 12px 26px;
+      border: 3px solid #ffffff;
+      background: #000000;
+      color: #facc15;
+      font-family: var(--font-mono);
+      font-size: clamp(26px, 6vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+      transform: scale(0.9);
+      animation: utBangPop 0.28s steps(2, end) infinite;
+    }
+
+    @keyframes utBangPop {
+      0%, 100% { transform: scale(1); color: #facc15; }
+      50% { transform: scale(1.12); color: #ffffff; border-color: #fb7185; }
     }
 
     .asriel-stage {
@@ -2059,7 +2150,7 @@
       background: #000000;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.6s ease, visibility 0.6s;
+      transition: opacity 0.28s ease, visibility 0.28s;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2459,6 +2550,11 @@
         <div class="ach-list" id="ach-list"></div>
       </div>
     </div>
+  </div>
+
+  <!-- Оверлей слома реальности и Undertale [ ! ] перед боем -->
+  <div class="ut-encounter-overlay" id="ut-encounter-overlay" aria-hidden="true">
+    <div class="ut-encounter-bang">! 2026 ERROR !</div>
   </div>
 
   <!-- Полноэкранный босс-файт в стиле Asriel Dreemurr / Omega Flowey ровно в 00:00 -->
@@ -3863,7 +3959,8 @@
       } else if (cmd === "resetmidnight") {
         AsrielBattle.stop();
         document.querySelectorAll(".scene").forEach((el) => el.classList.remove("is-breaking"));
-        document.body.classList.remove("is-era-2027");
+        document.body.classList.remove("is-era-2027", "is-glitching", "is-breaking-ui");
+        document.getElementById("ut-encounter-overlay")?.classList.remove("is-active");
         targetNY = NY_DATE;
         midnightFired = false;
         lastTickSec = -1;
@@ -4973,6 +5070,8 @@
         sparkles: "sfx/ut_sparkles.wav",
         megaboom: "sfx/ut_megastar_boom.wav",
         blaster: "sfx/ut_blaster.wav",
+        eyeflash: "sfx/ut_eyeflash.wav",
+        glitch: "sfx/ut_glitch.wav",
         transform: "sfx/ut_transform.wav",
         hyper_laugh: "sfx/ut_hyper_laugh.ogg",
         hyper_charge: "sfx/ut_hyper_charge.ogg"
@@ -5736,6 +5835,19 @@
             proDrum("snare", t);
           });
         },
+        glitch() {
+          playSfx("glitch", { vol: 0.74, cdMs: 350 }, () => {
+            if (!ensureCtx()) return;
+            const t = ctx.currentTime;
+            [180, 140, 220, 95].forEach((f, i) => synthNote(f, t + i * 0.08, 0.09, "sawtooth", 0.24, 1800, 0, 0, 0.2));
+          });
+        },
+        eyeFlash() {
+          playSfx("eyeflash", { vol: 0.85, cdMs: 300 }, () => {
+            if (!ensureCtx()) return;
+            [587.33, 880, 1174.66, 1760].forEach((f, i) => fmBell(f, ctx.currentTime + i * 0.03, 0.55, 0.16, 0));
+          });
+        },
         transform() {
           playSfx("transform", { vol: 0.85, cdMs: 300 }, () => {
             if (!ensureCtx()) return;
@@ -5932,7 +6044,7 @@
       // phase: "dialogue" | "boss_atk" | "player_turn" | "refuse" | "saved_outro"
       let phase = "dialogue", selectedAct = 0;
       let savedCount = 0, dreamStep1 = 0, dreamStep2 = 0;
-      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false, hyperBoxBlend = 0;
+      let hp = 20, maxHp = 20, invuln = 0, healGlowT = 0, refuseElapsed = 0, shake = 0, waveDamaged = false, hyperBoxBlend = 0, introT = 0, introFlashDone = false;
       let atkStep = 0, superFired = 0;
       let bossBubbleText = "", bossBubbleTimer = 0, bossBubbleMax = 0, bossBubbleShake = 0, bubbleDelayTimer = null;
       let bossMood = "calm", bossAnimT = 0, transformT = 0, transformActive = false, bossStage = 1;
@@ -6990,17 +7102,31 @@
         const bubbleOpen = Boolean(bossBubbleText);
         const pos = bossFlightPos(nowSec, w, h, flyBlend, bubbleOpen);
         const jitterX = (bossAnimT > 0 && (bossMood === "shock" || bossMood === "angry")) ? Math.sin(nowSec * 58) * bossAnimT * 4.5 : 0;
+        const introP = Math.min(1, Math.max(0, (introT - 0.12) / 1.18));
+        const introEase = 1 - Math.pow(1 - introP, 3);
         const morphT = hyperBoxBlend;
         const gxCenter = box.x + box.w / 2;
         const gyCenter = box.y + box.h * 0.40;
         const cx = (pos.x + jitterX) + (gxCenter - (pos.x + jitterX)) * morphT;
-        const cy = pos.y + (gyCenter - pos.y) * morphT;
+        const cy = pos.y + (gyCenter - pos.y) * morphT - (1 - introEase) * 115;
         const baseSc = Math.min(1.16, Math.max(0.68, w / 680), Math.max(0.58, (box.y - 72) / 145));
         const morphBoost = transformActive ? 1 + 0.28 * Math.sin(Math.min(Math.PI, transformT * 2.8)) : 1;
         const beatBoost = 1 + beatLevel * (rainbowActive ? 0.065 : 0.032) + dropFlash * 0.08;
-        const sc = baseSc * (s2 ? 1.14 : 0.94) * morphBoost * beatBoost * Math.max(0.25, 1 - morphT * 0.65);
+        const sc = baseSc * (s2 ? 1.14 : 0.94) * morphBoost * beatBoost * Math.max(0.25, 1 - morphT * 0.65) * (0.3 + 0.7 * introEase);
+
+        if (introT < 0.16) {
+          c.save();
+          const pr = Math.max(0, introT / 0.16);
+          c.strokeStyle = `rgba(255,255,255,${0.9 - pr * 0.4})`;
+          c.lineWidth = 3;
+          c.beginPath(); c.arc(w / 2, pos.y, 12 + pr * 110, 0, Math.PI * 2); c.stroke();
+          c.restore();
+          return;
+        }
+
         c.save();
-        if (morphT > 0.02) c.globalAlpha = Math.max(0, 1 - morphT * 1.45);
+        const introAlpha = Math.min(1, introP * 1.65);
+        c.globalAlpha = introAlpha * (morphT > 0.02 ? Math.max(0, 1 - morphT * 1.45) : 1);
 
         // Аура-лучи позади босса во время дропов и во II стадии!
         if (phase !== "refuse" && (rainbowActive || beatLevel > 0.35 || dropFlash > 0.06)) {
@@ -7067,20 +7193,31 @@
           });
         }
 
-        // Фирменный радужный шлейф силуэтов Азриэля во время дропа и во II стадии!
+        // Фирменный радужный шлейф силуэтов Азриэля (во время входа сходится с боков к центру!)
         if (phase !== "saved_outro") {
-          const showFullRainbowTrail = s2 || flyBlend > 0.15;
-          const lags = showFullRainbowTrail ? [0.38, 0.28, 0.19, 0.11, 0.05] : [0.24, 0.12];
-          lags.forEach((lag, idx) => {
-            const tp = bossFlightPos(nowSec - lag, w, h, flyBlend, bubbleOpen);
-            c.save();
-            c.translate(tp.x, tp.y);
-            c.scale(sc, sc);
-            const gHue = showFullRainbowTrail ? (hueBase + idx * 54) % 360 : (305 + idx * 45) % 360;
-            const gAlpha = showFullRainbowTrail ? (0.09 + idx * 0.048) * Math.max(flyBlend, s2 ? 1 : 0) : (0.07 + idx * 0.04);
-            drawAsrielSilhouette(c, s2, nowSec - lag, gHue, true, gHue, gAlpha);
-            c.restore();
-          });
+          if (introP < 1) {
+            const spread = (1 - introEase) * 115;
+            [-1, -0.5, 0.5, 1].forEach((m, gi) => {
+              c.save();
+              c.translate(cx + m * spread, cy - Math.abs(m) * spread * 0.35);
+              c.scale(sc, sc);
+              drawAsrielSilhouette(c, s2, nowSec, (hueBase + gi * 70) % 360, true, (hueBase + gi * 70) % 360, (1 - introP) * 0.48);
+              c.restore();
+            });
+          } else {
+            const showFullRainbowTrail = s2 || flyBlend > 0.15;
+            const lags = showFullRainbowTrail ? [0.38, 0.28, 0.19, 0.11, 0.05] : [0.24, 0.12];
+            lags.forEach((lag, idx) => {
+              const tp = bossFlightPos(nowSec - lag, w, h, flyBlend, bubbleOpen);
+              c.save();
+              c.translate(tp.x, tp.y);
+              c.scale(sc, sc);
+              const gHue = showFullRainbowTrail ? (hueBase + idx * 54) % 360 : (305 + idx * 45) % 360;
+              const gAlpha = showFullRainbowTrail ? (0.09 + idx * 0.048) * Math.max(flyBlend, s2 ? 1 : 0) : (0.07 + idx * 0.04);
+              drawAsrielSilhouette(c, s2, nowSec - lag, gHue, true, gHue, gAlpha);
+              c.restore();
+            });
+          }
         }
 
         c.save();
@@ -7185,11 +7322,12 @@
           );
         }
 
-        // Два стильных космических черепа-стража по бокам плеч (любимая эстетика ВиКуськи!)
+        // Два стильных космических черепа-стража по бокам плеч (спиралью влетают на появлении!)
         const skullActive = savedCount >= 5 || RPG.hasEquipped("neon_skull");
+        const skullOrbit = (1 - introEase) * 95;
         [-1, 1].forEach((side) => {
           c.save();
-          c.translate(side * (s2 ? 80 : 66), -14 + Math.sin(nowSec * 3.8 + side) * 6);
+          c.translate(side * ((s2 ? 80 : 66) + skullOrbit), -14 + Math.sin(nowSec * 3.8 + side) * 6 - skullOrbit * 0.4);
           c.scale(skullActive ? 1.08 : 0.85, skullActive ? 1.08 : 0.85);
           c.fillStyle = "#f8fafc";
           c.strokeStyle = "#09090b";
@@ -7205,8 +7343,21 @@
 
         c.restore();
 
-        // Облако реплик босса рядом/над его головой!
-        if (hyperBoxBlend < 0.45) drawBossSpeechBubble(c, w, cx, cy, box.y, nowSec);
+        // Облако реплик босса рядом/над его головой + звёздная вспышка глаз при появлении!
+        if (introT >= 0.2 && introT < 0.92) {
+          const fl = Math.sin(((introT - 0.2) / 0.72) * Math.PI);
+          c.save();
+          c.translate(cx, cy - 22 * sc);
+          c.fillStyle = `rgba(255, 250, 220, ${fl * 0.95})`;
+          c.beginPath();
+          c.ellipse(0, 0, 96 * fl + 8, 2.6, 0, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.ellipse(0, 0, 2.6, 44 * fl + 6, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+        if (hyperBoxBlend < 0.45 && introP >= 0.85) drawBossSpeechBubble(c, w, cx, cy, box.y, nowSec);
         c.restore();
       }
 
@@ -7372,6 +7523,13 @@
 
             if (bossAnimT > 0) bossAnimT = Math.max(0, bossAnimT - dt * 1.45);
             if (transformActive) transformT += dt;
+            introT += dt;
+            if (!introFlashDone && introT >= 0.2) {
+              introFlashDone = true;
+              AsrielMusic.eyeFlash();
+              dropFlash = 0.75;
+              shake = 0.95;
+            }
             if (bossBubbleTimer > 0) {
               bossBubbleTimer -= dt;
               if (bossBubbleTimer <= 0) clearBossBubble();
@@ -7450,12 +7608,15 @@
               c.fillText("▼ ПРОЧИТАЙ РЕПЛИКУ И НАЖМИ [ ПРОБЕЛ ] ▼", w / 2, box.y - 10);
             }
 
-            // Поле битвы Undertale
+            // Поле битвы Undertale (плавно раскрывается по вертикали при появлении!)
+            const boxReveal = Math.min(1, Math.max(0.05, introT / 0.48));
+            const curH = box.h * boxReveal;
+            const curY = box.y + (box.h - curH) * 0.5;
             c.fillStyle = "rgba(0, 0, 0, 0.9)";
             c.strokeStyle = phase === "refuse" || phase === "player_turn" || phase === "dialogue" ? "#facc15" : "#ffffff";
             c.lineWidth = 3.5;
-            c.fillRect(box.x, box.y, box.w, box.h);
-            c.strokeRect(box.x, box.y, box.w, box.h);
+            c.fillRect(box.x, curY, box.w, curH);
+            c.strokeRect(box.x, curY, box.w, curH);
 
             // Внутри коробки: мечи Chaos Saber, бластеры, молнии и пули
             c.save();
@@ -7912,6 +8073,8 @@
           dropFlash = 0;
           waveDamaged = false;
           hyperBoxBlend = 0;
+          introT = 0;
+          introFlashDone = false;
           flyBlend = 0;
           wasTrackDrop = false;
           trackClock = 0;
@@ -7937,11 +8100,25 @@
           }));
 
           const activeScene = document.querySelector(".scene.is-active");
-          if (activeScene) activeScene.classList.add("is-breaking");
+          const encounterEl = document.getElementById("ut-encounter-overlay");
+          document.body.classList.add("is-glitching");
+          if (encounterEl) encounterEl.classList.add("is-active");
+          AsrielMusic.glitch();
           toast("⚠️ TIMELINE ERROR: 2026 не хочет заканчиваться…");
 
           schedulePhase(() => {
+            if (activeScene) activeScene.classList.add("is-breaking");
+            document.body.classList.add("is-breaking-ui");
+            burst(innerWidth * 0.28, innerHeight * 0.45, ["#facc15", "#fb7185", "#fff"], 28);
+            burst(innerWidth * 0.72, innerHeight * 0.45, ["#38bdf8", "#fb7185", "#fff"], 28);
+          }, 340);
+
+          schedulePhase(() => {
+            document.body.classList.remove("is-glitching", "is-breaking-ui");
+            if (encounterEl) encounterEl.classList.remove("is-active");
             active = true;
+            introT = 0;
+            introFlashDone = false;
             stage.classList.add("is-active");
             getBoxLayout(innerWidth, innerHeight);
             px = box.x + box.w / 2;
@@ -7955,7 +8132,7 @@
             lastT = performance.now();
             raf = requestAnimationFrame(tick);
             track("⚔️ Запустился 2-стадийный босс ASRIEL-2026 (Стадия I: Despair)", true);
-          }, 950);
+          }, 1150);
         },
         stop() {
           clearPhaseTimers();
@@ -7964,6 +8141,8 @@
           cancelAnimationFrame(raf);
           clearInterval(typeTimer);
           stage.classList.remove("is-active");
+          document.body.classList.remove("is-glitching", "is-breaking-ui");
+          document.getElementById("ut-encounter-overlay")?.classList.remove("is-active");
           AsrielMusic.stop();
           audio.resumeAfterBoss();
         }
