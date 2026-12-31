@@ -7198,31 +7198,48 @@
         c.restore();
       }
 
-      function drawDeltaCrest(c, s2, hueBase, isOutro) {
+      function drawDeltaCrest(c, s2, hueBase, isOutro, nowSec = 0) {
         c.save();
-        const col = isOutro ? "#fde047" : (s2 ? `hsl(${(hueBase + 160) % 360}, 95%, 70%)` : "#fb7185");
+        const col = isOutro ? "#fde047" : (s2 ? `hsl(${(hueBase + 160) % 360}, 95%, 72%)` : "#fb7185");
         c.strokeStyle = col;
-        c.fillStyle = s2 ? `hsla(${(hueBase + 200) % 360}, 95%, 68%, 0.28)` : "rgba(251, 113, 133, 0.2)";
-        c.lineWidth = s2 ? 2.2 : 1.9;
+        c.fillStyle = s2 ? `hsla(${(hueBase + 200) % 360}, 95%, 68%, 0.34)` : "rgba(251, 113, 133, 0.2)";
+        c.lineWidth = s2 ? 2.3 : 1.9;
+        // Вращающееся энергетическое кольцо вокруг Руны Дельты во II стадии
+        if (s2 && !isOutro) {
+          c.save();
+          c.translate(0, 14);
+          c.rotate(nowSec * 1.4);
+          c.strokeStyle = `hsla(${(hueBase + 60) % 360}, 96%, 76%, 0.55)`;
+          c.lineWidth = 1.4;
+          c.setLineDash([4, 4]);
+          c.beginPath(); c.arc(0, 0, 12.5, 0, Math.PI * 2); c.stroke();
+          c.setLineDash([]);
+          c.restore();
+          c.strokeStyle = col;
+        }
         // Крылатый круг Руны Дельты
         [-1, 1].forEach((side) => {
           c.beginPath();
           c.moveTo(side * 6, 13);
-          c.lineTo(side * (s2 ? 24 : 18), 8);
-          c.lineTo(side * (s2 ? 20 : 15), 14);
-          c.lineTo(side * (s2 ? 26 : 19), 16);
-          c.lineTo(side * (s2 ? 15 : 12), 20);
+          c.lineTo(side * (s2 ? 26 : 18), 7);
+          c.lineTo(side * (s2 ? 21 : 15), 14);
+          c.lineTo(side * (s2 ? 28 : 19), 17);
+          c.lineTo(side * (s2 ? 15 : 12), 21);
           c.closePath();
           c.fill(); c.stroke();
         });
-        c.beginPath(); c.arc(0, 14, s2 ? 7.5 : 6, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.arc(0, 14, s2 ? 7.8 : 6, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (s2) {
+          c.fillStyle = "#ffffff";
+          c.beginPath(); c.arc(0, 14, 2.8, 0, Math.PI * 2); c.fill();
+        }
         // Три треугольника снизу
         c.beginPath();
-        c.moveTo(-11, 33); c.lineTo(0, 20); c.lineTo(11, 33);
+        c.moveTo(-12, 34); c.lineTo(0, 20); c.lineTo(12, 34);
         c.closePath();
         c.stroke();
         c.beginPath();
-        c.moveTo(-6, 33); c.lineTo(0, 25); c.lineTo(6, 33);
+        c.moveTo(-6.5, 34); c.lineTo(0, 25); c.lineTo(6.5, 34);
         c.closePath();
         c.stroke();
         c.restore();
@@ -7241,47 +7258,83 @@
         [-1, 1].forEach((side) => {
           for (let f = 0; f < featherCnt; f++) {
             c.save();
-            c.translate(side * (s2 ? 22 : 18), -12 + f * (s2 ? 7.5 : 8.5));
-            c.rotate(side * ((s2 ? -0.68 : -0.34) + f * (s2 ? 0.18 : 0.22) + wingBeat * (1 - f * 0.08)));
+            c.translate(side * (s2 ? 24 : 18), -13 + f * (s2 ? 7.2 : 8.5));
+            c.rotate(side * ((s2 ? -0.74 : -0.34) + f * (s2 ? 0.19 : 0.22) + wingBeat * (1 - f * 0.08)));
             if (!isGhost) {
               c.fillStyle = phase === "saved_outro"
-                ? `rgba(253, 224, 71, ${0.72 - f * 0.08})`
+                ? `rgba(253, 224, 71, ${0.76 - f * 0.08})`
                 : (s2
-                  ? `hsla(${(hueBase + f * 38) % 360}, 95%, 66%, ${0.88 - f * 0.07})`
+                  ? `hsla(${(hueBase + f * 38) % 360}, 95%, 62%, ${0.88 - f * 0.06})`
                   : `rgba(${145 - f * 22}, 26, ${64 + f * 16}, ${0.78 - f * 0.1})`);
             }
-            const len1 = s2 ? (158 - f * 10) : (84 - f * 8);
-            const curveY = s2 ? (-34 + f * 4) : -24;
+            const len1 = s2 ? (168 - f * 11) : (84 - f * 8);
+            const curveY = s2 ? (-38 + f * 4) : -24;
             c.beginPath();
-            c.moveTo(0, 0);
-            c.quadraticCurveTo(side * (len1 * 0.56), curveY, side * len1, 6 + f * 3);
-            c.quadraticCurveTo(side * (len1 * 0.48), 16, 0, 11);
+            if (s2) {
+              // Острые призматические крылья Ангела Смерти в Стадии II!
+              c.moveTo(0, 0);
+              c.lineTo(side * (len1 * 0.45), curveY);
+              c.lineTo(side * len1, 2 + f * 2.5);
+              c.lineTo(side * (len1 * 0.56), 15 + f * 1.5);
+              c.lineTo(0, 10);
+            } else {
+              c.moveTo(0, 0);
+              c.quadraticCurveTo(side * (len1 * 0.56), curveY, side * len1, 6 + f * 3);
+              c.quadraticCurveTo(side * (len1 * 0.48), 16, 0, 11);
+            }
             c.closePath();
             c.fill();
             if (!isGhost && s2) {
-              c.strokeStyle = "rgba(255,255,255,0.45)";
-              c.lineWidth = 1.1;
+              c.strokeStyle = "rgba(255,255,255,0.62)";
+              c.lineWidth = 1.25;
+              c.stroke();
+              // Внутренний светящийся кристальный хребет пера
+              c.strokeStyle = `hsla(${(hueBase + f * 38 + 45) % 360}, 98%, 82%, 0.72)`;
+              c.lineWidth = 1.6;
+              c.beginPath();
+              c.moveTo(side * 8, 3);
+              c.lineTo(side * (len1 * 0.72), 1 + f);
               c.stroke();
             }
             c.restore();
           }
+          // Нижние малые ангельские перья-шлейфы во II стадии
+          if (s2 && !isGhost) {
+            for (let sf = 0; sf < 3; sf++) {
+              c.save();
+              c.translate(side * (16 + sf * 5), 14 + sf * 8);
+              c.rotate(side * (0.42 + sf * 0.16 - wingBeat * 0.4));
+              c.fillStyle = `hsla(${(hueBase + 180 + sf * 45) % 360}, 92%, 68%, 0.42)`;
+              c.beginPath();
+              c.moveTo(0, 0);
+              c.lineTo(side * (48 - sf * 8), 8);
+              c.lineTo(side * (26 - sf * 4), 16);
+              c.closePath();
+              c.fill();
+              c.restore();
+            }
+          }
         });
 
-        // Тело / мантия: в Стадии I царственный плащ + высокий воротник, в Стадии II — броня и ромб-конус Ангела!
+        // Тело / мантия: в Стадии I царственный плащ, в Стадии II — броня Ангела Гиперсмерти с раздвоенным шлейфом!
         if (!isGhost) {
-          c.fillStyle = s2 ? "#0e0c1d" : "#141422";
+          c.fillStyle = s2 ? "#0b081a" : "#141422";
           c.strokeStyle = s2 ? `hsl(${hueBase}, 94%, 74%)` : "#ffffff";
-          c.lineWidth = s2 ? 2.6 : 2.4;
+          c.lineWidth = s2 ? 2.7 : 2.4;
         }
         c.beginPath();
         if (s2) {
-          c.moveTo(0, 62);
-          c.lineTo(-28, 36);
-          c.lineTo(-52, -4);
-          c.lineTo(-34, -14);
-          c.lineTo(34, -14);
-          c.lineTo(52, -4);
-          c.lineTo(28, 36);
+          c.moveTo(0, 68);
+          c.lineTo(-14, 52);
+          c.lineTo(-22, 62);
+          c.lineTo(-32, 34);
+          c.lineTo(-56, -6);
+          c.lineTo(-34, -15);
+          c.lineTo(34, -15);
+          c.lineTo(56, -6);
+          c.lineTo(32, 34);
+          c.lineTo(22, 62);
+          c.lineTo(14, 52);
           c.closePath();
         } else {
           c.moveTo(-40, 44);
@@ -7295,6 +7348,40 @@
         c.fill();
         if (!isGhost) c.stroke();
 
+        // Острые наплечники-броня с кристаллами и узор на мантии в Стадии II
+        if (s2 && !isGhost) {
+          [-1, 1].forEach((side) => {
+            c.save();
+            c.fillStyle = "#16122f";
+            c.strokeStyle = `hsl(${(hueBase + (side > 0 ? 40 : 200)) % 360}, 95%, 74%)`;
+            c.lineWidth = 2.1;
+            c.beginPath();
+            c.moveTo(side * 22, -14);
+            c.lineTo(side * 58, -22);
+            c.lineTo(side * 66, -8);
+            c.lineTo(side * 44, 4);
+            c.lineTo(side * 26, -2);
+            c.closePath();
+            c.fill(); c.stroke();
+            // Светящийся кристалл на плече
+            c.fillStyle = `hsl(${(hueBase + (side > 0 ? 90 : 270)) % 360}, 98%, 75%)`;
+            c.beginPath();
+            c.moveTo(side * 44, -14);
+            c.lineTo(side * 50, -9);
+            c.lineTo(side * 44, -4);
+            c.lineTo(side * 38, -9);
+            c.closePath();
+            c.fill();
+            c.restore();
+          });
+          // Диагональные линии брони на торсе
+          c.strokeStyle = `hsla(${(hueBase + 110) % 360}, 95%, 72%, 0.48)`;
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.moveTo(-28, 12); c.lineTo(0, 48); c.lineTo(28, 12);
+          c.stroke();
+        }
+
         // Остроконечный высокий воротник как у Азриэля
         if (!isGhost) {
           c.fillStyle = s2 ? "#ffffff" : "#e2e8f0";
@@ -7302,14 +7389,14 @@
           c.lineWidth = 2.1;
           c.beginPath();
           c.moveTo(-24, -4);
-          c.lineTo(-33, -20);
+          c.lineTo(-35, -22);
           c.lineTo(-14, -14);
           c.lineTo(14, -14);
-          c.lineTo(33, -20);
+          c.lineTo(35, -22);
           c.lineTo(24, -4);
           c.closePath();
           c.fill(); c.stroke();
-          drawDeltaCrest(c, s2, hueBase, phase === "saved_outro");
+          drawDeltaCrest(c, s2, hueBase, phase === "saved_outro", nowSec);
         }
         c.restore();
       }
@@ -7444,11 +7531,53 @@
         c.translate(cx, cy);
         c.scale(sc, sc);
 
+        // Священная руническая мандала позади Гиперхроноса во II стадии
+        if (s2 && phase !== "refuse" && phase !== "saved_outro") {
+          c.save();
+          c.translate(0, 6);
+          c.rotate(nowSec * 0.52);
+          const ringA = 0.22 + beatLevel * 0.24 + dropFlash * 0.2;
+          c.strokeStyle = `hsla(${(hueBase + 180) % 360}, 95%, 72%, ${ringA})`;
+          c.lineWidth = 1.6;
+          c.beginPath(); c.arc(0, 0, 88 + beatLevel * 6, 0, Math.PI * 2); c.stroke();
+          c.setLineDash([8, 6]);
+          c.beginPath(); c.arc(0, 0, 102 + beatLevel * 8, 0, Math.PI * 2); c.stroke();
+          c.setLineDash([]);
+          for (let q = 0; q < 2; q++) {
+            c.save();
+            c.rotate(q * (Math.PI / 4));
+            c.strokeStyle = `hsla(${(hueBase + q * 140) % 360}, 95%, 70%, ${ringA * 0.9})`;
+            c.strokeRect(-62, -62, 124, 124);
+            c.restore();
+          }
+          c.restore();
+        }
+
         // Тело, крылья, мантия и Руна Дельты
         drawAsrielSilhouette(c, s2, nowSec, hueBase, false, 0, 1);
 
         // Анимированные руки, перчатки, молнии и Chaos Sabers!
         drawBossHandsAndPose(c, s2, nowSec, hueBase);
+
+        // Парящий радужный нимб-корона во II стадии
+        if (s2 && phase !== "saved_outro") {
+          c.save();
+          c.translate(0, -56 + Math.sin(nowSec * 3.4) * 2.5);
+          c.strokeStyle = `hsl(${(hueBase + 90) % 360}, 98%, 74%)`;
+          c.lineWidth = 2.4;
+          c.beginPath();
+          c.ellipse(0, 0, 22, 6, 0, 0, Math.PI * 2);
+          c.stroke();
+          for (let hi = 0; hi < 4; hi++) {
+            const ha = nowSec * 2.1 + (hi * Math.PI) / 2;
+            const hx = Math.cos(ha) * 25, hy = Math.sin(ha) * 7.5;
+            c.fillStyle = `hsl(${(hueBase + hi * 90) % 360}, 96%, 76%)`;
+            c.beginPath();
+            c.moveTo(hx, hy - 4); c.lineTo(hx + 3, hy); c.lineTo(hx, hy + 4); c.lineTo(hx - 3, hy);
+            c.closePath(); c.fill();
+          }
+          c.restore();
+        }
 
         // Голова с рогами и длинными ушами Азриэля (анатомичный контур!)
         c.fillStyle = "#f8fafc";
@@ -7460,34 +7589,67 @@
           c.rotate(side * (Math.sin(nowSec * 3.1 + side) * 0.04));
           c.beginPath();
           c.moveTo(side * 16, -24);
-          c.quadraticCurveTo(side * (s2 ? 50 : 42), -14, side * (s2 ? 46 : 38), 18);
+          c.quadraticCurveTo(side * (s2 ? 52 : 42), -14, side * (s2 ? 48 : 38), 18);
           c.quadraticCurveTo(side * 26, 22, side * 19, -4);
           c.closePath();
           c.fill(); c.stroke();
+          if (s2) {
+            c.fillStyle = `hsla(${(hueBase + 150) % 360}, 90%, 72%, 0.45)`;
+            c.beginPath();
+            c.moveTo(side * 22, -16);
+            c.quadraticCurveTo(side * 40, -10, side * 38, 10);
+            c.quadraticCurveTo(side * 27, 11, side * 22, -4);
+            c.closePath();
+            c.fill();
+            c.fillStyle = "#f8fafc";
+          }
           c.restore();
         });
-        // Рога с секциями (в Стадии II огромные королевские!)
+        // Рога с секциями (в Стадии II изогнутые королевские с неоновыми кольцами!)
         [-1, 1].forEach((side) => {
-          c.fillStyle = s2 ? `hsl(${(hueBase + 42) % 360}, 92%, 74%)` : "#d8dee9";
+          c.fillStyle = s2 ? "#1e1b38" : "#d8dee9";
+          c.strokeStyle = "#09090b";
           c.beginPath();
           c.moveTo(side * 10, -35);
-          c.quadraticCurveTo(side * (s2 ? 32 : 24), s2 ? -78 : -64, side * (s2 ? 58 : 44), s2 ? -60 : -48);
-          c.quadraticCurveTo(side * (s2 ? 30 : 25), -44, side * 19, -27);
+          c.quadraticCurveTo(side * (s2 ? 32 : 24), s2 ? -84 : -64, side * (s2 ? 64 : 44), s2 ? -64 : -48);
+          c.quadraticCurveTo(side * (s2 ? 34 : 25), -44, side * 19, -27);
           c.closePath();
           c.fill(); c.stroke();
+          if (s2) {
+            c.strokeStyle = `hsl(${(hueBase + (side > 0 ? 55 : 220)) % 360}, 96%, 72%)`;
+            c.lineWidth = 2.1;
+            [0.36, 0.62, 0.84].forEach((rt, ri) => {
+              const rx = side * (16 + rt * 38);
+              const ry = -32 - Math.sin(rt * Math.PI * 0.78) * 32;
+              c.beginPath();
+              c.moveTo(rx - side * 4, ry + 3);
+              c.lineTo(rx + side * 4, ry - 4 - ri);
+              c.stroke();
+            });
+            c.strokeStyle = "#09090b";
+            c.lineWidth = 2.4;
+          }
         });
-        // Очертание мордочки козлика (выразительные пушистые щёки + овал)
+        // Очертание мордочки козлика (выразительные пушистые щёки + клыки во II стадии)
         c.fillStyle = "#ffffff";
         c.beginPath();
         c.moveTo(-22, -32);
         c.quadraticCurveTo(0, -45, 22, -32);
-        c.lineTo(26, -15);
+        c.lineTo(s2 ? 29 : 26, -15);
         c.quadraticCurveTo(22, -2, 12, 2);
         c.lineTo(0, 4);
         c.lineTo(-12, 2);
-        c.quadraticCurveTo(-22, -2, -26, -15);
+        c.quadraticCurveTo(-22, -2, s2 ? -29 : -26, -15);
         c.closePath();
         c.fill(); c.stroke();
+
+        // Третий звёздный знак на лбу в Стадии II
+        if (s2 && phase !== "saved_outro") {
+          c.fillStyle = `hsl(${(hueBase + 45) % 360}, 98%, 70%)`;
+          c.beginPath();
+          c.moveTo(0, -40); c.lineTo(3.8, -35); c.lineTo(0, -30); c.lineTo(-3.8, -35);
+          c.closePath(); c.fill();
+        }
 
         // Глаза и знаменитые чёрные вертикальные следы (God of Hyperdeath!)
         if (phase === "saved_outro") {
@@ -7496,35 +7658,52 @@
           c.beginPath(); c.arc(9, -20, 4.2, Math.PI, 0); c.stroke();
           c.beginPath(); c.arc(0, -11, 6, 0, Math.PI); c.stroke();
         } else {
-          // Чёрные вертикальные слёзы/полосы под глазами
+          // Чёрные вертикальные слёзы/полосы под глазами (в Стадии II шире и с зазубриной!)
           c.fillStyle = "#09090b";
           c.beginPath();
-          c.roundRect(-16, -32, 9, 25, 3);
-          c.roundRect(7, -32, 9, 25, 3);
+          if (s2) {
+            c.roundRect(-16.5, -33, 9.5, 28, 3);
+            c.roundRect(7, -33, 9.5, 28, 3);
+          } else {
+            c.roundRect(-16, -32, 9, 25, 3);
+            c.roundRect(7, -32, 9, 25, 3);
+          }
           c.fill();
           const eyeGlow = bossMood === "shock"
             ? (Math.floor(nowSec * 16) % 2 === 0 ? "#fde047" : "#ffffff")
             : (s2 ? `hsl(${hueBase}, 96%, 68%)` : "#fb7185");
           c.fillStyle = eyeGlow;
-          const es = bossMood === "shock" ? 5.5 : 4.2;
-          c.fillRect(-13.5 - (es - 4.2) * 0.5, -23 - (es - 4.2) * 0.5, es, es);
+          const es = bossMood === "shock" ? 5.6 : (s2 ? 4.8 : 4.2);
+          c.fillRect(-13.8 - (es - 4.2) * 0.5, -23 - (es - 4.2) * 0.5, es, es);
           c.fillRect(9.5 - (es - 4.2) * 0.5, -23 - (es - 4.2) * 0.5, es, es);
-          // Пасть/улыбка Азриэля
+          if (s2) {
+            c.fillStyle = "#ffffff";
+            c.fillRect(-12.2, -21.8, 1.8, 1.8);
+            c.fillRect(11.1, -21.8, 1.8, 1.8);
+          }
+          // Пасть/улыбка Азриэля (с острыми клыками во II стадии)
           c.strokeStyle = "#09090b";
           c.lineWidth = 2;
           c.beginPath();
           if (bossMood === "attack" || bossMood === "angry") {
-            c.moveTo(-6, -4); c.quadraticCurveTo(0, -8, 6, -4);
+            c.moveTo(-7, -4); c.quadraticCurveTo(0, s2 ? -10 : -8, 7, -4);
           } else {
             c.moveTo(-5, -5); c.quadraticCurveTo(0, -3, 5, -5);
           }
           c.stroke();
+          if (s2) {
+            c.fillStyle = "#09090b";
+            c.beginPath();
+            c.moveTo(-5.5, -5); c.lineTo(-4, -1.5); c.lineTo(-2.5, -5);
+            c.moveTo(2.5, -5); c.lineTo(4, -1.5); c.lineTo(5.5, -5);
+            c.fill();
+          }
           // Брови
           c.lineWidth = 2.4;
           if (bossMood === "angry" || bossMood === "attack") {
             c.beginPath();
-            c.moveTo(-18, -36); c.lineTo(-5, -30);
-            c.moveTo(18, -36); c.lineTo(5, -30);
+            c.moveTo(-19, -36); c.lineTo(-5, -30);
+            c.moveTo(19, -36); c.lineTo(5, -30);
             c.stroke();
           } else if (bossMood === "shock") {
             c.beginPath();
@@ -7536,19 +7715,35 @@
           drawRainbowTitle(
             c,
             s2 ? "ГИПЕРХРОНОС · СТРАЖ ВРЕМЕНИ" : "ХРОНОС-2026 · СТРАЖ ВРЕМЕНИ",
-            s2 ? -86 : -70,
+            s2 ? -94 : -70,
             nowSec,
             s2
           );
         }
 
-        // Два стильных космических черепа-стража по бокам плеч (спиралью влетают на появлении!)
+        // Два стильных космических черепа-стража по бокам плеч (в Стадии II с рожками и неоновым кольцом!)
         const skullActive = Boolean(curPhase().hasSkulls) || curStage() === 2 || RPG.hasEquipped("neon_skull");
         const skullOrbit = (1 - introEase) * 95;
         [-1, 1].forEach((side) => {
           c.save();
-          c.translate(side * ((s2 ? 80 : 66) + skullOrbit), -14 + Math.sin(nowSec * 3.8 + side) * 6 - skullOrbit * 0.4);
-          c.scale(skullActive ? 1.08 : 0.85, skullActive ? 1.08 : 0.85);
+          c.translate(side * ((s2 ? 84 : 66) + skullOrbit), -14 + Math.sin(nowSec * 3.8 + side) * 6 - skullOrbit * 0.4);
+          c.scale(skullActive ? 1.12 : 0.85, skullActive ? 1.12 : 0.85);
+          const skHue = (hueBase + (side > 0 ? 140 : 0)) % 360;
+          if (s2 && phase !== "saved_outro") {
+            c.save();
+            c.rotate(nowSec * side * 2.2);
+            c.strokeStyle = `hsla(${skHue}, 95%, 70%, 0.65)`;
+            c.lineWidth = 1.4;
+            c.setLineDash([5, 4]);
+            c.beginPath(); c.arc(0, 1, 18, 0, Math.PI * 2); c.stroke();
+            c.setLineDash([]);
+            c.restore();
+            c.fillStyle = "#f8fafc";
+            c.strokeStyle = "#09090b";
+            c.lineWidth = 2;
+            c.beginPath(); c.moveTo(-7, -10); c.lineTo(-14, -20); c.lineTo(-3, -13); c.closePath(); c.fill(); c.stroke();
+            c.beginPath(); c.moveTo(7, -10); c.lineTo(14, -20); c.lineTo(3, -13); c.closePath(); c.fill(); c.stroke();
+          }
           c.fillStyle = "#f8fafc";
           c.strokeStyle = "#09090b";
           c.lineWidth = 2.2;
@@ -7556,7 +7751,7 @@
           c.fillRect(-7, 10, 14, 5); c.strokeRect(-7, 10, 14, 5);
           c.fillStyle = "#09090b";
           c.beginPath(); c.arc(-4.5, -1, 3.2, 0, Math.PI * 2); c.arc(4.5, -1, 3.2, 0, Math.PI * 2); c.fill();
-          c.fillStyle = phase === "saved_outro" ? "#fb7185" : `hsl(${(hueBase + (side > 0 ? 140 : 0)) % 360}, 95%, 65%)`;
+          c.fillStyle = phase === "saved_outro" ? "#fb7185" : `hsl(${skHue}, 95%, 65%)`;
           c.beginPath(); c.arc(-4.5, -1, 1.5, 0, Math.PI * 2); c.arc(4.5, -1, 1.5, 0, Math.PI * 2); c.fill();
           c.restore();
         });
