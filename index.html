@@ -3542,6 +3542,7 @@
         try {
           this.el = new Audio(AUDIO_URL);
           this.el.loop = true;
+          this.el.preload = "auto";
           this.el.volume = 0.55;
           this.el.addEventListener("timeupdate", () => this.updateScrub());
           this.el.addEventListener("loadedmetadata", () => {
@@ -3558,6 +3559,14 @@
         } catch {
           this.usingSynth = true;
         }
+      }
+
+      preloadMedia() {
+        this.initMedia();
+        if (this.el && this.el.readyState === 0) {
+          try { this.el.load(); } catch { }
+        }
+        return this.el;
       }
 
       toggle(force) {
@@ -3972,9 +3981,9 @@
         openProfile("hero");
         log("profile.open()", "acc");
       } else if (cmd === "asriel" || cmd === "omega" || cmd === "hopes" || cmd === "midnight" || cmd === "0000" || cmd === "ny2027") {
-        AsrielMusic.prepare();
+        AsrielMusic.prepare(true);
         if (cmd === "asriel" || cmd === "omega" || cmd === "hopes") {
-          targetNY = Date.now() + 900;
+          targetNY = Date.now() + 100;
           toast("Запуск финальной битвы ASRIEL-2026 (Hopes & Dreams)…");
         } else {
           targetNY = Date.now() + 5500;
@@ -5079,9 +5088,10 @@
       track("✍️ Cuphead: подписала контракт от 24.12.2026!", true);
     });
 
-    // ==================== DEEP HOPES & DREAMS AUDIO ENGINE (REAL TRACK + FALLBACK + SFX) ====================
+    // ==================== DEEP HOPES & DREAMS + SAVE THE WORLD AUDIO ENGINE ====================
     const AsrielMusic = (() => {
       const BOSS_TRACK_URL = "hopes_and_dreams.mp3";
+      const SAVE_TRACK_URL = "save_the_world.mp3";
       const SFX_FILES = {
         txtasr: "sfx/ut_txtasr.wav",
         txtasr2: "sfx/ut_txtasr2.wav",
@@ -5108,10 +5118,10 @@
       };
       let ctx = null, dryBus = null, revBus = null, echoBus = null, leadBus = null, sfxBus = null, timer = null;
       let playing = false, userMuted = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
-      let bgmEl = null, mediaFailed = false, sfxPreloaded = false, lastLoopJumpAt = 0;
+      let bgmEl = null, saveEl = null, mediaFailed = false, saveFailed = false, sfxPreloaded = false, lastLoopJumpAt = 0;
       const sfxBufs = {}, sfxLastAt = {};
       const LOOP_POINT_SEC = 20.0;
-      let bgmAnalyser = null, bgmSource = null, analyserFailed = false, freqBuf = null, prevBass = 0;
+      let bgmAnalyser = null, bgmSource = null, saveSource = null, analyserFailed = false, freqBuf = null, prevBass = 0;
 
       const mHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -5592,18 +5602,47 @@
       }
 
       function attachAnalyser() {
-        if (bgmAnalyser || analyserFailed || !bgmEl || !ctx || ctx.state !== "running" || location.protocol === "file:") return;
+        if (analyserFailed || !ctx || ctx.state !== "running" || location.protocol === "file:") return;
         try {
-          bgmSource = ctx.createMediaElementSource(bgmEl);
-          bgmAnalyser = ctx.createAnalyser();
-          bgmAnalyser.fftSize = 128;
-          bgmAnalyser.smoothingTimeConstant = 0.68;
-          freqBuf = new Uint8Array(bgmAnalyser.frequencyBinCount);
-          bgmSource.connect(bgmAnalyser);
-          bgmAnalyser.connect(ctx.destination);
+          if (!bgmAnalyser) {
+            bgmAnalyser = ctx.createAnalyser();
+            bgmAnalyser.fftSize = 128;
+            bgmAnalyser.smoothingTimeConstant = 0.68;
+            freqBuf = new Uint8Array(bgmAnalyser.frequencyBinCount);
+            bgmAnalyser.connect(ctx.destination);
+          }
+          if (bgmEl && !bgmSource) {
+            bgmSource = ctx.createMediaElementSource(bgmEl);
+            bgmSource.connect(bgmAnalyser);
+          }
+          if (saveEl && !saveSource) {
+            saveSource = ctx.createMediaElementSource(saveEl);
+            saveSource.connect(bgmAnalyser);
+          }
         } catch {
           analyserFailed = true;
         }
+      }
+
+      function ensureSaveMedia() {
+        if (saveEl || saveFailed) {
+          attachAnalyser();
+          return saveEl;
+        }
+        try {
+          saveEl = new Audio(SAVE_TRACK_URL);
+          saveEl.loop = true;
+          saveEl.preload = "auto";
+          saveEl.volume = 0.88;
+          saveEl.addEventListener("error", () => {
+            saveFailed = true;
+            if (playing && !userMuted && mode === "phase2") syncMediaPlay();
+          });
+          attachAnalyser();
+        } catch {
+          saveFailed = true;
+        }
+        return saveEl;
       }
 
       function ensureMedia() {
@@ -5615,26 +5654,26 @@
           bgmEl = new Audio(BOSS_TRACK_URL);
           bgmEl.loop = false;
           bgmEl.preload = "auto";
-          bgmEl.volume = 0.76;
+          bgmEl.volume = 0.78;
           const jumpToLoop = () => {
             const nowMs = performance.now();
             if (nowMs - lastLoopJumpAt < 1500) return;
             lastLoopJumpAt = nowMs;
             try {
               bgmEl.currentTime = LOOP_POINT_SEC;
-              if (playing && !userMuted && mode !== "his_theme" && bgmEl.paused) {
+              if (playing && !userMuted && mode === "phase1" && bgmEl.paused) {
                 const p = bgmEl.play();
                 if (p && p.catch) p.catch(() => { });
               }
             } catch { }
           };
           bgmEl.addEventListener("timeupdate", () => {
-            if (!bgmEl.seeking && bgmEl.duration && Number.isFinite(bgmEl.duration) && bgmEl.duration > 30 && bgmEl.currentTime >= bgmEl.duration - 0.22) {
+            if (mode === "phase1" && !bgmEl.seeking && bgmEl.duration && Number.isFinite(bgmEl.duration) && bgmEl.duration > 30 && bgmEl.currentTime >= bgmEl.duration - 0.22) {
               jumpToLoop();
             }
           });
           bgmEl.addEventListener("ended", () => {
-            if (playing && !userMuted && mode !== "his_theme") jumpToLoop();
+            if (playing && !userMuted && mode === "phase1") jumpToLoop();
           });
           bgmEl.addEventListener("error", () => {
             mediaFailed = true;
@@ -5651,15 +5690,22 @@
         return bgmEl;
       }
 
+      function activeMediaEl() {
+        return (mode === "phase2" && !saveFailed) ? ensureSaveMedia() : ensureMedia();
+      }
+
       function syncMediaPlay() {
         if (!playing || userMuted) {
           if (bgmEl) bgmEl.pause();
+          if (saveEl) saveEl.pause();
           clearInterval(timer);
           timer = null;
           return;
         }
-        if (mode === "his_theme" || mediaFailed) {
+        const useSave = mode === "phase2" && !saveFailed;
+        if (mode === "his_theme" || (!useSave && mediaFailed)) {
           if (bgmEl) bgmEl.pause();
+          if (saveEl) saveEl.pause();
           if (ctx) {
             nextTime = ctx.currentTime + 0.05;
             clearInterval(timer);
@@ -5669,19 +5715,29 @@
         }
         clearInterval(timer);
         timer = null;
-        const el = ensureMedia();
+        if (useSave) {
+          if (bgmEl) bgmEl.pause();
+        } else {
+          if (saveEl) saveEl.pause();
+        }
+        const el = useSave ? ensureSaveMedia() : ensureMedia();
         if (el) {
-          el.volume = mode === "phase2" ? 0.92 : 0.74;
+          el.volume = useSave ? 0.88 : 0.78;
           if (el.paused) {
             const p = el.play();
             if (p && p.catch) {
               p.catch((err) => {
                 if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) return;
-                mediaFailed = true;
-                if (playing && !userMuted && ctx && !timer) {
-                  nextTime = ctx.currentTime + 0.05;
-                  clearInterval(timer);
-                  timer = setInterval(pump, 18);
+                if (useSave) {
+                  saveFailed = true;
+                  syncMediaPlay();
+                } else {
+                  mediaFailed = true;
+                  if (playing && !userMuted && ctx && !timer) {
+                    nextTime = ctx.currentTime + 0.05;
+                    clearInterval(timer);
+                    timer = setInterval(pump, 18);
+                  }
                 }
               });
             }
@@ -5690,12 +5746,23 @@
       }
 
       return {
-        prepare() {
+        prepare(withSfx = true) {
           ensureCtx();
-          preloadSfx();
           const el = ensureMedia();
           if (el && el.readyState === 0) {
             try { el.load(); } catch { }
+          }
+          const sEl = ensureSaveMedia();
+          if (sEl && sEl.readyState === 0) {
+            setTimeout(() => { try { if (sEl.readyState === 0) sEl.load(); } catch { } }, 450);
+          }
+          if (withSfx) {
+            // Запускаем предзагрузку SFX чуть позже, чтобы не забивать канал перед MP3 босса!
+            if (el && el.readyState < 3) {
+              setTimeout(() => preloadSfx(), 300);
+            } else {
+              preloadSfx();
+            }
           }
         },
         start(startMode = "phase1") {
@@ -5705,8 +5772,12 @@
           ensureCtx();
           preloadSfx();
           const el = ensureMedia();
+          const sEl = ensureSaveMedia();
           if (el && !mediaFailed && el.currentTime > 0.15) {
             try { el.currentTime = 0; } catch { }
+          }
+          if (sEl && !saveFailed && sEl.currentTime > 0.15) {
+            try { sEl.currentTime = 0; } catch { }
           }
           playing = true;
           step = 0;
@@ -5716,6 +5787,7 @@
           userMuted = !userMuted;
           if (userMuted) {
             if (bgmEl) bgmEl.pause();
+            if (saveEl) saveEl.pause();
             clearInterval(timer);
             timer = null;
           } else {
@@ -5727,6 +5799,12 @@
         setMode(nextMode) {
           mode = nextMode;
           prevLeadMidi = null;
+          if (nextMode === "phase2") {
+            const sEl = ensureSaveMedia();
+            if (sEl && !saveFailed && sEl.currentTime > 0.15) {
+              try { sEl.currentTime = 0; } catch { }
+            }
+          }
           playing = true;
           step = 0;
           syncMediaPlay();
@@ -5735,6 +5813,7 @@
           playing = !p;
           if (p) {
             if (bgmEl) bgmEl.pause();
+            if (saveEl) saveEl.pause();
           } else {
             syncMediaPlay();
           }
@@ -5743,11 +5822,13 @@
           ensureCtx();
           preloadSfx();
           attachAnalyser();
-          if (playing && !userMuted && mode !== "his_theme" && !mediaFailed && bgmEl && bgmEl.paused) {
+          const el = activeMediaEl();
+          if (playing && !userMuted && mode !== "his_theme" && el && el.paused) {
             syncMediaPlay();
           }
         },
         inDrop(elapsedFallback = 0) {
+          if (mode === "phase2") return true;
           if (bgmEl && !mediaFailed && bgmEl.currentTime > 0) {
             const t = bgmEl.currentTime;
             return (t >= 21.8 && t < 134.0) || t >= 145.2;
@@ -5755,7 +5836,8 @@
           return elapsedFallback >= 21.8;
         },
         getPulse(nowSec, fallbackBpm = 172) {
-          if (playing && mode !== "his_theme" && bgmAnalyser && freqBuf && bgmEl && !bgmEl.paused) {
+          const el = activeMediaEl();
+          if (playing && mode !== "his_theme" && bgmAnalyser && freqBuf && el && !el.paused) {
             bgmAnalyser.getByteFrequencyData(freqBuf);
             let lowSum = 0, totalSum = 0;
             for (let i = 0; i < 6; i++) lowSum += freqBuf[i];
@@ -5777,7 +5859,11 @@
           timer = null;
           if (bgmEl) {
             bgmEl.pause();
-            try { bgmEl.currentTime = 0; } catch { }
+            try { if (bgmEl.currentTime > 0.1) bgmEl.currentTime = 0; } catch { }
+          }
+          if (saveEl) {
+            saveEl.pause();
+            try { if (saveEl.currentTime > 0.1) saveEl.currentTime = 0; } catch { }
           }
         },
         blip(omega = true, rateBase = 1.0) {
@@ -5909,6 +5995,7 @@
           });
         },
         transform() {
+          if (bgmEl) bgmEl.volume = 0.34;
           playSfx("transform", { vol: 0.85, cdMs: 300 }, () => {
             if (!ensureCtx()) return;
             const t = ctx.currentTime;
@@ -6582,7 +6669,7 @@
             shake = 2.4;
             dropFlash = 1.0;
             AsrielMusic.transform();
-            track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (Hopes & Dreams)!", true);
+            track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (SAVE the World)!", true);
             enterDialogue("* ХРОНОС-2026: «[shake]ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!![/shake]»", () => {
               transformActive = false;
               AsrielMusic.setMode("phase2");
@@ -8573,7 +8660,7 @@
             lastT = performance.now();
             raf = requestAnimationFrame(tick);
             track("⚔️ Запустился 2-стадийный босс ASRIEL-2026 (Стадия I: Despair)", true);
-          }, 1150);
+          }, 950);
         },
         stop() {
           clearPhaseTimers();
@@ -8996,6 +9083,28 @@
       try { localStorage.removeItem("vk_quiz_answers"); } catch { }
       renderQuiz(); go(0);
     });
+
+    // Прогреваем оба MP3 в фоне после рендера и разблокируем AudioContext с первого клика/клавиши
+    setTimeout(() => {
+      const mainEl = audio.preloadMedia();
+      let bossWarmed = false;
+      const warmBoss = () => {
+        if (bossWarmed) return;
+        bossWarmed = true;
+        AsrielMusic.prepare(false);
+      };
+      if (mainEl) mainEl.addEventListener("canplaythrough", warmBoss, { once: true });
+      setTimeout(warmBoss, 1400);
+    }, 150);
+    const unlockAllAudioOnce = () => {
+      audio.initContext();
+      if (audio.ctx && audio.ctx.state === "suspended") {
+        audio.ctx.resume().then(() => audio.attachAnalyser()).catch(() => { });
+      }
+      AsrielMusic.prepare(true);
+    };
+    addEventListener("pointerdown", unlockAllAudioOnce, { once: true, capture: true });
+    addEventListener("keydown", unlockAllAudioOnce, { once: true, capture: true });
     }) ();
   </script>
 </body>
