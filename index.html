@@ -2568,7 +2568,7 @@
           <span class="ut-hp-bar"><span class="ut-hp-fill" id="ut-hp-fill"></span></span>
           <span id="ut-hp-text">20 / 20</span>
         </div>
-        <div id="ut-saved-text" style="color:#fbbf24;">СТАДИЯ 1/2 · SAVED 0/8</div>
+        <div id="ut-saved-text" style="color:#fbbf24;">СТАДИЯ 1/2 · SAVED 0/12</div>
       </div>
       <div class="ut-actions">
         <button class="ut-btn ut-btn--save" id="ut-save-btn" type="button" disabled>⏳ ХОД БОССА…</button>
@@ -3250,7 +3250,7 @@
         id: "hopes_star", slot: "amulet", icon: "🌟", rarity: "ЛЕГЕНДАРНЫЙ",
         name: "Звезда Надёжд и Мечтаний",
         desc: "Высшая награда полуночи 2027: доказательство того, что ваши воспоминания сильнее времени.",
-        hint: "Финал 2027: победи Хроноса-2026 и спаси все 8 воспоминаний.",
+        hint: "Финал 2027: победи Хроноса-2026 и спаси все 12 воспоминаний.",
         effectText: "+50 ко всем статам · Радужная аура и золотой профиль",
         bonus: { charisma: 50, heal: 50, luck: 50, sync: 50 }
       }
@@ -3270,7 +3270,7 @@
       { id: "poe_crafter", open: false, icon: "📿", title: "Крафт века", desc: "Найти в консоли >_ секретный амулет, который Женя докрафтил 27 декабря (команда amulet)." },
       { id: "skull_queen", open: false, icon: "💀", title: "Королева черепов", desc: "Пережить атаку Космических Черепов-Бластеров без урона" },
       { id: "secret_names", open: false, icon: "🔑", title: "Ключ от сердечка", desc: "Ввести одно из наших тайных слов в консоли >_." },
-      { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 8 воспоминаний в финальной битве!" },
+      { id: "asriel_2027", open: false, icon: "🌈", title: "HOPES & DREAMS", desc: "Пережить сбой сайта ровно в 00:00 и спасти все 12 воспоминаний в финальной битве!" },
       { id: "asriel_nodeath", open: false, icon: "🛡️", title: "Несгибаемое сердце", desc: "Одолеть Хроноса-2026 ни разу не упав до 0 HP (без раскола сердца)." }
     ];
 
@@ -5918,9 +5918,10 @@
       const dreamBtn = document.getElementById("ut-dream-btn");
 
       const PHASES = [
-        // ===== СТАДИЯ I (4 волны, 156 BPM, мрачная атмосфера давления и сомнений) =====
+        // ===== СТАДИЯ I (6 волн, 156 BPM, мрачная атмосфера давления и сомнений) =====
         {
           stage: 1,
+          kind: "rings",
           key: "БАРСИК",
           atkName: "☠ ОГНЕННЫЕ КОЛЬЦА ☠",
           dur: 9.0,
@@ -5933,6 +5934,20 @@
         },
         {
           stage: 1,
+          kind: "cross",
+          key: "НОЧНОЙ ПИТЕР",
+          atkName: "🕰 ОСКОЛКИ ЧАСОВ 🕰",
+          dur: 9.2,
+          atkTaunt: "Время режет всё пополам!",
+          bossLine: "* ХРОНОС-2026: «Стрелки часов не повернуть назад! Каждый удар приближает конец года!»",
+          saveBtn: "★ Вспомнить смех до утра",
+          saveLine: "* Ваш ночной смех заглушает тиканье минут — трещины на циферблате расходятся!",
+          bossReact: "Даже время не успевает за вашим смехом?!",
+          reactMood: "shock"
+        },
+        {
+          stage: 1,
+          kind: "shock",
           key: "ШТОРМ ДЕКАБРЯ",
           atkName: "⚡ SHOCKER BREAKER II ⚡",
           dur: 9.5,
@@ -5945,6 +5960,7 @@
         },
         {
           stage: 1,
+          kind: "saber",
           key: "КЛИНКИ СОМНЕНИЙ",
           atkName: "⚔ CHAOS SABER SWEEPS ⚔",
           dur: 9.5,
@@ -5957,6 +5973,20 @@
         },
         {
           stage: 1,
+          kind: "bounce",
+          key: "КРИСТАЛЛ 99.1%",
+          atkName: "❄️ ХИМИЯ ДЕКАБРЯ ❄️",
+          dur: 9.5,
+          atkTaunt: "Стены сжимаются!",
+          bossLine: "* ХРОНОС-2026: «Холод и расстояние замкнут вас в клетке! Рикошеты не оставят ни щели!»",
+          saveBtn: "★ Включить «Во все тяжкие»",
+          saveLine: "* Чистота доверия 99.1% пробивает лёд — стены арены снова дышат теплом!",
+          bossReact: "99.1%… Опять эта невозможная химия?!",
+          reactMood: "shock"
+        },
+        {
+          stage: 1,
+          kind: "vortex",
           key: "ОБЩАЯ КАРТИНА",
           atkName: "🌀 ВИХРЬ ДЕКАБРЯ 🌀",
           dur: 10.0,
@@ -5967,9 +5997,10 @@
           bossReact: "ЭТО ТЕПЛО! ОНО РАЗГОНЯЕТ МОЮ БУРЮ!!!",
           reactMood: "shock"
         },
-        // ===== СТАДИЯ II (4 волны, 172 BPM Hopes & Dreams, космос и черепа) =====
+        // ===== СТАДИЯ II (6 волн, 172 BPM Hopes & Dreams, космос и черепа) =====
         {
           stage: 2,
+          kind: "stars",
           key: "ВОЛЬНЫЙ ТОРГОВЕЦ",
           atkName: "★ STAR BLAZING · SUPERNOVA ★",
           dur: 10.6,
@@ -5982,6 +6013,8 @@
         },
         {
           stage: 2,
+          kind: "skulls",
+          hasSkulls: true,
           key: "ЧЕРЕПА БЛАСТЕРЫ",
           atkName: "💀 ХОР КОСМИЧЕСКИХ ЧЕРЕПОВ 💀",
           dur: 10.0,
@@ -5994,6 +6027,35 @@
         },
         {
           stage: 2,
+          kind: "skullcross",
+          hasSkulls: true,
+          key: "ЛУЧ ПОДДЕРЖКИ",
+          atkName: "💀⚡ ПЕРЕКРЁСТОК БЛАСТЕРОВ ⚡💀",
+          dur: 10.2,
+          atkTaunt: "ПРЯТАТЬСЯ БОЛЬШЕ НЕГДЕ!",
+          bossLine: "* ГИПЕРХРОНОС: «[shake]ОГНЕННЫЙ КРЕСТ ЧЕРЕПОВ![/shake] Попадись хотя бы в один луч!»",
+          saveBtn: "★ Протянуть луч Жене",
+          saveLine: "* Твой лечебный луч разрезает перекрёстный огонь — тиммейты в полном порядке!",
+          bossReact: "Да сколько же у вас сейвов в запасе?!",
+          reactMood: "angry"
+        },
+        {
+          stage: 2,
+          kind: "rainbowblades",
+          key: "СОН О ЕДИНОРОГЕ",
+          atkName: "🌈⚔ РАДУЖНЫЕ КЛИНКИ ⚔🌈",
+          dur: 10.4,
+          atkTaunt: "РАССЕКУ ВРЕМЯ НА ОСКОЛКИ!!",
+          bossLine: "* ГИПЕРХРОНОС: «[shake]Радужные клинки режут пространство по бокам![/shake] Не успеешь уйти!»",
+          saveBtn: "★ Поверить без страха",
+          saveLine: "* Как во сне — золотая сила вспыхивает прямо перед ударом и гасит оба клинка!",
+          bossReact: "Свет прямо сквозь клинки?! Невозможно!",
+          reactMood: "shock"
+        },
+        {
+          stage: 2,
+          kind: "golden",
+          hasSkulls: true,
           key: "ЗОЛОТОЙ ОГОНЬ",
           atkName: "💀⚔ ЗАЛП ЧЕРЕПОВ И САБЕЛЬ ⚔💀",
           dur: 10.2,
@@ -6006,6 +6068,8 @@
         },
         {
           stage: 2,
+          kind: "hyper",
+          hasSkulls: true,
           key: "2027 ВДВОЁМ",
           atkName: "💀🌈 HYPER GONER 🌈💀",
           dur: 12.2,
@@ -6266,7 +6330,7 @@
         bossMood = curStage() === 2 ? "angry" : "calm";
         px = box.x + box.w / 2;
         py = box.y + box.h / 2;
-        if (savedCount >= 5 && !waveDamaged) {
+        if (curPhase().hasSkulls && !waveDamaged) {
           const gotAch = RPG.unlockAchievement("skull_queen");
           const gotArt = RPG.unlockArtifact("neon_skull", true);
           if (gotAch || gotArt) {
@@ -6420,6 +6484,7 @@
         bossMood = p.reactMood || "shock";
         bossAnimT = 1.0;
 
+        const nextPhase = PHASES[savedCount];
         if (savedCount >= PHASES.length) {
           enterDialogue(p.saveLine, () => {
             phase = "saved_outro";
@@ -6443,8 +6508,8 @@
               track("🌈 ФИНАЛ ПОЛУНОЧИ: 2026 СПАСЁН! Получена «Звезда Надёжд и Мечтаний»!", true);
             }, 4000);
           });
-        } else if (savedCount === 4) {
-          // После 4/8: пробуждение Стадии II начинается именно в момент реплики «ХВАТИТ!!»
+        } else if (bossStage === 1 && nextPhase && nextPhase.stage === 2) {
+          // После финала Стадии I: пробуждение Стадии II начинается именно в момент реплики «ХВАТИТ!!»
           enterDialogue(p.saveLine, () => {
             bossStage = 2;
             transformActive = true;
@@ -6480,9 +6545,10 @@
         atkTimer -= dt;
         if (atkTimer > 0) return;
 
-        // ХОРЕОГРАФИЯ 8 РАЗНЫХ АТАК (4 НА СТАДИЮ I + 4 НА СТАДИЮ II)!
-        if (savedCount === 0) {
-          // 1/8 · Тень Барсика: поочередные прицельные 7-лучевые веера (слева -> центр -> справа)
+        // ХОРЕОГРАФИЯ 12 РАЗНЫХ АТАК (6 НА СТАДИЮ I + 6 НА СТАДИЮ II)!
+        const kind = curPhase().kind;
+        if (kind === "rings") {
+          // 1/12 · Тень Барсика: поочередные прицельные 7-лучевые веера (слева -> центр -> справа)
           atkTimer = 0.88;
           AsrielMusic.bullet();
           const spots = [0.2, 0.5, 0.8];
@@ -6495,8 +6561,30 @@
             bullets.push({ x: originX, y: originY, vx: Math.cos(ang) * 148, vy: Math.sin(ang) * 148, r: k === 0 ? 8.5 : 6.5, hue });
           }
           atkStep += 1;
-        } else if (savedCount === 1) {
-          // 2/8 · Shocker Breaker II: шахматные разряды с чёткими паузами -> плавная волна слева направо и обратно!
+        } else if (kind === "cross") {
+          // 2/12 · Осколки часов: перекрёстные диагональные залпы из верхних углов + горизонтальные стрелки!
+          atkTimer = 0.72;
+          AsrielMusic.bullet();
+          if (atkStep % 2 === 0) {
+            const lx = box.x + 14, rx = box.x + box.w - 14, ty = box.y - 12;
+            const angL = Math.atan2(box.h * 0.85, box.w * 0.75);
+            const angR = Math.atan2(box.h * 0.85, -box.w * 0.75);
+            [-0.22, 0, 0.22].forEach((off, idx) => {
+              const sp = idx === 1 ? 185 : 155;
+              bullets.push({ x: lx, y: ty, vx: Math.cos(angL + off) * sp, vy: Math.sin(angL + off) * sp, r: 7.5, star: true, hue: 38, splitY: 0 });
+              bullets.push({ x: rx, y: ty, vx: Math.cos(angR + off) * sp, vy: Math.sin(angR + off) * sp, r: 7.5, star: true, hue: 340, splitY: 0 });
+            });
+          } else {
+            const fromL = (atkStep % 4) === 1;
+            const yTop = box.y + box.h * 0.28, yBot = box.y + box.h * 0.72;
+            const sx = fromL ? box.x - 14 : box.x + box.w + 14;
+            const vx = fromL ? 210 : -210;
+            bullets.push({ x: sx, y: yTop, vx, vy: 0, r: 8.5, saber: true, hue: 42 });
+            bullets.push({ x: sx, y: yBot, vx, vy: 0, r: 8.5, saber: true, hue: 350 });
+          }
+          atkStep += 1;
+        } else if (kind === "shock") {
+          // 3/12 · Shocker Breaker II: шахматные разряды с чёткими паузами -> плавная волна слева направо и обратно!
           AsrielMusic.shockWarn();
           const cols = 5, cw = box.w / cols;
           if (atkStep === 0) {
@@ -6516,15 +6604,34 @@
             atkTimer = (c === 0 || c === 4) ? 0.54 : 0.4;
           }
           atkStep += 1;
-        } else if (savedCount === 2) {
-          // 3/8 · Chaos Saber Sweeps: огромные взмахи верх / низ / центр с разлётом искр
+        } else if (kind === "saber") {
+          // 4/12 · Chaos Saber Sweeps: огромные взмахи верх / низ / центр с разлётом искр
           const m = atkStep % 3;
           AsrielMusic.saberWarn();
           saberSweeps.push({ half: m === 0 ? "top" : (m === 1 ? "bottom" : "center_v"), warn: 0.68, fire: 0.26, hitDone: false, hue: m === 0 ? 348 : (m === 1 ? 38 : 280) });
           atkTimer = 1.02;
           atkStep += 1;
-        } else if (savedCount === 3) {
-          // 4/8 · Вихрь Декабря: 3-лучевая вращающаяся галактика + прицельный боковой выстрел!
+        } else if (kind === "bounce") {
+          // 5/12 · Химия декабря 99.1%: рикошетящие от стен ледяные кристаллы + полосы с краёв!
+          atkTimer = 0.52;
+          AsrielMusic.bullet();
+          const leftSide = atkStep % 2 === 0;
+          bullets.push({
+            x: leftSide ? box.x + 22 : box.x + box.w - 22,
+            y: box.y - 12,
+            vx: leftSide ? 168 : -168,
+            vy: 96,
+            bounce: 2,
+            crystal: true,
+            r: 8.5,
+            hue: leftSide ? 196 : 275
+          });
+          if (atkStep % 4 === 2) {
+            bullets.push({ x: box.x + box.w * 0.5, y: box.y - 16, vx: 0, vy: 145, r: 7.5, crystal: true, hue: 168 });
+          }
+          atkStep += 1;
+        } else if (kind === "vortex") {
+          // 6/12 · Вихрь Декабря: 3-лучевая вращающаяся галактика + прицельный боковой выстрел!
           atkTimer = 0.34;
           const cx = box.x + box.w / 2, cy = box.y - 12;
           for (let arm = 0; arm < 3; arm++) {
@@ -6540,8 +6647,8 @@
             bullets.push({ x: fromL ? box.x - 10 : box.x + box.w + 10, y: box.y + box.h / 2, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195, r: 9, saber: true, hue: 15 });
           }
           atkStep += 1;
-        } else if (savedCount === 4) {
-          // 5/8 · Стадия II Star Blazing: звездопад -> пауза -> ФИНАЛЬНАЯ ГИГАНТСКАЯ МЕГА-ЗВЕЗДА с двойным салютом!
+        } else if (kind === "stars") {
+          // 7/12 · Стадия II Star Blazing: звездопад -> пауза -> ФИНАЛЬНАЯ ГИГАНТСКАЯ МЕГА-ЗВЕЗДА с двойным салютом!
           if (waveTimer >= 6.8 && superFired < 2) {
             superFired = 2;
             atkTimer = 99;
@@ -6576,8 +6683,8 @@
             r: 11.5, star: true, hue: (nowSec * 150) % 360, splitY: box.y + 42 + Math.random() * (box.h - 82)
           });
           atkStep += 1;
-        } else if (savedCount === 5) {
-          // 6/8 · Хор Черепов-Бластеров: Ворота -> Перекрёсток -> Волна-лесенка сверху + снайпер сбоку!
+        } else if (kind === "skulls") {
+          // 8/12 · Хор Черепов-Бластеров: Ворота -> Перекрёсток -> Волна-лесенка сверху + снайпер сбоку!
           const hue = (nowSec * 140) % 360;
           if (atkStep === 0 || atkStep === 6) {
             addSkull(box.x - 36, box.y + 26, "right", hue, 34, 0.78);
@@ -6595,8 +6702,36 @@
             atkTimer = 0.44;
           }
           atkStep += 1;
-        } else if (savedCount === 6) {
-          // 7/8 · Золотой огонь: одновременные Chaos Saber (верх/низ) + Череп-Бластер по флангам!
+        } else if (kind === "skullcross") {
+          // 9/12 · Перекрёсток бластеров: внешняя рамка (центр безопасен) <-> крест '+' (углы безопасны)!
+          const hue = (nowSec * 165) % 360;
+          if (atkStep % 2 === 0) {
+            addSkull(box.x - 36, box.y + 24, "right", hue, 30, 0.78);
+            addSkull(box.x + box.w + 36, box.y + box.h - 24, "left", (hue + 60) % 360, 30, 0.78);
+            addSkull(box.x + 32, box.y - 34, "down", (hue + 120) % 360, 32, 0.78);
+            addSkull(box.x + box.w - 32, box.y - 34, "down", (hue + 180) % 360, 32, 0.78);
+          } else {
+            addSkull(box.x + box.w * 0.5, box.y - 34, "down", (hue + 220) % 360, 38, 0.78);
+            addSkull(box.x - 36, box.y + box.h * 0.5, "right", (hue + 280) % 360, 34, 0.78);
+          }
+          atkTimer = 1.08;
+          atkStep += 1;
+        } else if (kind === "rainbowblades") {
+          // 10/12 · Радужные клинки: вертикальные рассечения left / right / center + двойные радужные сферы!
+          const m = atkStep % 3;
+          const hue = (nowSec * 190) % 360;
+          AsrielMusic.saberWarn();
+          saberSweeps.push({ half: m === 0 ? "left_v" : (m === 1 ? "right_v" : "center_v"), warn: 0.72, fire: 0.25, hitDone: false, hue });
+          [-1, 1].forEach((side) => {
+            bullets.push({
+              x: box.x + box.w * (side < 0 ? 0.25 : 0.75), y: box.y - 16,
+              vx: side * 42, vy: 138, r: 7.5, star: true, hue: (hue + (side > 0 ? 150 : 0)) % 360, splitY: 0
+            });
+          });
+          atkTimer = 0.96;
+          atkStep += 1;
+        } else if (kind === "golden") {
+          // 11/12 · Золотой огонь: одновременные Chaos Saber (верх/низ) + Череп-Бластер по флангам!
           const hue = (nowSec * 150) % 360;
           const m = atkStep % 2;
           AsrielMusic.saberWarn();
@@ -6606,7 +6741,7 @@
           atkTimer = 1.05;
           atkStep += 1;
         } else {
-          // 8/8 · HYPER GONER: 360° кольца со всех 4 сторон с вращающимися коридорами для уворота!
+          // 12/12 · HYPER GONER: 360° кольца со всех 4 сторон с вращающимися коридорами для уворота!
           if (waveTimer >= waveDur - 1.1) {
             atkTimer = 99;
             return;
@@ -6783,10 +6918,11 @@
 
       function drawBossHandsAndPose(c, s2, nowSec, hueBase) {
         const atkPhase = phase === "boss_atk";
-        const isSaber = (savedCount === 2 || savedCount === 6) && (atkPhase || phase === "player_turn");
-        const isShock = savedCount === 1 && atkPhase;
-        const isStars = (savedCount === 4 || savedCount === 7) && atkPhase;
-        const isSkulls = savedCount === 5 && atkPhase;
+        const pCur = curPhase();
+        const isSaber = ["saber", "golden", "rainbowblades"].includes(pCur.kind) && (atkPhase || phase === "player_turn");
+        const isShock = pCur.kind === "shock" && atkPhase;
+        const isStars = ["stars", "hyper", "cross"].includes(pCur.kind) && atkPhase;
+        const isSkulls = Boolean(pCur.hasSkulls) && atkPhase;
         const slashing = saberSweeps.some((sw) => sw.warn <= 0);
         const lightningFire = beams.some((bm) => bm.warn <= 0);
         const recoil = bossAnimT > 0 && (bossMood === "shock" || bossMood === "angry");
@@ -7323,7 +7459,7 @@
         }
 
         // Два стильных космических черепа-стража по бокам плеч (спиралью влетают на появлении!)
-        const skullActive = savedCount >= 5 || RPG.hasEquipped("neon_skull");
+        const skullActive = Boolean(curPhase().hasSkulls) || curStage() === 2 || RPG.hasEquipped("neon_skull");
         const skullOrbit = (1 - introEase) * 95;
         [-1, 1].forEach((side) => {
           c.save();
@@ -7594,7 +7730,7 @@
               c.fillStyle = "rgba(255,255,255,0.78)";
               c.font = "700 10.5px 'JetBrains Mono', monospace";
               c.textAlign = "center";
-              const noHitBadge = (savedCount >= 5 && !waveDamaged) ? " · 💀 NO-HIT" : "";
+              const noHitBadge = (p.hasSkulls && !waveDamaged) ? " · 💀 NO-HIT" : "";
               c.fillText(`АТАКА: ${p.atkName} · ${left}с${noHitBadge}`, w / 2, box.y - 10);
             } else if (phase === "player_turn") {
               c.fillStyle = "#facc15";
@@ -7626,10 +7762,11 @@
               // Широкие рассечения Chaos Saber с сияющей дугой лезвия!
               for (let i = saberSweeps.length - 1; i >= 0; i--) {
                 const sw = saberSweeps[i];
-                const rx = sw.half === "center_v" ? box.x + box.w * 0.34 : box.x;
+                const isVert = sw.half === "center_v" || sw.half === "left_v" || sw.half === "right_v";
+                const rx = sw.half === "center_v" ? box.x + box.w * 0.34 : (sw.half === "right_v" ? box.x + box.w * 0.65 : box.x);
                 const ry = sw.half === "bottom" ? box.y + box.h * 0.52 : box.y;
-                const rw = sw.half === "center_v" ? box.w * 0.32 : box.w;
-                const rh = sw.half === "center_v" ? box.h : box.h * 0.48;
+                const rw = sw.half === "center_v" ? box.w * 0.32 : (isVert ? box.w * 0.35 : box.w);
+                const rh = isVert ? box.h : box.h * 0.48;
                 if (sw.warn > 0) {
                   sw.warn -= dt;
                   c.fillStyle = Math.floor(sw.warn * 18) % 2 === 0 ? `hsla(${sw.hue}, 95%, 60%, 0.16)` : "rgba(255,255,255,0.05)";
@@ -7650,8 +7787,9 @@
                     shake = Math.max(shake, 0.9);
                     AsrielMusic.saber();
                     const midX = rx + rw / 2, midY = ry + rh / 2;
+                    const burstBase = sw.half === "top" ? Math.PI * 0.5 : (sw.half === "bottom" ? -Math.PI * 0.5 : (sw.half === "right_v" ? Math.PI : 0));
                     for (let k = -2; k <= 2; k++) {
-                      const a = (sw.half === "top" ? Math.PI * 0.5 : (sw.half === "bottom" ? -Math.PI * 0.5 : 0)) + k * 0.35;
+                      const a = burstBase + k * 0.35;
                       bullets.push({ x: midX, y: midY, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 6.5, hue: sw.hue, star: true, splitY: 0 });
                     }
                   }
@@ -7785,6 +7923,11 @@
                 }
                 b.x += b.vx * dt;
                 b.y += b.vy * dt;
+                if (b.bounce > 0 && (b.x < box.x + b.r + 4 || b.x > box.x + box.w - b.r - 4)) {
+                  b.vx = -b.vx;
+                  b.x = Math.max(box.x + b.r + 4, Math.min(box.x + box.w - b.r - 4, b.x));
+                  b.bounce -= 1;
+                }
                 if (b.star && b.splitY && b.y >= b.splitY) {
                   b.splitY = 0;
                   if (b.megaStar) {
@@ -7866,6 +8009,21 @@
                   c.scale(b.megaStar ? 0.52 : 0.46, b.megaStar ? 0.52 : 0.46);
                   c.fillStyle = "#ffffff";
                   c.fill();
+                  c.restore();
+                } else if (b.crystal) {
+                  c.save();
+                  c.translate(b.x, b.y);
+                  c.rotate(nowSec * 5.2);
+                  c.fillStyle = `hsl(${b.hue}, 95%, 68%)`;
+                  c.beginPath();
+                  c.moveTo(0, -b.r * 1.25); c.lineTo(b.r * 0.85, 0);
+                  c.lineTo(0, b.r * 1.25); c.lineTo(-b.r * 0.85, 0);
+                  c.closePath(); c.fill();
+                  c.fillStyle = "#ffffff";
+                  c.beginPath();
+                  c.moveTo(0, -b.r * 0.55); c.lineTo(b.r * 0.38, 0);
+                  c.lineTo(0, b.r * 0.55); c.lineTo(-b.r * 0.38, 0);
+                  c.closePath(); c.fill();
                   c.restore();
                 } else if (b.saber) {
                   c.fillStyle = `hsl(${b.hue}, 95%, 65%)`;
