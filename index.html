@@ -5117,8 +5117,9 @@
         hyper_charge: "sfx/ut_hyper_charge.ogg"
       };
       let ctx = null, dryBus = null, revBus = null, echoBus = null, leadBus = null, sfxBus = null, timer = null;
-      let playing = false, userMuted = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
+      let playing = false, userMuted = false, inTransformBreak = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
       let bgmEl = null, saveEl = null, mediaFailed = false, saveFailed = false, sfxPreloaded = false, lastLoopJumpAt = 0;
+      let fadeTimer = null, saveRampTimer = null;
       const sfxBufs = {}, sfxLastAt = {};
       const LOOP_POINT_SEC = 20.0;
       let bgmAnalyser = null, bgmSource = null, saveSource = null, analyserFailed = false, freqBuf = null, prevBass = 0;
@@ -5601,6 +5602,11 @@
         }
       }
 
+      function clearFadeTimers() {
+        if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+        if (saveRampTimer) { clearInterval(saveRampTimer); saveRampTimer = null; }
+      }
+
       function attachAnalyser() {
         if (analyserFailed || !ctx || ctx.state !== "running" || location.protocol === "file:") return;
         try {
@@ -5722,8 +5728,12 @@
         }
         const el = useSave ? ensureSaveMedia() : ensureMedia();
         if (el) {
-          el.volume = useSave ? 0.88 : 0.78;
-          if (el.paused) {
+          if (useSave) {
+            if (!saveRampTimer) el.volume = 0.88;
+          } else if (!inTransformBreak) {
+            el.volume = 0.78;
+          }
+          if (el.paused && (!inTransformBreak || useSave)) {
             const p = el.play();
             if (p && p.catch) {
               p.catch((err) => {
@@ -5766,6 +5776,8 @@
           }
         },
         start(startMode = "phase1") {
+          clearFadeTimers();
+          inTransformBreak = false;
           mode = startMode;
           userMuted = false;
           prevLeadMidi = null;
@@ -5773,8 +5785,11 @@
           preloadSfx();
           const el = ensureMedia();
           const sEl = ensureSaveMedia();
-          if (el && !mediaFailed && el.currentTime > 0.15) {
-            try { el.currentTime = 0; } catch { }
+          if (el) {
+            el.volume = 0.78;
+            if (!mediaFailed && el.currentTime > 0.15) {
+              try { el.currentTime = 0; } catch { }
+            }
           }
           if (sEl && !saveFailed && sEl.currentTime > 0.15) {
             try { sEl.currentTime = 0; } catch { }
@@ -5784,6 +5799,7 @@
           syncMediaPlay();
         },
         toggleMute() {
+          clearFadeTimers();
           userMuted = !userMuted;
           if (userMuted) {
             if (bgmEl) bgmEl.pause();
@@ -5797,12 +5813,32 @@
           return userMuted;
         },
         setMode(nextMode) {
+          clearFadeTimers();
+          inTransformBreak = false;
           mode = nextMode;
           prevLeadMidi = null;
           if (nextMode === "phase2") {
             const sEl = ensureSaveMedia();
-            if (sEl && !saveFailed && sEl.currentTime > 0.15) {
-              try { sEl.currentTime = 0; } catch { }
+            if (sEl && !saveFailed) {
+              try { if (sEl.currentTime > 0.1) sEl.currentTime = 0; } catch { }
+              sEl.volume = 0.08;
+            }
+            if (ensureCtx() && !userMuted) {
+              const t = ctx.currentTime;
+              proDrum("crash", t);
+              synthNote(73.42, t, 0.34, "sine", 0.22, 580, 0, 0, 0.35);
+              playSfx("sparkles", { vol: 0.48, cdMs: 80 });
+            }
+            if (sEl && !saveFailed && !userMuted) {
+              const rampStart = performance.now();
+              saveRampTimer = setInterval(() => {
+                const k = Math.min(1, (performance.now() - rampStart) / 110);
+                sEl.volume = 0.08 + k * 0.80;
+                if (k >= 1) {
+                  clearInterval(saveRampTimer);
+                  saveRampTimer = null;
+                }
+              }, 16);
             }
           }
           playing = true;
@@ -5810,6 +5846,7 @@
           syncMediaPlay();
         },
         setPaused(p) {
+          if (p) clearFadeTimers();
           playing = !p;
           if (p) {
             if (bgmEl) bgmEl.pause();
@@ -5822,6 +5859,7 @@
           ensureCtx();
           preloadSfx();
           attachAnalyser();
+          if (inTransformBreak) return;
           const el = activeMediaEl();
           if (playing && !userMuted && mode !== "his_theme" && el && el.paused) {
             syncMediaPlay();
@@ -5854,15 +5892,19 @@
           return { bass, energy: 0.32 + bass * 0.4, isDrop: false };
         },
         stop() {
+          clearFadeTimers();
+          inTransformBreak = false;
           playing = false;
           clearInterval(timer);
           timer = null;
           if (bgmEl) {
             bgmEl.pause();
+            bgmEl.volume = 0.78;
             try { if (bgmEl.currentTime > 0.1) bgmEl.currentTime = 0; } catch { }
           }
           if (saveEl) {
             saveEl.pause();
+            saveEl.volume = 0.88;
             try { if (saveEl.currentTime > 0.1) saveEl.currentTime = 0; } catch { }
           }
         },
@@ -5995,8 +6037,26 @@
           });
         },
         transform() {
-          if (bgmEl) bgmEl.volume = 0.34;
-          playSfx("transform", { vol: 0.85, cdMs: 300 }, () => {
+          clearFadeTimers();
+          inTransformBreak = true;
+          if (bgmEl && !bgmEl.paused) {
+            const startVol = bgmEl.volume || 0.78;
+            const fadeStart = performance.now();
+            fadeTimer = setInterval(() => {
+              const p = Math.min(1, (performance.now() - fadeStart) / 820);
+              const eased = Math.pow(1 - p, 2);
+              bgmEl.volume = Math.max(0, startVol * eased);
+              if (p >= 1) {
+                bgmEl.pause();
+                clearInterval(fadeTimer);
+                fadeTimer = null;
+              }
+            }, 24);
+          }
+          if (ensureCtx() && !userMuted) {
+            synthNote(73.42, ctx.currentTime + 0.06, 1.45, "sine", 0.16, 420, 0, 0, 0.45);
+          }
+          playSfx("transform", { vol: 0.9, cdMs: 300 }, () => {
             if (!ensureCtx()) return;
             const t = ctx.currentTime;
             synthNote(340, t, 0.14, "sawtooth", 0.32, 1800, 0, 0, 0.35);
@@ -6672,6 +6732,8 @@
             track("⚡ БОСС ПЕРЕШЁЛ ВО 2-Ю СТАДИЮ (SAVE the World)!", true);
             enterDialogue("* ХРОНОС-2026: «[shake]ХВАТИТ!! Смотри же на НАСТОЯЩУЮ ФОРМУ времени — СТАДИЯ II: HOPES & DREAMS!![/shake]»", () => {
               transformActive = false;
+              dropFlash = 0.95;
+              shake = 1.5;
               AsrielMusic.setMode("phase2");
               startBossAttack();
             }, 250);
