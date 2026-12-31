@@ -3493,6 +3493,8 @@
         this.el = null;
         this.ctx = null;
         this.analyser = null;
+        this.mediaSrc = null;
+        this.pendingSeek = null;
         this.master = null;
         this.enabled = false;
         this.usingSynth = false;
@@ -3521,29 +3523,38 @@
         } catch { }
       }
 
+      attachAnalyser() {
+        if (this.analyser || !this.el || !this.ctx || this.ctx.state !== "running" || location.protocol === "file:") return;
+        try {
+          this.mediaSrc = this.ctx.createMediaElementSource(this.el);
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 64;
+          this.mediaSrc.connect(this.analyser);
+          this.analyser.connect(this.ctx.destination);
+        } catch { }
+      }
+
       initMedia() {
-        if (this.el) return;
+        if (this.el) {
+          this.attachAnalyser();
+          return;
+        }
         try {
           this.el = new Audio(AUDIO_URL);
           this.el.loop = true;
           this.el.volume = 0.55;
           this.el.addEventListener("timeupdate", () => this.updateScrub());
-          this.el.addEventListener("loadedmetadata", () => this.updateScrub());
+          this.el.addEventListener("loadedmetadata", () => {
+            if (this.pendingSeek !== null) {
+              try { this.el.currentTime = this.pendingSeek; } catch { }
+              this.pendingSeek = null;
+            }
+            this.updateScrub();
+          });
           this.el.addEventListener("error", () => {
             this.usingSynth = true;
             if (this.enabled && !this.synthTimer) this.startSynth();
           });
-          // Web Audio Analyser только по http/https, чтобы на file:// в Chrome не глушило звук из-за CORS
-          if (location.protocol !== "file:") {
-            this.initContext();
-            if (this.ctx) {
-              const src = this.ctx.createMediaElementSource(this.el);
-              this.analyser = this.ctx.createAnalyser();
-              this.analyser.fftSize = 64;
-              src.connect(this.analyser);
-              this.analyser.connect(this.ctx.destination);
-            }
-          }
         } catch {
           this.usingSynth = true;
         }
@@ -3552,16 +3563,26 @@
       toggle(force) {
         const next = typeof force === "boolean" ? force : !this.enabled;
         this.enabled = next;
-        this.initMedia();
         this.initContext();
-        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => { });
+        this.initMedia();
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().then(() => this.attachAnalyser()).catch(() => { });
+        } else {
+          this.attachAnalyser();
+        }
 
         if (this.enabled) {
           if (this.el && !this.usingSynth) {
-            this.el.play().catch(() => {
-              this.usingSynth = true;
-              this.startSynth();
-            });
+            const p = this.el.play();
+            if (p && p.catch) {
+              p.catch((err) => {
+                if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) return;
+                if (this.el && this.el.error) {
+                  this.usingSynth = true;
+                  this.startSynth();
+                }
+              });
+            }
           } else {
             this.startSynth();
           }
@@ -3573,9 +3594,13 @@
       }
 
       seek(sec) {
+        this.pendingSeek = sec;
         this.toggle(true);
-        if (this.el && !this.usingSynth) {
-          try { this.el.currentTime = sec; } catch { }
+        if (this.el && !this.usingSynth && this.el.readyState >= 1) {
+          try {
+            this.el.currentTime = sec;
+            this.pendingSeek = null;
+          } catch { }
         }
         this.updateScrub();
       }
@@ -3865,6 +3890,15 @@
     steps.forEach((s) => s.addEventListener("click", () => go(Number(s.dataset.goto))));
     document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.next))));
     document.getElementById("music-toggle").addEventListener("click", () => {
+      if (document.getElementById("asriel-stage")?.classList.contains("is-active")) {
+        const nextMuted = AsrielMusic.toggleMute();
+        const st = document.getElementById("music-status");
+        const pill = document.getElementById("music-toggle");
+        pill.classList.toggle("is-live", !nextMuted);
+        st.textContent = nextMuted ? "AUDIO OFF" : "PLAYING";
+        track(`🎵 Кнопка звука в бою Азриэля → ${nextMuted ? "ВЫКЛ" : "ВКЛ"}`);
+        return;
+      }
       audio.toggle();
       track(`🎵 Кнопка звука BGM → ${audio.enabled ? "ВКЛ" : "ВЫКЛ"}`);
     });
@@ -3938,6 +3972,7 @@
         openProfile("hero");
         log("profile.open()", "acc");
       } else if (cmd === "asriel" || cmd === "omega" || cmd === "hopes" || cmd === "midnight" || cmd === "0000" || cmd === "ny2027") {
+        AsrielMusic.prepare();
         if (cmd === "asriel" || cmd === "omega" || cmd === "hopes") {
           targetNY = Date.now() + 900;
           toast("Запуск финальной битвы ASRIEL-2026 (Hopes & Dreams)…");
@@ -5046,7 +5081,7 @@
 
     // ==================== DEEP HOPES & DREAMS AUDIO ENGINE (REAL TRACK + FALLBACK + SFX) ====================
     const AsrielMusic = (() => {
-      const BOSS_TRACK_URL = "hopes_and_dreams.m4a";
+      const BOSS_TRACK_URL = "hopes_and_dreams.mp3";
       const SFX_FILES = {
         txtasr: "sfx/ut_txtasr.wav",
         txtasr2: "sfx/ut_txtasr2.wav",
@@ -5072,8 +5107,8 @@
         hyper_charge: "sfx/ut_hyper_charge.ogg"
       };
       let ctx = null, dryBus = null, revBus = null, echoBus = null, leadBus = null, sfxBus = null, timer = null;
-      let playing = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
-      let bgmEl = null, mediaFailed = false, sfxPreloaded = false;
+      let playing = false, userMuted = false, mode = "phase1", step = 0, nextTime = 0, prevLeadMidi = null;
+      let bgmEl = null, mediaFailed = false, sfxPreloaded = false, lastLoopJumpAt = 0;
       const sfxBufs = {}, sfxLastAt = {};
       const LOOP_POINT_SEC = 20.0;
       let bgmAnalyser = null, bgmSource = null, analyserFailed = false, freqBuf = null, prevBass = 0;
@@ -5237,7 +5272,9 @@
             gLp.connect(echoBus);
           }
         }
-        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => { });
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().then(() => attachAnalyser()).catch(() => { });
+        }
         return ctx;
       }
 
@@ -5555,7 +5592,7 @@
       }
 
       function attachAnalyser() {
-        if (bgmAnalyser || analyserFailed || !bgmEl || !ctx || location.protocol === "file:") return;
+        if (bgmAnalyser || analyserFailed || !bgmEl || !ctx || ctx.state !== "running" || location.protocol === "file:") return;
         try {
           bgmSource = ctx.createMediaElementSource(bgmEl);
           bgmAnalyser = ctx.createAnalyser();
@@ -5580,25 +5617,28 @@
           bgmEl.preload = "auto";
           bgmEl.volume = 0.76;
           const jumpToLoop = () => {
+            const nowMs = performance.now();
+            if (nowMs - lastLoopJumpAt < 1500) return;
+            lastLoopJumpAt = nowMs;
             try {
               bgmEl.currentTime = LOOP_POINT_SEC;
-              if (playing && mode !== "his_theme" && bgmEl.paused) {
+              if (playing && !userMuted && mode !== "his_theme" && bgmEl.paused) {
                 const p = bgmEl.play();
                 if (p && p.catch) p.catch(() => { });
               }
             } catch { }
           };
           bgmEl.addEventListener("timeupdate", () => {
-            if (bgmEl.duration && Number.isFinite(bgmEl.duration) && bgmEl.duration > 30 && bgmEl.currentTime >= bgmEl.duration - 0.16) {
+            if (!bgmEl.seeking && bgmEl.duration && Number.isFinite(bgmEl.duration) && bgmEl.duration > 30 && bgmEl.currentTime >= bgmEl.duration - 0.22) {
               jumpToLoop();
             }
           });
           bgmEl.addEventListener("ended", () => {
-            if (playing && mode !== "his_theme") jumpToLoop();
+            if (playing && !userMuted && mode !== "his_theme") jumpToLoop();
           });
           bgmEl.addEventListener("error", () => {
             mediaFailed = true;
-            if (playing && ctx && !timer) {
+            if (playing && !userMuted && ctx && !timer) {
               nextTime = ctx.currentTime + 0.05;
               clearInterval(timer);
               timer = setInterval(pump, 18);
@@ -5612,8 +5652,10 @@
       }
 
       function syncMediaPlay() {
-        if (!playing) {
+        if (!playing || userMuted) {
           if (bgmEl) bgmEl.pause();
+          clearInterval(timer);
+          timer = null;
           return;
         }
         if (mode === "his_theme" || mediaFailed) {
@@ -5632,7 +5674,17 @@
           el.volume = mode === "phase2" ? 0.92 : 0.74;
           if (el.paused) {
             const p = el.play();
-            if (p && p.catch) p.catch(() => { });
+            if (p && p.catch) {
+              p.catch((err) => {
+                if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) return;
+                mediaFailed = true;
+                if (playing && !userMuted && ctx && !timer) {
+                  nextTime = ctx.currentTime + 0.05;
+                  clearInterval(timer);
+                  timer = setInterval(pump, 18);
+                }
+              });
+            }
           }
         }
       }
@@ -5648,16 +5700,29 @@
         },
         start(startMode = "phase1") {
           mode = startMode;
+          userMuted = false;
           prevLeadMidi = null;
           ensureCtx();
           preloadSfx();
           const el = ensureMedia();
-          if (el && !mediaFailed) {
+          if (el && !mediaFailed && el.currentTime > 0.15) {
             try { el.currentTime = 0; } catch { }
           }
           playing = true;
           step = 0;
           syncMediaPlay();
+        },
+        toggleMute() {
+          userMuted = !userMuted;
+          if (userMuted) {
+            if (bgmEl) bgmEl.pause();
+            clearInterval(timer);
+            timer = null;
+          } else {
+            ensureCtx();
+            syncMediaPlay();
+          }
+          return userMuted;
         },
         setMode(nextMode) {
           mode = nextMode;
@@ -5678,7 +5743,7 @@
           ensureCtx();
           preloadSfx();
           attachAnalyser();
-          if (playing && mode !== "his_theme" && !mediaFailed && bgmEl && bgmEl.paused) {
+          if (playing && !userMuted && mode !== "his_theme" && !mediaFailed && bgmEl && bgmEl.paused) {
             syncMediaPlay();
           }
         },
@@ -6703,18 +6768,37 @@
           }
           atkStep += 1;
         } else if (kind === "skullcross") {
-          // 9/12 · Перекрёсток бластеров: внешняя рамка (центр безопасен) <-> крест '+' (углы безопасны)!
+          // 9/12 · Перекрёсток бластеров: жёсткая сменная сетка '+' / края <-> обратные коридоры <-> прицельные перекрёстья по игроку!
           const hue = (nowSec * 165) % 360;
-          if (atkStep % 2 === 0) {
-            addSkull(box.x - 36, box.y + 24, "right", hue, 30, 0.78);
-            addSkull(box.x + box.w + 36, box.y + box.h - 24, "left", (hue + 60) % 360, 30, 0.78);
-            addSkull(box.x + 32, box.y - 34, "down", (hue + 120) % 360, 32, 0.78);
-            addSkull(box.x + box.w - 32, box.y - 34, "down", (hue + 180) % 360, 32, 0.78);
+          const m = atkStep % 4;
+          if (m === 0) {
+            // Крест '+' + внешние вертикальные рельсы
+            addSkull(box.x + box.w * 0.50, box.y - 34, "down", hue, 36, 0.78);
+            addSkull(box.x - 36, box.y + box.h * 0.50, "right", (hue + 55) % 360, 32, 0.78);
+            addSkull(box.x + box.w * 0.13, box.y - 34, "down", (hue + 115) % 360, 28, 0.78);
+            addSkull(box.x + box.w * 0.87, box.y - 34, "down", (hue + 175) % 360, 28, 0.78);
+            atkTimer = 0.78;
+          } else if (m === 1) {
+            // Обратная решётка (безопасна центральная полоса Y и промежутки по бокам)
+            addSkull(box.x + box.w * 0.31, box.y - 34, "down", (hue + 40) % 360, 32, 0.78);
+            addSkull(box.x + box.w * 0.69, box.y - 34, "down", (hue + 120) % 360, 32, 0.78);
+            addSkull(box.x - 36, box.y + box.h * 0.21, "right", (hue + 200) % 360, 30, 0.78);
+            addSkull(box.x + box.w + 36, box.y + box.h * 0.79, "left", (hue + 280) % 360, 30, 0.78);
+            atkTimer = 0.78;
+          } else if (m === 2) {
+            // Прицельный ортогональный перекрёст прямо на текущую позицию сердца + фланг!
+            const tx = Math.max(box.x + 28, Math.min(box.x + box.w - 28, px));
+            const ty = Math.max(box.y + 24, Math.min(box.y + box.h - 24, py));
+            addSkull(tx, box.y - 34, "down", hue, 36, 0.76);
+            addSkull(box.x + box.w + 36, ty, "left", (hue + 160) % 360, 34, 0.76);
+            atkTimer = 0.66;
           } else {
-            addSkull(box.x + box.w * 0.5, box.y - 34, "down", (hue + 220) % 360, 38, 0.78);
-            addSkull(box.x - 36, box.y + box.h * 0.5, "right", (hue + 280) % 360, 34, 0.78);
+            // Сдвоенные фланги + центральный горизонт
+            addSkull(box.x + box.w * 0.24, box.y - 34, "down", (hue + 30) % 360, 32, 0.76);
+            addSkull(box.x + box.w * 0.76, box.y - 34, "down", (hue + 140) % 360, 32, 0.76);
+            addSkull(box.x - 36, box.y + box.h * 0.50, "right", (hue + 250) % 360, 32, 0.76);
+            atkTimer = 0.74;
           }
-          atkTimer = 1.08;
           atkStep += 1;
         } else if (kind === "rainbowblades") {
           // 10/12 · Радужные клинки: вертикальные рассечения left / right / center + двойные радужные сферы!
@@ -8283,6 +8367,9 @@
             px = box.x + box.w / 2;
             py = box.y + box.h / 2;
             AsrielMusic.start("phase1");
+            document.getElementById("music-toggle")?.classList.add("is-live");
+            const msBoss = document.getElementById("music-status");
+            if (msBoss) msBoss.textContent = "PLAYING";
             clearBossBubble();
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             enterDialogue("* ХРОНОС-2026 преграждает путь в 2027-й! Покажи РЕШИМОСТЬ жми [ПРОБЕЛ] и держись до победы.", () => {
@@ -8304,6 +8391,7 @@
           document.getElementById("ut-encounter-overlay")?.classList.remove("is-active");
           AsrielMusic.stop();
           audio.resumeAfterBoss();
+          audio.syncUI();
         }
       };
     })();
